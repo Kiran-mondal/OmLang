@@ -1,0 +1,75 @@
+name: Auto merge
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+
+permissions:
+  contents: write
+  pull-requests: write
+  checks: read
+
+concurrency:
+  group: auto-merge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  merge:
+    # Keep this job name in sync with the EXCLUDED_CHECK below: the job's own
+    # check run is part of the pull request's check rollup and would otherwise
+    # keep the rollup "pending" forever.
+    name: Merge when checks pass
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    # Drafts wait for ready_for_review, and branches from forks are never
+    # auto-merged because their code is not reviewed by anyone here.
+    if: >-
+      github.event.pull_request.draft == false &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    steps:
+      - name: Wait for every check, then squash-merge
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          EXCLUDED_CHECK: Merge when checks pass
+        run: |
+          set -uo pipefail
+
+          state() {
+            gh pr view "$PR" --repo "$REPO" --json statusCheckRollup --jq '
+              [ .statusCheckRollup[]
+                | select(.name != env.EXCLUDED_CHECK)
+                | (.conclusion // .state) ] as $s
+              | if ($s | length) == 0 then "none"
+                elif ($s | map(select(. == "FAILURE" or . == "ERROR" or . == "CANCELLED"
+                                      or . == "TIMED_OUT" or . == "ACTION_REQUIRED"
+                                      or . == "STARTUP_FAILURE")) | length) > 0 then "failed"
+                elif ($s | map(select(. == "PENDING" or . == "QUEUED"
+                                      or . == "IN_PROGRESS" or . == null)) | length) > 0 then "pending"
+                else "success" end'
+          }
+
+          deadline=$(( SECONDS + 1800 ))
+          result="pending"
+          while [ "$SECONDS" -lt "$deadline" ]; do
+            result=$(state) || { echo "Could not read the checks; retrying in 20s."; sleep 20; continue; }
+            case "$result" in
+              success) echo "Every check passed."; break ;;
+              failed)  echo "A check failed. Not merging."; exit 1 ;;
+              *)       echo "Checks are $result. Waiting 20s."; sleep 20 ;;
+            esac
+          done
+
+          if [ "$result" != "success" ]; then
+            echo "Gave up waiting for the checks after 30 minutes."
+            exit 1
+          fi
+
+          mergeable=$(gh pr view "$PR" --repo "$REPO" --json mergeable --jq '.mergeable')
+          if [ "$mergeable" = "CONFLICTING" ]; then
+            echo "The pull request has merge conflicts. Not merging."
+            exit 1
+          fi
+
+          gh pr merge "$PR" --repo "$REPO" --squash --delete-branch
