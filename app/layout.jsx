@@ -28,11 +28,32 @@ export default function RootLayout({ children }) {
           strategy="afterInteractive"
         />
 
+        {/* Google Tag Manager: second container */}
+        <Script
+          id="gtm-NKDT73LX"
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-NKDT73LX"
+          strategy="afterInteractive"
+        />
+        <Script id="gtag-init" strategy="afterInteractive">
+          {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());`}
+        </Script>
+
         {/* Telegram Web App Script */}
         <Script
           src="https://telegram.org/js/telegram-web-app.js"
           strategy="beforeInteractive"
         />
+
+        {/* Microsoft Clarity */}
+        <Script id="microsoft-clarity" strategy="afterInteractive">
+          {`(function(c,l,a,r,i,t,y){
+    c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+    t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+    y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+})(window, document, "clarity", "script", "zumoyb5v0k");`}
+        </Script>
       </head>
       <body className="bg-[#0a1128] text-white font-sans min-h-screen">
         {/* 👇 এখানে মেনুবার যুক্ত করা হলো 👇 */}
