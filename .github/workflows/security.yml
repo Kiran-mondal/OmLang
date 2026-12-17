@@ -44,8 +44,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: pnpm
 
+      # No cache here: this job never installs, and setup-node fails its
+      # post-step when the cache path does not exist.
       - name: Audit the lockfile for high and critical advisories
         run: pnpm audit --audit-level=high
 

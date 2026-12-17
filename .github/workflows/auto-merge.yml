@@ -1,13 +1,17 @@
 name: Auto merge
 
-# Merging is driven by workflow completion, not by polling the check rollup.
-# A rollup read while checks are still registering looks "green" and merges too
-# early, so this job only runs when one of the three workflows finishes, and it
-# then requires all three to be present and successful for that exact commit.
+# Merging is driven by workflow completion, not by polling the check rollup:
+# a rollup read while checks are still registering looks "green" and merges
+# too early. This job runs when CI or Security finishes, requires both to be
+# successful for that exact commit, then waits briefly for the remaining
+# checks (CodeQL default setup and any GitHub App checks) before merging.
+#
+# CodeQL uses this repository's default setup, whose runs are not exposed
+# through the Actions API, so it is verified through the check rollup instead.
 
 on:
   workflow_run:
-    workflows: [CI, Security, CodeQL]
+    workflows: [CI, Security]
     types: [completed]
 
 permissions:
@@ -23,14 +27,15 @@ jobs:
   merge:
     name: Merge when every check passed
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     if: github.event.workflow_run.event == 'pull_request'
     steps:
-      - name: Verify CI, Security and CodeQL, then squash-merge
+      - name: Verify the workflows and the checks, then squash-merge
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
           RUN_ID: ${{ github.event.workflow_run.id }}
+          THIS_CHECK: Merge when every check passed
         run: |
           set -euo pipefail
 
@@ -63,10 +68,10 @@ jobs:
             exit 0
           fi
 
-          # Latest run of each workflow for this exact commit.
+          # Latest CI and Security run for this exact commit.
           runs=$(gh api "repos/$REPO/actions/runs?head_sha=$sha&per_page=100" --jq '
             [ .workflow_runs[]
-              | select(.name == "CI" or .name == "Security" or .name == "CodeQL")
+              | select(.name == "CI" or .name == "Security")
               | { name, status, conclusion, id } ]
             | group_by(.name)
             | map(max_by(.id))')
@@ -77,11 +82,11 @@ jobs:
             [ .[] | select(.status == "completed" and .conclusion != "success")
               | "\(.name)=\(.conclusion)" ] | join(", ")')
 
-          echo "Workflows reporting for this commit:"
+          echo "Workflow runs for this commit:"
           echo "$runs" | jq -r '.[] | "  \(.name): \(.status)/\(.conclusion)"'
 
-          if [ "$total" -lt 3 ]; then
-            echo "Only $total of 3 workflows have reported. Waiting for the next one."
+          if [ "$total" -lt 2 ]; then
+            echo "Only $total of 2 workflows have reported. Waiting for the other."
             exit 0
           fi
           if [ "$waiting" -gt 0 ]; then
@@ -89,9 +94,38 @@ jobs:
             exit 0
           fi
           if [ -n "$blocking" ]; then
-            echo "Blocking results: $blocking. Not merging."
+            echo "Blocking workflow results: $blocking. Not merging."
             exit 0
           fi
 
-          echo "CI, Security and CodeQL all passed. Squash-merging #$pr."
+          # CI and Security are green. Give the remaining checks a few minutes
+          # to finish, and refuse to merge if any of them fails.
+          deadline=$(( SECONDS + 300 ))
+          verdict="pending"
+          while [ "$SECONDS" -lt "$deadline" ]; do
+            verdict=$(gh pr view "$pr" --repo "$REPO" --json statusCheckRollup --jq '
+              [ .statusCheckRollup[]
+                | select(.name != env.THIS_CHECK)
+                | (.conclusion // .state // "PENDING") ] as $s
+              | if ($s | length) == 0 then "none"
+                elif ($s | map(select(. == "FAILURE" or . == "ERROR" or . == "CANCELLED"
+                                      or . == "TIMED_OUT" or . == "ACTION_REQUIRED"
+                                      or . == "STARTUP_FAILURE" or . == "STALE")) | length) > 0 then "failed"
+                elif ($s | map(select(. == "PENDING" or . == "QUEUED"
+                                      or . == "IN_PROGRESS" or . == "EXPECTED")) | length) > 0 then "pending"
+                else "success" end')
+
+            case "$verdict" in
+              success|none) echo "Every check on the pull request passed."; break ;;
+              failed) echo "A check on the pull request is failing. Not merging."; exit 0 ;;
+              *) echo "Checks are still $verdict. Waiting 15s."; sleep 15 ;;
+            esac
+          done
+
+          if [ "$verdict" != "success" ] && [ "$verdict" != "none" ]; then
+            echo "Checks did not settle within five minutes. Leaving the pull request open."
+            exit 0
+          fi
+
+          echo "Squash-merging #$pr."
           gh pr merge "$pr" --repo "$REPO" --squash --delete-branch
