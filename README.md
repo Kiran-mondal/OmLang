@@ -71,4 +71,21 @@ The language maps standard complex programming concepts into highly readable, cu
 * **Hosting:** High-performance deployment powered by **Vercel's Global Edge Network**.
 
 ---
+
+## 🧪 Development
+
+```bash
+pnpm install      # install dependencies
+pnpm dev          # http://localhost:3000
+pnpm test         # run the engine tests
+pnpm build        # production build
+```
+
+The engine lives in `lib/omlang/`. Source text goes through `Lexer.js`, then
+`Parser.js`, then `Interpreter.js`; `Engine.js` exports `runOmLang(code)`, which
+the IDE and `/api/save-code` both call. Every pull request runs the tests, a
+production build, CodeQL, dependency review and a secret scan before it can be
+merged.
+
+---
 *Developed with 💻 by Kiran Mondal.*
