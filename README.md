@@ -66,7 +66,7 @@ The language maps standard complex programming concepts into highly readable, cu
 ## 🛠️ Tech Stack & Engine Architecture
 
 * **Frontend & UI:** Monolithic DOM setup powered by **Next.js/React**, providing a responsive, dark-mode Web IDE layout.
-* **Modular Compiler Engine:** The core brain is split into highly scalable sub-components (`StandardLibrary.js`, `Utils.js`, `Evaluator.js`, `Engine.js`) for rapid syntax parsing.
+* **Modular Compiler Engine:** The core brain is split into four stages — `Lexer.js` (source → tokens with line and column), `Parser.js` (tokens → AST), `Interpreter.js` (AST → output) and `Engine.js` (the `runOmLang` entry point) — with `StandardLibrary.js` supplying the built-in functions.
 * **Memory Management:** Custom state-driven RAM mapping that tracks variables, loops, and matrix structures in real-time.
 * **Hosting:** High-performance deployment powered by **Vercel's Global Edge Network**.
 
