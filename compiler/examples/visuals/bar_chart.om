@@ -1,0 +1,4 @@
+use "chart"
+size(520, 320)
+clear("#0d1117")
+chart.bar([12, 19, 7, 15, 23, 11])

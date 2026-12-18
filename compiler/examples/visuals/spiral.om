@@ -1,0 +1,11 @@
+use "turtle"
+size(420, 420)
+clear("#0d1117")
+turtle.color("#58a6ff")
+turtle.go(205, 205)
+n = 16
+for i = 1 to 13 {
+  turtle.forward(n)
+  turtle.turn(90)
+  n = n + 8
+}
