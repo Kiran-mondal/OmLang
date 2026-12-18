@@ -291,6 +291,27 @@ craft parseStatements tokens, pos, stopAtBrace {
       statements = append(statements, record {
         kind: "craft", name: nameToken.text, params: params, body: body
       })
+    } elsewhen token.kind == "name" and token.text == "fling" {
+      pos[0] = pos[0] + 1
+      statements = append(statements, record { kind: "fling", expr: parseExpression(tokens, pos) })
+    } elsewhen token.kind == "name" and token.text == "guard" {
+      pos[0] = pos[0] + 1
+      expectSign(tokens, pos, "{")
+      body = parseStatements(tokens, pos, true)
+      expectSign(tokens, pos, "}")
+      oopsToken = peek(tokens, pos)
+      when not (oopsToken.kind == "name" and oopsToken.text == "oops") {
+        fling "expected 'oops' after the guard block"
+      }
+      pos[0] = pos[0] + 1
+      errorToken = peek(tokens, pos)
+      pos[0] = pos[0] + 1
+      expectSign(tokens, pos, "{")
+      handler = parseStatements(tokens, pos, true)
+      expectSign(tokens, pos, "}")
+      statements = append(statements, record {
+        kind: "guard", body: body, error: errorToken.text, handler: handler
+      })
     } elsewhen token.kind == "name" and token.text == "give" {
       pos[0] = pos[0] + 1
       statements = append(statements, record { kind: "give", expr: parseExpression(tokens, pos) })
@@ -490,13 +511,14 @@ craft callFunction node, vars {
       give applyBuiltin(node.callee.name, values)
     }
     when target.kind == "function" {
-      inner = []
+      inner = target.scope
+      inner = remember(inner, target.name, target)
       k = 0
       while k < len(target.params) {
         inner = remember(inner, target.params[k], values[k])
         k = k + 1
       }
-      outcome = run(target.body, inner, record { returned: false, value: nothing })
+      outcome = run(target.body, inner, record { returned: false, value: nothing, error: nothing, failed: false })
       give outcome.signal.value
     }
     fling "'" + node.callee.name + "' is not a function"
@@ -530,8 +552,26 @@ craft run statements, vars, signal {
       vars = remember(vars, node.name, evaluateExpr(node.expr, vars))
     } elsewhen node.kind == "craft" {
       vars = remember(vars, node.name, record {
-        kind: "function", params: node.params, body: node.body
+        kind: "function", name: node.name, params: node.params,
+        body: node.body, scope: vars
       })
+    } elsewhen node.kind == "fling" {
+      signal.returned = true
+      signal.error = evaluateExpr(node.expr, vars)
+      signal.failed = true
+    } elsewhen node.kind == "guard" {
+      attempt = run(node.body, vars, record {
+        returned: false, value: nothing, error: nothing, failed: false
+      })
+      vars = attempt.vars
+      when attempt.signal.failed {
+        vars = remember(vars, node.error, attempt.signal.error)
+        outcome = run(node.handler, vars, record {
+          returned: false, value: nothing, error: nothing, failed: false
+        })
+        vars = outcome.vars
+        signal = outcome.signal
+      }
     } elsewhen node.kind == "give" {
       signal.returned = true
       signal.value = evaluateExpr(node.expr, vars)
@@ -576,7 +616,7 @@ craft run statements, vars, signal {
 craft interpret source {
   tokens = tokenize(source)
   statements = parseStatements(tokens, [0], false)
-  run(statements, [], record { returned: false, value: nothing })
+  run(statements, [], record { returned: false, value: nothing, error: nothing, failed: false })
 }
 
 interpret(read("selfhost/program.om"))
