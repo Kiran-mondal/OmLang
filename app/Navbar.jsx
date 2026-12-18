@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 const LINKS = [
   { href: '/', label: 'Home' },
+  { href: '/download', label: 'Download' },
   { href: '/projects', label: 'My Projects' },
 ];
 
