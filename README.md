@@ -109,6 +109,51 @@ not speed.
 
 ## 📜 Language
 
+OmLang has its own words. The familiar word still works beside each one, so old
+programs keep running, but this is the language as it reads now:
+
+```omlang
+craft add a, b {          // a function
+  give a + b              // return
+}
+
+say add 2, 3              // print
+
+when add(1, 1) == 2 {     // if
+  say "two"
+} elsewhen add(1, 1) == 3 {   // else if
+  say "three"
+} otherwise {             // else
+  say "other"
+}
+
+repeat i = 1 to 3 {       // counting loop
+  say i
+}
+
+each item in [10, 20] {   // loop over a list
+  say item
+}
+
+person = record { name: "Om" }
+grid M = [1, 2 | 3, 4]
+say yes                   // true
+say no                    // false
+say nothing               // null
+```
+
+| OmLang | also accepted | | OmLang | also accepted |
+| --- | --- | --- | --- | --- |
+| `say` | `show` | | `halt` | `break` |
+| `when` | `if` | | `skip` | `continue` |
+| `elsewhen` | `maybe` | | `fling` | `throw` |
+| `otherwise` | `else` | | `guard` / `oops` | `try` / `except` |
+| `loop` | `while` | | `record` | `data` |
+| `repeat` | `for` | | `grid` | `matrix` |
+| `each` | `for ... in` | | `bring` | `use` |
+| `craft` | `func` | | `take` | `from` |
+| `give` | `return` | | `yes` / `no` / `nothing` | `true` / `false` / `null` |
+
 ### Values and output
 
 ```omlang
