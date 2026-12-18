@@ -11,7 +11,8 @@ function settings() {
 
 /** Quote a path for the shell, on either platform. */
 function quote(value) {
-  return `"${String(value).replace(/"/g, '\\"')}"`;
+  const escaped = String(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+  return `"${escaped}"`;
 }
 
 /** Build the command line, running from the compiler folder when one is set. */
