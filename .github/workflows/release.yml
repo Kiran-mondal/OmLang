@@ -1,0 +1,72 @@
+name: Release
+
+# A tag like v0.3.2 publishes a release with the extension attached.
+# The asset is always named omlang.vsix, which is what makes the universal
+# link work:
+#   https://github.com/Kiran-mondal/OmLang/releases/latest/download/omlang.vsix
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Test, build and publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # No release goes out unless the tests pass first.
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: pnpm/action-setup@v4
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Engine and cross-engine tests
+        run: pnpm test
+
+      - name: Compiler tests
+        run: python3 -m unittest discover -s compiler/tests
+
+      - name: Production build
+        run: pnpm build
+
+      - name: Bundle the engine into the extension
+        run: |
+          npx esbuild lib/omlang/Engine.js \
+            --bundle --format=cjs --platform=node --target=node18 \
+            --outfile=vscode/engine.cjs
+
+      - name: Package the extension
+        working-directory: vscode
+        run: |
+          npx @vscode/vsce package --allow-missing-repository
+          # One stable asset name, so the universal link never changes.
+          mv ./*.vsix ./omlang.vsix
+          ls -la omlang.vsix
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          gh release create "$TAG" vscode/omlang.vsix \
+            --title "OmLang ${TAG}" \
+            --notes "Built from ${GITHUB_SHA} after the tests passed.
+
+          Install with:
+
+              code --install-extension omlang.vsix
+
+          Or always download the newest build from:
+
+              https://github.com/Kiran-mondal/OmLang/releases/latest/download/omlang.vsix" \
+            --latest
