@@ -4,6 +4,7 @@ import math
 import time
 
 from .values import Matrix
+from . import scene as _scene
 
 
 def _len(item):
@@ -170,6 +171,55 @@ def determinant(matrix):
     return result
 
 
+# -- drawing -----------------------------------------------------------
+
+def size(w, h):
+    target = _scene.current_scene()
+    if is_number(w) and is_number(h):
+        target["width"] = max(1, int(w))
+        target["height"] = max(1, int(h))
+    return None
+
+
+def clear(color=None):
+    target = _scene.reset_scene()
+    target["ops"].append({"op": "clear", "args": [color if isinstance(color, str) else None]})
+    return None
+
+
+def color(value):
+    _scene.push_op("color", [value if isinstance(value, str) else "black"])
+    return None
+
+
+def rect(x, y, w, h):
+    _scene.push_op("rect", [_num(x), _num(y), _num(w), _num(h)])
+    return None
+
+
+def circle(x, y, r):
+    _scene.push_op("circle", [_num(x), _num(y), _num(r)])
+    return None
+
+
+def line(x1, y1, x2, y2):
+    _scene.push_op("line", [_num(x1), _num(y1), _num(x2), _num(y2)])
+    return None
+
+
+def text(value, x, y):
+    _scene.push_op("text", [str(value), _num(x), _num(y)])
+    return None
+
+
+def _num(value):
+    return value if is_number(value) else 0
+
+
+def is_number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
 BUILTINS = {
     "len": _len,
     "upper": upper,
@@ -193,6 +243,13 @@ BUILTINS = {
     "transpose": transpose,
     "identity": identity,
     "determinant": determinant,
+    "size": size,
+    "clear": clear,
+    "color": color,
+    "rect": rect,
+    "circle": circle,
+    "line": line,
+    "text": text,
 }
 
 # These take an OmLang function, so the VM has to call back into itself.

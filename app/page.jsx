@@ -5,6 +5,7 @@ import { runOmLang } from '../lib/omlang/Engine';
 import Header from '../components/Header';
 import Editor from '../components/Editor';
 import Terminal from '../components/Terminal';
+import Canvas from '../components/Canvas';
 
 const REGEX_AMP = /&/g;
 const REGEX_LT = /</g;
@@ -19,6 +20,7 @@ export default function Home() {
   const [activeIndex, setActiveIndex] = useState(0);
   
   const [output, setOutput] = useState('');
+  const [scene, setScene] = useState(null);
   const [isError, setIsError] = useState(false); // Track error state for Terminal styling
   const [isSaving, setIsSaving] = useState(false);
 
@@ -64,7 +66,8 @@ export default function Home() {
     
     // Process the execution payload from the updated Engine
     const executionData = runOmLang(activeFile?.code || '');
-    
+    setScene(executionData.scene && executionData.scene.ops.length ? executionData.scene : null);
+
     if (executionData.success) {
       setIsError(false);
       setOutput(`Compiling ${safeName}...\n\n${executionData.result}`);
@@ -119,6 +122,8 @@ export default function Home() {
         />
       </div>
       
+      {scene && <Canvas scene={scene} />}
+
       <Terminal fileName={activeFile?.name || 'main.om'} output={output} isError={isError} />
     </div>
   );

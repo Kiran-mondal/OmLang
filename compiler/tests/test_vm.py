@@ -6,7 +6,8 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from omlang import run_source  # noqa: E402
+from omlang import run_source, run_with_scene  # noqa: E402
+from omlang import scene as scene_module  # noqa: E402
 from omlang.errors import OmLangError  # noqa: E402
 from omlang.compiler import compile_program  # noqa: E402
 from omlang.lexer import tokenize  # noqa: E402
@@ -260,6 +261,40 @@ class TestStaticChecks(unittest.TestCase):
 
     def test_builtins_are_defined(self):
         self.assertEqual(run('show len("ab")'), "2")
+
+
+class TestDrawing(unittest.TestCase):
+    def test_records_ops(self):
+        _, drawn = run_with_scene("rect(1, 2, 3, 4)")
+        self.assertEqual(drawn["ops"], [{"op": "rect", "args": [1, 2, 3, 4]}])
+
+    def test_size_changes_the_canvas(self):
+        _, drawn = run_with_scene("size(100, 50)")
+        self.assertEqual((drawn["width"], drawn["height"]), (100, 50))
+
+    def test_clear_resets_earlier_ops(self):
+        _, drawn = run_with_scene("rect(1, 2, 3, 4)\nclear()")
+        self.assertEqual([entry["op"] for entry in drawn["ops"]], ["clear"])
+
+    def test_drawing_prints_nothing(self):
+        printed, drawn = run_with_scene("circle(5, 5, 2)")
+        self.assertEqual(printed, "")
+        self.assertEqual(drawn["ops"][0]["op"], "circle")
+
+    def test_svg_export(self):
+        _, drawn = run_with_scene('rect(1, 2, 3, 4)\ntext("hi", 5, 6)')
+        svg = scene_module.to_svg(drawn)
+        self.assertIn("<svg", svg)
+        self.assertIn('<rect x="1" y="2" width="3" height="4"', svg)
+        self.assertIn(">hi</text>", svg)
+
+    def test_escapes_text_in_svg(self):
+        _, drawn = run_with_scene('text("<b>&", 0, 0)')
+        svg = scene_module.to_svg(drawn)
+        self.assertIn("&lt;b&gt;&amp;", svg)
+
+    def test_run_source_still_returns_text(self):
+        self.assertEqual(run_source('rect(0, 0, 1, 1)\nshow "ok"'), "ok")
 
 
 if __name__ == "__main__":
