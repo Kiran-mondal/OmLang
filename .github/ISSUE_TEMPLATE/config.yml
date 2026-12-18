@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Read the known limitations first
+    url: https://github.com/Kiran-mondal/OmLang/blob/main/docs/LIMITATIONS.md
+    about: A short list of what OmLang does not do yet, so you know if it is a bug or a missing feature.
+  - name: Try it in the browser
+    url: https://omlang.quarry.dpdns.org/
+    about: No install needed — the quickest way to check whether something is a bug.

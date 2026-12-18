@@ -1,0 +1,65 @@
+name: Bug report
+description: Something in OmLang did not work the way you expected.
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. The more of this you fill in, the faster it
+        can be fixed. Please do not paste anything private.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you expected, and what you got instead.
+      placeholder: I expected the program to print 8, but it printed 7.
+    validations:
+      required: true
+  - type: textarea
+    id: program
+    attributes:
+      label: The smallest program that shows it
+      description: Trim it down as far as you can. A five-line program is worth more than a hundred.
+      render: omlang
+    validations:
+      required: false
+  - type: input
+    id: error
+    attributes:
+      label: The exact error text
+      description: Copy the line the terminal or the output panel showed.
+      placeholder: "[OmLang Runtime Error] line 3, column 5: ..."
+    validations:
+      required: false
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did it happen
+      options:
+        - The web IDE
+        - The VS Code extension
+        - The omlang command in a terminal
+        - Somewhere else
+    validations:
+      required: true
+  - type: dropdown
+    id: engine
+    attributes:
+      label: Which engine
+      description: The web IDE and the extension use the browser engine; `omlang` uses the compiler.
+      options:
+        - Browser engine (IDE or extension)
+        - Python compiler (omlang command)
+        - Both, and they disagree
+        - I do not know
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Run `omlang version` in a terminal, or say which page you used.
+      placeholder: omLang 2.0.0
+    validations:
+      required: false
