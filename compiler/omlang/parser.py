@@ -152,6 +152,14 @@ class _Parser:
     def func_decl(self):
         tok = self.advance()
         name = self.expect("IDENT", None, "Expected a function name after 'func'")["value"]
+        # `func add a, b { ... }` is the paren-free form; `func add(a, b)` still works.
+        if self.is_punct("("):
+            params = self.parenthesised_params()
+        else:
+            params = self.bare_params()
+        return {"type": "FuncDecl", "name": name, "params": params, "body": self.block(), "token": tok}
+
+    def parenthesised_params(self):
         self.expect("PUNCT", "(", "Expected '(' after the function name")
         params = []
         if not self.is_punct(")"):
@@ -160,7 +168,16 @@ class _Parser:
                 if not self.eat("PUNCT", ","):
                     break
         self.expect("PUNCT", ")", "Expected ')' after the parameters")
-        return {"type": "FuncDecl", "name": name, "params": params, "body": self.block(), "token": tok}
+        return params
+
+    def bare_params(self):
+        params = []
+        if not self.is_punct("{"):
+            while True:
+                params.append(self.expect("IDENT", None, "Expected a parameter name")["value"])
+                if not self.eat("PUNCT", ","):
+                    break
+        return params
 
     def return_stmt(self):
         tok = self.advance()
@@ -256,8 +273,25 @@ class _Parser:
             return {"type": "Unary", "op": op, "operand": self.unary(), "token": tok}
         return self.postfix()
 
+    def starts_argument(self):
+        """Can the next token begin a bare argument list?"""
+        tok = self.peek()
+        if tok["type"] in ("NUMBER", "STRING", "IDENT"):
+            return True
+        if tok["type"] == "KEYWORD" and tok["value"] in ("true", "false", "null", "data"):
+            return True
+        return False
+
+    def bare_arguments(self):
+        args = [self.expression()]
+        while self.eat("PUNCT", ","):
+            args.append(self.expression())
+        return args
+
     def postfix(self):
         expr = self.primary()
+        if expr["type"] == "Var" and self.starts_argument():
+            expr = {"type": "Call", "callee": expr, "args": self.bare_arguments(), "token": expr["token"]}
         while True:
             if self.is_punct("("):
                 tok = self.advance()

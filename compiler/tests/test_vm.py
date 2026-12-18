@@ -559,5 +559,33 @@ class TestErrorHandling(unittest.TestCase):
         self.assertIn("out of range", str(caught.exception))
 
 
+class TestNoParentheses(unittest.TestCase):
+    def test_definition_and_call_without_parentheses(self):
+        code = "func add a, b {\n  return a + b\n}\nshow add 2, 3"
+        self.assertEqual(run(code), "5")
+
+    def test_single_argument_without_parentheses(self):
+        code = 'func greet name {\n  return "hi " + name\n}\nshow greet "om"'
+        self.assertEqual(run(code), "hi om")
+
+    def test_the_argument_is_the_whole_expression(self):
+        code = "func add a, b {\n  return a + b\n}\nshow add 1, 2 * 3"
+        self.assertEqual(run(code), "7")
+
+    def test_the_parenthesised_form_still_works(self):
+        code = "func add(a, b) {\n  return a + b\n}\nshow add(2, 3)"
+        self.assertEqual(run(code), "5")
+
+    def test_indexing_is_not_a_call(self):
+        code = "x = [10, 20]\nshow x[1]"
+        self.assertEqual(run(code), "20")
+
+    def test_a_call_with_no_arguments_keeps_its_parentheses(self):
+        # `show five` would print the function itself, so the empty call is
+        # the one place parentheses are still needed.
+        code = "func five() {\n  return 5\n}\nshow five()"
+        self.assertEqual(run(code), "5")
+
+
 if __name__ == "__main__":
     unittest.main()

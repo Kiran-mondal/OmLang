@@ -185,6 +185,23 @@ The JavaScript engine implements the same arithmetic, and a test compares the
 two scenes op by op, so a chart drawn in the browser is identical to one
 exported here.
 
+## Parentheses are optional
+
+```omlang
+func add a, b {
+  return a + b
+}
+
+show add 2, 3
+```
+
+The parenthesised form (`func add(a, b)` and `add(2, 3)`) is still accepted, so
+older programs run unchanged. One rule to remember: in a bare call the argument
+is the whole expression, so `add 1, 2 * 3` passes `2 * 3`.
+
+A call with no arguments keeps its parentheses — `now()` — because a bare name
+is the function itself, not a call.
+
 ## Drawing
 
 Drawing calls record commands instead of pixels, so the same program renders in

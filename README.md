@@ -140,6 +140,24 @@ while n > 0 {
 
 ### Functions
 
+Parentheses are optional: a definition and a call both read as plain words.
+The old `add(2, 3)` form still works, so existing programs keep running.
+
+```omlang
+func add a, b {
+  return a + b
+}
+
+show add 2, 3          // 5
+show add(2, 3)         // 5, the same function
+```
+
+When an argument is an expression, the whole expression is the argument, so
+`add 1, 2 * 3` is `add(1, 2 * 3)` — seven, not nine.
+
+A call with no arguments keeps its parentheses — `now()` — because a bare name
+is the function itself, not a call.
+
 ```omlang
 func add(a, b) {
   return a + b
