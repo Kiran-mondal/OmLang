@@ -25,6 +25,10 @@ pip install "git+https://github.com/Kiran-mondal/OmLang.git#subdirectory=compile
 omlang run main.om
 ```
 
+The command line runs a program only when the official VS Code extension is
+installed (`omlang-0.2.0.vsix`); without it the command stops and tells you how
+to install it.
+
 **In VS Code** — install `omlang-0.1.0.vsix` (built from `vscode/`) for
 highlighting plus **OmLang: Run File**.
 
@@ -182,6 +186,8 @@ show upper("omlang")      // OMLANG
 | `random` | `random`, `int`, `choice`, `shuffle` |
 | `string` | `upper`, `lower`, `trim`, `split`, `join`, `replace`, `contains`, `startsWith`, `endsWith`, `chars` |
 | `list` | `len`, `push`, `pop`, `sort`, `reverse`, `sum`, `range`, `index`, `contains` |
+| `chart` | `bar`, `line`, `scatter` — axes, ticks and labels included |
+| `turtle` | `forward`, `turn`, `pen_up`, `pen_down`, `color`, `go` |
 
 `use "helpers"` also loads `helpers.om` next to the file, or another open tab in
 the browser IDE.

@@ -54,12 +54,16 @@ export default function Canvas({ scene }) {
           ctx.lineTo(args[2], args[3]);
           ctx.stroke();
           break;
-        case 'text':
+        case 'text': {
           ctx.fillStyle = ink;
           ctx.font = '14px ui-monospace, SFMono-Regular, Menlo, monospace';
           ctx.textBaseline = 'top';
+          const align = args[3] || 'left';
+          ctx.textAlign = align === 'right' ? 'right' : align === 'center' ? 'center' : 'left';
           ctx.fillText(args[0], args[1], args[2]);
+          ctx.textAlign = 'left';
           break;
+        }
         default:
           break;
       }

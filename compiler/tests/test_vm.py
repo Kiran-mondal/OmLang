@@ -399,5 +399,80 @@ class TestLargePrograms(unittest.TestCase):
         self.assertIn("nested too deeply", str(caught.exception))
 
 
+class TestCharts(unittest.TestCase):
+    def test_bar_draws_rectangles(self):
+        _, drawn = run_with_scene('use "chart"\nchart.bar([3, 7, 2])')
+        rects = [op for op in drawn["ops"] if op["op"] == "rect"]
+        self.assertEqual(len(rects), 3)
+
+    def test_line_draws_a_polyline(self):
+        _, drawn = run_with_scene('use "chart"\nchart.line([1, 4, 2, 8])')
+        ops = drawn["ops"]
+        # the axes and ticks come first; the series is drawn after the last colour change
+        last_colour = max(i for i, op in enumerate(ops) if op["op"] == "color")
+        segments = [op for op in ops[last_colour:] if op["op"] == "line"]
+        self.assertEqual(len(segments), 3)
+
+    def test_scatter_draws_dots(self):
+        _, drawn = run_with_scene('use "chart"\nchart.scatter([1, 2], [5, 2])')
+        dots = [op for op in drawn["ops"] if op["op"] == "circle"]
+        self.assertEqual(len(dots), 2)
+
+    def test_axis_labels_are_right_aligned(self):
+        _, drawn = run_with_scene('use "chart"\nchart.bar([1, 2])')
+        labels = [op for op in drawn["ops"] if op["op"] == "text"]
+        self.assertTrue(labels)
+        self.assertTrue(all(len(op["args"]) == 4 and op["args"][3] == "right" for op in labels))
+
+    def test_empty_data_draws_nothing(self):
+        _, drawn = run_with_scene('use "chart"\nchart.bar([])')
+        self.assertEqual(drawn["ops"], [])
+
+
+class TestTurtle(unittest.TestCase):
+    def test_forward_draws_a_line(self):
+        _, drawn = run_with_scene('use "turtle"\nturtle.forward(50)')
+        lines = [op for op in drawn["ops"] if op["op"] == "line"]
+        self.assertEqual(len(lines), 1)
+        self.assertEqual(lines[0]["args"][1], lines[0]["args"][3])   # straight right: y unchanged
+        self.assertGreater(lines[0]["args"][2], lines[0]["args"][0]) # and x grows
+
+    def test_turn_changes_direction(self):
+        _, drawn = run_with_scene('use "turtle"\nturtle.turn(90)\nturtle.forward(50)')
+        line = [op for op in drawn["ops"] if op["op"] == "line"][0]["args"]
+        self.assertAlmostEqual(line[0], line[2], places=1)            # no horizontal move
+        self.assertLess(line[3], line[1])                             # moved up
+
+    def test_pen_up_draws_nothing(self):
+        _, drawn = run_with_scene('use "turtle"\nturtle.pen_up()\nturtle.forward(50)')
+        self.assertEqual([op for op in drawn["ops"] if op["op"] == "line"], [])
+
+    def test_position_and_heading(self):
+        printed, _ = run_with_scene('use "turtle"\nturtle.forward(10)\nshow turtle.heading()')
+        self.assertEqual(printed, "0")
+
+
+class TestExtensionGate(unittest.TestCase):
+    def test_blocks_without_the_extension(self):
+        import tempfile
+
+        from omlang.gate import require_extension
+
+        with tempfile.TemporaryDirectory() as home:
+            with self.assertRaises(SystemExit):
+                require_extension(home)
+
+    def test_allows_when_installed(self):
+        import tempfile
+
+        from omlang.gate import require_extension
+
+        with tempfile.TemporaryDirectory() as home:
+            folder = os.path.join(home, ".vscode", "extensions", "kiran-mondal.omlang-0.2.0")
+            os.makedirs(folder)
+            found = require_extension(home)
+            self.assertTrue(str(found).endswith("kiran-mondal.omlang-0.2.0"))
+
+
 if __name__ == "__main__":
     unittest.main()
