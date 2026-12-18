@@ -40,12 +40,15 @@ function toSvg(scene) {
           `  <line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${escapeXml(ink)}" stroke-width="2"/>`,
         );
         break;
-      case 'text':
+      case 'text': {
+        const align = entry.args[3] || 'left';
+        const anchor = align === 'right' ? 'end' : align === 'center' ? 'middle' : 'start';
         parts.push(
           `  <text x="${b}" y="${c}" fill="${escapeXml(ink)}" font-size="14" font-family="monospace" ` +
-            `dominant-baseline="text-before-edge">${escapeXml(a)}</text>`,
+            `text-anchor="${anchor}" dominant-baseline="text-before-edge">${escapeXml(a)}</text>`,
         );
         break;
+      }
       default:
         break;
     }

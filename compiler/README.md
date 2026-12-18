@@ -11,6 +11,10 @@ print the same text in both.
 
 ## Usage
 
+The command line refuses to run a program unless the official VS Code
+extension is installed — that is the product decision, not an accident. Install
+`omlang-0.2.0.vsix`, then the CLI and the editor both work.
+
 ```bash
 pip install ./compiler          # gives you an `omlang` command anywhere
 omlang run examples/hello.om
@@ -143,6 +147,8 @@ show helpers.greeting     # hello
 | `random` | `random`, `int`, `choice`, `shuffle` |
 | `string` | `upper`, `lower`, `trim`, `split`, `join`, `replace`, `contains`, `startsWith`, `endsWith`, `chars` |
 | `list` | `len`, `push`, `pop`, `sort`, `reverse`, `sum`, `range`, `index`, `contains` |
+| `chart` | `bar`, `line`, `scatter` — draw axes, ticks and labels, then the data |
+| `turtle` | `forward`, `back`, `turn`, `right`, `pen_up`, `pen_down`, `color`, `go`, `position`, `heading` |
 
 In the browser IDE, `use "name"` resolves to another open tab with that name,
 so a program and its modules can live side by side in the editor.
@@ -152,6 +158,32 @@ and a module that ends up importing itself is reported as
 `Circular import: a -> b -> a` instead of recursing until the stack gives out.
 A module runs in its own environment: its `show` output is discarded and only
 its top-level names are exposed.
+
+## Charts and turtle
+
+Both are built from the scene primitives, not wrapped around a plotting
+library. A chart measures the data, maps it onto a plot area with a linear
+scale, picks ticks at round values and draws rectangles, lines or dots; the
+turtle keeps a position and a heading and draws a line per step.
+
+```omlang
+use "chart"
+size(360, 240)
+clear("#0d1117")
+chart.bar([3, 7, 2, 9])
+```
+
+```omlang
+use "turtle"
+size(300, 300)
+turtle.forward(120)
+turtle.turn(90)
+turtle.forward(80)
+```
+
+The JavaScript engine implements the same arithmetic, and a test compares the
+two scenes op by op, so a chart drawn in the browser is identical to one
+exported here.
 
 ## Drawing
 
@@ -208,7 +240,7 @@ Deliberate, and enforced by the VM:
 
 ```bash
 cd compiler
-python3 -m unittest discover -s tests      # 74 tests
+python3 -m unittest discover -s tests      # 87 tests
 python3 tests/generate_expected.py         # refresh the cross-engine fixture
 ```
 

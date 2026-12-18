@@ -11,6 +11,8 @@ import math as _math
 import random as _random
 
 from .values import Matrix, BuiltinRef
+from .charts import CHART
+from .turtle import TURTLE
 
 
 def _fn(name, function):
@@ -117,6 +119,8 @@ LIST = {
 
 MODULES = {
     "math": MATH,
+    "chart": CHART,
+    "turtle": TURTLE,
     "random": RANDOM,
     "string": STRING,
     "list": LIST,

@@ -73,10 +73,13 @@ def to_svg(scene):
                 f'stroke="{escape(str(ink))}" stroke-width="2"/>'
             )
         elif op == "text":
-            value, x, y = args
+            value, x, y = args[0], args[1], args[2]
+            align = args[3] if len(args) > 3 else "left"
+            anchor = {"right": "end", "center": "middle"}.get(align, "start")
             parts.append(
                 f'  <text x="{x}" y="{y}" fill="{escape(str(ink))}" font-size="14" '
-                f'font-family="monospace" dominant-baseline="text-before-edge">{escape(str(value))}</text>'
+                f'font-family="monospace" text-anchor="{anchor}" '
+                f'dominant-baseline="text-before-edge">{escape(str(value))}</text>'
             )
 
     parts.append("</svg>")

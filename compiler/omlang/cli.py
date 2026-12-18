@@ -6,6 +6,7 @@ import sys
 import os
 
 from . import run_source, run_with_scene, compile_source, make_loader, scene as scene_module
+from .gate import require_extension
 from .errors import OmLangError
 
 VERSION = "2.0.0"
@@ -43,6 +44,10 @@ def main(argv=None):
     if args.command == "version" or args.command is None:
         print(f"omlang {VERSION}")
         return 0
+
+    # The language runs through the official VS Code extension; without it the
+    # command stops here with the install instructions.
+    require_extension()
 
     source = _read(args.file)
 
