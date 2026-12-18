@@ -1,0 +1,55 @@
+{
+  "name": "omlang",
+  "displayName": "OmLang",
+  "description": "Syntax highlighting and run commands for OmLang (.om)",
+  "version": "0.1.0",
+  "publisher": "kiran-mondal",
+  "license": "MIT",
+  "engines": { "vscode": "^1.75.0" },
+  "categories": ["Programming Languages"],
+  "keywords": ["omlang", "language", "matrix"],
+  "repository": { "type": "git", "url": "https://github.com/Kiran-mondal/OmLang.git" },
+  "main": "./extension.js",
+  "activationEvents": ["onLanguage:omlang", "onCommand:omlang.runFile", "onCommand:omlang.renderFile"],
+  "contributes": {
+    "languages": [
+      {
+        "id": "omlang",
+        "aliases": ["OmLang", "omlang"],
+        "extensions": [".om"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "omlang",
+        "scopeName": "source.omlang",
+        "path": "./syntaxes/omlang.tmLanguage.json"
+      }
+    ],
+    "commands": [
+      { "command": "omlang.runFile", "title": "OmLang: Run File", "icon": "$(play)" },
+      { "command": "omlang.renderFile", "title": "OmLang: Render Drawing to SVG", "icon": "$(file-media)" }
+    ],
+    "menus": {
+      "editor/title": [
+        { "command": "omlang.runFile", "when": "resourceLangId == omLang || editorLangId == omLang", "group": "navigation" }
+      ]
+    },
+    "configuration": {
+      "title": "OmLang",
+      "properties": {
+        "omlang.pythonPath": {
+          "type": "string",
+          "default": "python3",
+          "description": "Python interpreter used to run the OmLang compiler."
+        },
+        "omlang.compilerPath": {
+          "type": "string",
+          "default": "",
+          "description": "Folder that contains the `omlang` package (the `compiler` directory in the OmLang repo). Leave empty if it is installed on the Python path."
+        }
+      }
+    }
+  }
+}

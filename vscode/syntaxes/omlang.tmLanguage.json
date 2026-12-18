@@ -1,0 +1,139 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "OmLang",
+  "scopeName": "source.omlang",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#keywords"
+    },
+    {
+      "include": "#constants"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "include": "#builtins"
+    },
+    {
+      "include": "#operators"
+    },
+    {
+      "include": "#matrix"
+    },
+    {
+      "include": "#punctuation"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.double-slash.omlang",
+          "match": "//.*$"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.omlang",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.omlang",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.omlang",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape.omlang",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.omlang",
+          "match": "\\b(if|maybe|otherwise|else|while|for|to|in|return|throw|try|except)\\b"
+        },
+        {
+          "name": "keyword.other.omlang",
+          "match": "\\b(show|func|data|matrix|use|from|import)\\b"
+        }
+      ]
+    },
+    "constants": {
+      "patterns": [
+        {
+          "name": "constant.language.omlang",
+          "match": "\\b(true|false|null)\\b"
+        },
+        {
+          "name": "keyword.operator.word.omlang",
+          "match": "\\b(and|or|not)\\b"
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.omlang",
+          "match": "\\b\\d+(\\.\\d+)?\\b"
+        }
+      ]
+    },
+    "builtins": {
+      "patterns": [
+        {
+          "name": "support.function.omlang",
+          "match": "\\b(len|upper|lower|append|pop|reverse|abs|pow|split|join|replace|sort|ceil|floor|max|min|random|sqrt|now|map|filter|reduce|size|clear|color|rect|circle|line|text|transpose|identity|determinant)\\b"
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        {
+          "name": "keyword.operator.omlang",
+          "match": "(==|!=|<=|>=|&&|\\|\\||[+\\-*/%<>=!])"
+        }
+      ]
+    },
+    "matrix": {
+      "comment": "The pipe that separates rows inside a matrix literal.",
+      "patterns": [
+        {
+          "name": "keyword.operator.matrix.omlang",
+          "match": "\\|"
+        }
+      ]
+    },
+    "punctuation": {
+      "patterns": [
+        {
+          "name": "punctuation.separator.omlang",
+          "match": "[,:]"
+        },
+        {
+          "name": "punctuation.section.omlang",
+          "match": "[(){}\\[\\]]"
+        }
+      ]
+    }
+  }
+}
