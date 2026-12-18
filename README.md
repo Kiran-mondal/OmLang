@@ -33,9 +33,16 @@ The command line runs a program only when the official VS Code extension is
 installed (`omlang-0.2.0.vsix`); without it the command stops and tells you how
 to install it.
 
-**In VS Code** — download `omlang-0.3.1.vsix` from the
-[download page](https://omlang.quarry.dpdns.org/download) for highlighting, red
-squiggles, suggestions and **OmLang: Run File**.
+**In VS Code** — install the extension for highlighting, red squiggles,
+suggestions and **OmLang: Run File**:
+
+```
+https://github.com/Kiran-mondal/OmLang/releases/latest/download/omlang.vsix
+```
+
+That link always serves the newest build, so it never goes stale. Every
+published version is on the [releases page](https://github.com/Kiran-mondal/OmLang/releases),
+and a release is only published after both test suites and the build pass.
 
 ---
 

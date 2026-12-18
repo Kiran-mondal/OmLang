@@ -6,7 +6,18 @@ export const metadata = {
     'Download the OmLang editor extension, or install the compiler with one command. Both are free.',
 };
 
+// Always the newest release. The asset name never changes, so this link keeps
+// working after every update - nothing to re-download by hand.
+const UNIVERSAL = 'https://github.com/Kiran-mondal/OmLang/releases/latest/download/omlang.vsix';
 const VSIX = '/downloads/omlang-0.3.1.vsix';
+
+// Every published version, newest first. Add a line here when you tag a release.
+const VERSIONS = [
+  { version: '0.3.1', note: 'squiggles, suggestions, hover, visual mode', current: true },
+  { version: '0.3.0', note: 'editor intelligence, break and continue' },
+  { version: '0.2.0', note: 'the compiler inside the extension' },
+  { version: '0.1.0', note: 'highlighting and Run' },
+];
 
 function Code({ children }) {
   return (
@@ -48,12 +59,15 @@ export default function DownloadPage() {
           command. The compiler is inside the extension, so it needs no Python.
         </p>
         <a
-          href={VSIX}
-          download
+          href={UNIVERSAL}
           className="mt-4 inline-flex h-11 items-center rounded-lg bg-[#1f6feb] px-5 font-medium text-white transition-colors hover:bg-[#388bfd] focus-visible:ring-2 focus-visible:ring-[#58a6ff]"
         >
-          Download omlang-0.3.1.vsix
+          Download the latest version
         </a>
+        <p className="mt-2 text-sm text-[#8b949e]">
+          That link always gives the newest build. Bookmark it and you never have to
+          look for an update again.
+        </p>
         <p className="mt-4 text-sm text-[#8b949e]">
           Then install it, either from the terminal:
         </p>
@@ -112,6 +126,39 @@ export default function DownloadPage() {
         />
         <p className="mt-3 text-sm text-[#8b949e]">
           Rebuild it with <span className="font-mono text-[#a5d6ff]">bash tools/render-assets.sh</span>.
+        </p>
+      </section>
+
+      <section className="mt-6 rounded-xl border border-[#30363d] bg-[#0d1117] p-6">
+        <h2 className="text-xl font-semibold text-[#e6edf3]">Every version</h2>
+        <p className="mt-2 text-[#8b949e]">
+          The newest build is the one above. If you need a particular version — to match
+          a tutorial, or because an update broke something — take it from here.
+        </p>
+        <ul className="mt-4 divide-y divide-[#30363d]">
+          {VERSIONS.map((entry) => (
+            <li key={entry.version} className="flex flex-wrap items-center justify-between gap-3 py-3">
+              <div>
+                <span className="font-mono text-[#e6edf3]">{entry.version}</span>
+                {entry.current && (
+                  <span className="ml-2 rounded bg-[#238636] px-2 py-0.5 text-xs text-white">
+                    latest
+                  </span>
+                )}
+                <span className="ml-3 text-sm text-[#8b949e]">{entry.note}</span>
+              </div>
+              <a
+                href={`https://github.com/Kiran-mondal/OmLang/releases/tag/v${entry.version}`}
+                className="text-sm text-[#58a6ff] underline-offset-2 hover:underline"
+              >
+                Download {entry.version}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 text-sm text-[#8b949e]">
+          A release is only published after the engine tests, the compiler tests and the
+          production build all pass, so every version here has been checked.
         </p>
       </section>
 
