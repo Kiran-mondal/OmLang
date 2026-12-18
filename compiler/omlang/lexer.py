@@ -94,7 +94,9 @@ def tokenize(source):
                     i += 1
                     col += 1
             raw = source[start:i]
-            value = float(raw) if "." in raw else int(raw)
+            # One number type: doubles, exactly as the browser engine parses
+            # them, so a literal like 9007199254740993 rounds the same way.
+            value = float(raw)
             push("NUMBER", value, start_line, start_col)
             continue
 

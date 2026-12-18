@@ -601,5 +601,27 @@ class TestOwnModuleNames(unittest.TestCase):
         self.assertEqual(len([op for op in drawn["ops"] if op["op"] == "rect"]), 2)
 
 
+class TestNumberModel(unittest.TestCase):
+    """One number type, doubles, matching the browser engine."""
+
+    def test_whole_and_decimal_print_the_same_way(self):
+        self.assertEqual(run("show 5\nshow 5.0"), "5\n5")
+
+    def test_division_is_fractional(self):
+        self.assertEqual(run("show 7 / 2"), "3.5")
+
+    def test_a_repeating_decimal(self):
+        self.assertEqual(run("show 2 / 3"), "0.6666666666666666")
+
+    def test_the_classic_double_rounding(self):
+        self.assertEqual(run("show 0.1 + 0.2"), "0.30000000000000004")
+
+    def test_division_by_zero_gives_infinity_not_an_error(self):
+        self.assertEqual(run("show 5 / 0"), "Infinity")
+
+    def test_a_literal_above_the_exact_range_rounds_like_the_browser(self):
+        self.assertEqual(run("show 9007199254740993"), "9007199254740992")
+
+
 if __name__ == "__main__":
     unittest.main()
