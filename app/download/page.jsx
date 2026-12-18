@@ -1,9 +1,18 @@
 import Link from 'next/link';
 
 export const metadata = {
-  title: 'Download OmLang',
+  title: 'Download',
   description:
-    'Download the OmLang editor extension, or install the compiler with one command. Both are free.',
+    'Download the OmLang editor extension, or install the compiler with one command. Free, no account, no subscription.',
+  alternates: { canonical: '/download' },
+  openGraph: {
+    type: 'website',
+    url: 'https://omlang.quarry.dpdns.org/download',
+    title: 'Download OmLang',
+    description:
+      'The extension, the one-line install, and every published version. Free, with no account.',
+    images: [{ url: '/og.png', width: 1200, height: 630, alt: 'Download OmLang' }],
+  },
 };
 
 // Always the newest release. The asset name never changes, so this link keeps

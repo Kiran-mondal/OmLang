@@ -1,3 +1,17 @@
+export const metadata = {
+  title: 'Projects',
+  description:
+    'Things built by the same author as OmLang: Password Guard, Pachisi and the rest.',
+  alternates: { canonical: '/projects' },
+  openGraph: {
+    type: 'website',
+    url: 'https://omlang.quarry.dpdns.org/projects',
+    title: 'Projects by Kiran Mondal',
+    description: 'Web apps and games built alongside OmLang.',
+    images: [{ url: '/og.png', width: 1200, height: 630, alt: 'Projects' }],
+  },
+};
+
 // Animated Background Component matching the IDE/Editor Theme
 const IDEBackground = () => (
   <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none bg-[#0d1117]">

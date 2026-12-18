@@ -2,20 +2,93 @@ import './globals.css';
 import Script from 'next/script';
 import Navbar from './Navbar'; // 👈 নতুন মেনুবার ইমপোর্ট করা হলো
 
+const SITE = 'https://omlang.quarry.dpdns.org';
+
 export const metadata = {
-  title: 'OmLang | The Modern Programming Language',
-  description: 'OmLang is an open-source, multi-target programming language supporting Web, APK, and Local execution with built-in matrix logic.',
-  keywords: ['OmLang', 'Programming Language', 'Compiler', 'Open Source', 'Matrix Math', 'Web IDE'],
+  metadataBase: new URL(SITE),
+  title: {
+    default: 'OmLang | A small language with matrices built in',
+    template: '%s | OmLang',
+  },
+  description:
+    'OmLang is a free programming language that runs in your browser and your terminal. English-like words of its own, matrices with built-in determinant and transpose, charts and turtle graphics with no library to install.',
+  applicationName: 'OmLang',
+  keywords: [
+    'OmLang', 'programming language', 'learn to code', 'matrix language',
+    'charts without a library', 'turtle graphics', 'browser IDE',
+    'open source language', 'Bengali programming language', 'compiler',
+  ],
+  authors: [{ name: 'Kiran Mondal', url: 'https://github.com/Kiran-mondal' }],
+  creator: 'Kiran Mondal',
+  publisher: 'OmLang',
+  category: 'technology',
+  alternates: { canonical: '/' },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
+  },
+  openGraph: {
+    type: 'website',
+    siteName: 'OmLang',
+    locale: 'en_IN',
+    url: SITE,
+    title: 'OmLang | A small language with matrices built in',
+    description:
+      'A free language that runs in your browser and your terminal. Matrices, charts and turtle graphics built in, no library needed.',
+    images: [
+      {
+        url: '/og.png',
+        width: 1200,
+        height: 630,
+        alt: 'OmLang: a small language with matrices built in',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'OmLang | A small language with matrices built in',
+    description:
+      'A free language that runs in your browser and your terminal. Matrices, charts and turtle graphics built in.',
+    images: ['/og.png'],
+  },
   verification: {
     google: 'ViFkQdkRUnzWSJQ2Nyxhn0ntjw_cndqipV2e1WmN2Xc',
   },
-  openGraph: {
-    title: 'OmLang | Write Once, Run Anywhere',
-    description: 'Explore the next generation of programming with OmLang.',
-    url: 'https://omlang.quarry.dpdns.org', 
-    siteName: 'OmLang',
-    type: 'website',
+  icons: {
+    icon: [{ url: '/icon.svg', type: 'image/svg+xml' }],
+    apple: [{ url: '/og.png' }],
   },
+};
+
+// Structured data, so a search engine or an assistant can describe the site
+// without guessing from the prose.
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE}/#website`,
+      url: SITE,
+      name: 'OmLang',
+      description:
+        'A free programming language that runs in the browser and the terminal, with matrices, charts and turtle graphics built in.',
+      inLanguage: 'en',
+    },
+    {
+      '@type': 'SoftwareApplication',
+      name: 'OmLang',
+      applicationCategory: 'DeveloperApplication',
+      operatingSystem: 'Web, Linux, macOS, Windows',
+      url: SITE,
+      downloadUrl: `${SITE}/download`,
+      license: 'https://github.com/Kiran-mondal/OmLang/blob/main/LICENSE',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
+      author: { '@type': 'Person', name: 'Kiran Mondal' },
+      description:
+        'OmLang is a small programming language with English-like keywords of its own, a matrix type with determinant and transpose, and chart and turtle drawing built in.',
+    },
+  ],
 };
 
 export default function RootLayout({ children }) {
@@ -54,6 +127,11 @@ gtag('js', new Date());`}
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 })(window, document, "clarity", "script", "zumoyb5v0k");`}
         </Script>
+        <script
+          type="application/ld+json"
+          // eslint-disable-next-line react/no-danger
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        />
       </head>
       <body className="flex min-h-dvh flex-col bg-[#0d1117] font-sans text-white">
         {/* 👇 এখানে মেনুবার যুক্ত করা হলো 👇 */}
