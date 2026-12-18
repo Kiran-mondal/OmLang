@@ -1,0 +1,8 @@
+func makeAdder(n) {
+  func add(x) {
+    return x + n
+  }
+  return add
+}
+add5 = makeAdder(5)
+show add5(3)

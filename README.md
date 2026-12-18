@@ -72,6 +72,24 @@ The language maps standard complex programming concepts into highly readable, cu
 
 ---
 
+## ⚙️ Compiler
+
+`compiler/` holds a real OmLang compiler written in Python: lexer, parser,
+bytecode compiler and a stack VM, with no tree-walking and no `eval`. It covers
+the whole language in the IDE plus anonymous functions and `map` / `filter` /
+`reduce`.
+
+```bash
+cd compiler
+python3 -m omlang run examples/hello.om
+python3 -m omlang compile examples/hello.om
+```
+
+See `compiler/README.md` for the instruction set, the limits and what is not
+implemented yet.
+
+---
+
 ## 🧪 Development
 
 ```bash

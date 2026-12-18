@@ -1,0 +1,197 @@
+"""Tests for the OmLang compiler and VM."""
+
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from omlang import run_source  # noqa: E402
+from omlang.errors import OmLangError  # noqa: E402
+from omlang.compiler import compile_program  # noqa: E402
+from omlang.lexer import tokenize  # noqa: E402
+from omlang.parser import parse  # noqa: E402
+
+
+def run(code):
+    return run_source(code)
+
+
+class TestBasics(unittest.TestCase):
+    def test_prints_string(self):
+        self.assertEqual(run('show "Hello World"'), "Hello World")
+
+    def test_precedence(self):
+        self.assertEqual(run("show 2 + 3 * 4"), "14")
+        self.assertEqual(run("show (2 + 3) * 4"), "20")
+
+    def test_string_concat(self):
+        self.assertEqual(run('x = 7\nshow "n=" + x'), "n=7")
+
+    def test_comments_ignored(self):
+        self.assertEqual(run("// lead\nshow 1 // trail"), "1")
+
+    def test_empty_source(self):
+        self.assertEqual(run("   "), "")
+
+    def test_division_and_modulo(self):
+        self.assertEqual(run("show 7 / 2"), "3.5")
+        self.assertEqual(run("show 7 % 2"), "1")
+
+
+class TestControlFlow(unittest.TestCase):
+    def test_for_literal(self):
+        self.assertEqual(run('for x = 1 to 3 {\n  show "OmLang " + x\n}'),
+                         "OmLang 1\nOmLang 2\nOmLang 3")
+
+    def test_for_computed_bound(self):
+        self.assertEqual(run("n = 3\nfor x = 1 to n {\n  show x\n}"), "1\n2\n3")
+
+    def test_while(self):
+        self.assertEqual(run("i = 0\nwhile i < 3 {\n  show i\n  i = i + 1\n}"), "0\n1\n2")
+
+    def test_if_maybe_otherwise(self):
+        code = ('x = 5\nif x > 10 {\n  show "big"\n}\n'
+                'maybe x > 3 {\n  show "medium"\n}\notherwise {\n  show "small"\n}')
+        self.assertEqual(run(code), "medium")
+
+    def test_otherwise_branch(self):
+        code = 'x = 1\nif x > 10 {\n  show "big"\n}\notherwise {\n  show "small"\n}'
+        self.assertEqual(run(code), "small")
+
+    def test_one_line_block(self):
+        self.assertEqual(run('if 1 < 2 { show "yes" }'), "yes")
+
+
+class TestFunctions(unittest.TestCase):
+    def test_call(self):
+        self.assertEqual(run("func add(a, b) {\n  return a + b\n}\nshow add(2, 3)"), "5")
+
+    def test_recursion(self):
+        code = ("func fact(n) {\n  if n < 2 {\n    return 1\n  }\n"
+                "  return n * fact(n - 1)\n}\nshow fact(5)")
+        self.assertEqual(run(code), "120")
+
+    def test_closure(self):
+        code = ("func makeAdder(n) {\n  func add(x) {\n    return x + n\n  }\n"
+                "  return add\n}\nadd5 = makeAdder(5)\nshow add5(3)")
+        self.assertEqual(run(code), "8")
+
+    def test_no_return_is_null(self):
+        self.assertEqual(run("func noop() {\n  x = 1\n}\nshow noop()"), "null")
+
+
+class TestFunctional(unittest.TestCase):
+    def test_map(self):
+        self.assertEqual(run("show map(func (n) { return n * 2 }, [1, 2, 3])"), "[2, 4, 6]")
+
+    def test_filter(self):
+        self.assertEqual(run("show filter(func (n) { return n % 2 == 0 }, [1, 2, 3, 4])"), "[2, 4]")
+
+    def test_reduce(self):
+        self.assertEqual(run("show reduce(func (a, b) { return a + b }, [1, 2, 3], 0)"), "6")
+
+    def test_function_as_value(self):
+        code = "func double(n) {\n  return n * 2\n}\nshow map(double, [1, 2])"
+        self.assertEqual(run(code), "[2, 4]")
+
+
+class TestData(unittest.TestCase):
+    def test_data_literal(self):
+        self.assertEqual(run('p = data { name: "Om", age: 3 }\nshow p.name'), "Om")
+
+    def test_nested_list_in_data(self):
+        self.assertEqual(run('u = data { tags: [1, 2] }\nshow u.tags[1]'), "2")
+
+    def test_assignment_into_data_and_list(self):
+        code = "p = data { age: 3 }\np.age = 4\nlist = [1, 2]\nlist[0] = 9\nshow p.age\nshow list[0]"
+        self.assertEqual(run(code), "4\n9")
+
+    def test_list_literal(self):
+        self.assertEqual(run("x = [1, 2, 3]\nshow x"), "[1, 2, 3]")
+
+    def test_matrix_grid(self):
+        self.assertEqual(run("matrix M = [1, 2 | 3, 4]\nshow M"), "1  2\n3  4")
+
+    def test_matrix_alignment(self):
+        self.assertEqual(run("matrix M = [1, 200 | 30, 4]\nshow M"), "1   200\n30  4")
+
+    def test_matrix_index_and_len(self):
+        code = "matrix M = [1, 2 | 3, 4]\nshow M[1][0]\nshow len(M)"
+        self.assertEqual(run(code), "3\n2")
+
+
+class TestErrors(unittest.TestCase):
+    def test_undefined_variable_position(self):
+        with self.assertRaises(OmLangError) as caught:
+            run("show 1\nshow nope")
+        message = str(caught.exception)
+        self.assertIn("line 2, column 6", message)
+        self.assertIn("Undefined variable 'nope'", message)
+
+    def test_unclosed_block(self):
+        with self.assertRaises(OmLangError) as caught:
+            run('if 1 < 2 {\n  show "x"')
+        self.assertIn("Syntax Error", str(caught.exception))
+
+    def test_unterminated_string(self):
+        with self.assertRaises(OmLangError):
+            run('show "abc')
+
+    def test_index_out_of_range(self):
+        with self.assertRaises(OmLangError) as caught:
+            run("x = [1, 2]\nshow x[5]")
+        self.assertIn("out of range", str(caught.exception))
+
+    def test_recursion_limit(self):
+        with self.assertRaises(OmLangError) as caught:
+            run("func f(n) {\n  return f(n + 1)\n}\nshow f(1)")
+        self.assertIn("Maximum call depth", str(caught.exception))
+
+
+class TestTryThrow(unittest.TestCase):
+    def test_catches_throw(self):
+        self.assertEqual(run('try {\n  throw "boom"\n}\nexcept {\n  show "caught"\n}'), "caught")
+
+    def test_binds_message(self):
+        self.assertEqual(run('try {\n  throw "boom"\n}\nexcept e {\n  show e\n}'),
+                         "[OmLang Runtime Error] line 2, column 3: boom")
+
+    def test_catches_runtime_error(self):
+        self.assertEqual(run('try {\n  show nope\n}\nexcept {\n  show "handled"\n}'), "handled")
+
+    def test_error_inside_function_caught_outside(self):
+        code = ('func risky(n) {\n  if n < 0 {\n    throw "negative"\n  }\n  return n\n}\n'
+                'try {\n  show risky(-1)\n}\nexcept {\n  show "handled"\n}')
+        self.assertEqual(run(code), "handled")
+
+
+class TestStdlib(unittest.TestCase):
+    def test_builtins(self):
+        self.assertEqual(run('show len("abc")'), "3")
+        self.assertEqual(run('show upper("abc")'), "ABC")
+        self.assertEqual(run('show join(["a", "b"], "-")'), "a-b")
+        self.assertEqual(run("show sort([3, 1, 2])"), "[1, 2, 3]")
+
+
+class TestCompiler(unittest.TestCase):
+    def test_produces_bytecode(self):
+        code = compile_program(parse(tokenize("show 1")))
+        ops = [op for op, _ in code.instrs]
+        self.assertIn("CONST", ops)
+        self.assertIn("SHOW", ops)
+        self.assertEqual(ops[-1], "HALT")
+
+    def test_functions_compile_separately(self):
+        code = compile_program(parse(tokenize("func f() {\n  return 1\n}\nshow f()")))
+        self.assertEqual(len(code.children), 1)
+        self.assertEqual(code.children[0].name, "f")
+
+    def test_disassembles(self):
+        text = compile_program(parse(tokenize("show 1"))).disassemble()
+        self.assertIn("== <main>() ==", text)
+        self.assertIn("SHOW", text)
+
+
+if __name__ == "__main__":
+    unittest.main()

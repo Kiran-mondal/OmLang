@@ -1,0 +1,13 @@
+func risky(n) {
+  if n < 0 {
+    throw "negative"
+  }
+  return n
+}
+try {
+  show risky(5)
+  show risky(-1)
+}
+except e {
+  show "caught: " + e
+}

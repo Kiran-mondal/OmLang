@@ -1,0 +1,603 @@
+"""VM: executes bytecode produced by the compiler."""
+
+import json
+import math
+
+from .errors import OmLangError
+from .builtins import BUILTINS, CALLBACK_BUILTINS, ALL_BUILTIN_NAMES
+
+MAX_STEPS = 1_000_000
+MAX_CALL_DEPTH = 200
+MAX_OUTPUT_LINES = 5000
+
+_MISSING = object()
+_CALLED = object()   # sentinel: a frame was pushed, the value arrives later
+
+
+class _Aborted(Exception):
+    """Raised when an error inside a callback was caught by a handler outside it."""
+
+
+class Matrix(list):
+    """A list of rows, marked so it prints as a grid."""
+
+    __slots__ = ()
+
+
+class OmFunction:
+    __slots__ = ("code", "closure", "name")
+
+    def __init__(self, code, closure, name):
+        self.code = code
+        self.closure = closure
+        self.name = name
+
+
+class BuiltinRef:
+    __slots__ = ("name",)
+
+    def __init__(self, name):
+        self.name = name
+
+
+class Env:
+    __slots__ = ("vars", "parent")
+
+    def __init__(self, parent=None):
+        self.vars = {}
+        self.parent = parent
+
+    def get(self, name):
+        env = self
+        while env is not None:
+            if name in env.vars:
+                return env.vars[name]
+            env = env.parent
+        return _MISSING
+
+    def define(self, name, value):
+        self.vars[name] = value
+
+    def assign(self, name, value):
+        env = self
+        while env is not None:
+            if name in env.vars:
+                env.vars[name] = value
+                return True
+            env = env.parent
+        return False
+
+
+class Frame:
+    __slots__ = ("code", "ip", "stack", "env")
+
+    def __init__(self, code, env):
+        self.code = code
+        self.ip = 0
+        self.stack = []
+        self.env = env
+
+
+# -- value helpers -----------------------------------------------------
+
+def truthy(value):
+    if value is None or value is False:
+        return False
+    if value is True:
+        return True
+    if isinstance(value, (int, float)):
+        return value != 0 and not (isinstance(value, float) and math.isnan(value))
+    if isinstance(value, str):
+        return len(value) > 0
+    return True
+
+
+def number_str(n):
+    if isinstance(n, float):
+        if math.isnan(n):
+            return "NaN"
+        if math.isinf(n):
+            return "Infinity" if n > 0 else "-Infinity"
+        if n.is_integer() and abs(n) < 1e21:
+            return str(int(n))
+    return repr(n) if isinstance(n, float) else str(n)
+
+
+def type_name(value):
+    if value is None:
+        return "null"
+    if isinstance(value, bool):
+        return "boolean"
+    if isinstance(value, (int, float)):
+        return "number"
+    if isinstance(value, str):
+        return "string"
+    if isinstance(value, Matrix):
+        return "matrix"
+    if isinstance(value, list):
+        return "list"
+    if isinstance(value, dict):
+        return "data"
+    if isinstance(value, OmFunction):
+        return "function"
+    if isinstance(value, BuiltinRef):
+        return "builtin function"
+    return "value"
+
+
+def is_number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def format_value(value, depth=0):
+    if value is None:
+        return "null"
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (int, float)):
+        return number_str(value)
+    if isinstance(value, str):
+        return value if depth == 0 else json.dumps(value, ensure_ascii=False)
+    if isinstance(value, OmFunction):
+        return f"func {value.name}({', '.join(value.code.params)})"
+    if isinstance(value, BuiltinRef):
+        return f"builtin {value.name}"
+    if isinstance(value, Matrix):
+        if depth == 0:
+            return format_matrix(value)
+        return "[" + ", ".join(format_value(item, depth + 1) for item in value) + "]"
+    if isinstance(value, list):
+        return "[" + ", ".join(format_value(item, depth + 1) for item in value) + "]"
+    if isinstance(value, dict):
+        if not value:
+            return "{}"
+        parts = []
+        for key, item in value.items():
+            shown = key if _is_plain_key(key) else json.dumps(key, ensure_ascii=False)
+            parts.append(f"{shown}: {format_value(item, depth + 1)}")
+        return "{ " + ", ".join(parts) + " }"
+    return str(value)
+
+
+def _is_plain_key(key):
+    if not isinstance(key, str) or not key:
+        return False
+    if not (key[0].isalpha() or key[0] == "_"):
+        return False
+    return all(ch.isalnum() or ch == "_" for ch in key[1:]) and key.isascii()
+
+
+def format_matrix(rows):
+    cells = []
+    for row in rows:
+        items = row if isinstance(row, list) else [row]
+        cells.append([format_value(cell, 1) for cell in items])
+    widths = []
+    for row in cells:
+        for index, cell in enumerate(row):
+            while len(widths) <= index:
+                widths.append(0)
+            widths[index] = max(widths[index], len(cell))
+    lines = []
+    for row in cells:
+        padded = [cell.ljust(widths[index]) for index, cell in enumerate(row)]
+        lines.append("  ".join(padded).rstrip())
+    return "\n".join(lines)
+
+
+def equals(a, b):
+    if a is None or b is None:
+        return a is b
+    if isinstance(a, bool) or isinstance(b, bool):
+        return isinstance(a, bool) and isinstance(b, bool) and a == b
+    if is_number(a) and is_number(b):
+        return a == b
+    if isinstance(a, str) and isinstance(b, str):
+        return a == b
+    return a is b
+
+
+class VM:
+    def __init__(self):
+        self.output = []
+        self.steps = 0
+        self.handlers = []   # (frame_index, target_ip, stack_len)
+        self.frames = []
+
+    # -- entry point ---------------------------------------------------
+    def run(self, code):
+        self.output = []
+        self.steps = 0
+        self.handlers = []
+        self.frames = [Frame(code, Env(None))]
+        self._execute_until(0)
+        return "\n".join(self.output)
+
+    # -- core loop -----------------------------------------------------
+    def _execute_until(self, target_depth):
+        while len(self.frames) > target_depth:
+            frame = self.frames[-1]
+            if frame.ip >= len(frame.code.instrs):
+                self.frames.pop()
+                continue
+
+            op, arg = frame.code.instrs[frame.ip]
+            token = frame.code.lines[frame.ip]
+            frame.ip += 1
+
+            self.steps += 1
+            if self.steps > MAX_STEPS:
+                raise OmLangError(
+                    "Maximum execution limit exceeded (possible infinite loop).", token, "Limit"
+                )
+
+            try:
+                halt = self._step(op, arg, frame, token)
+            except OmLangError as err:
+                if not self._unwind(err):
+                    raise
+                continue
+            except _Aborted:
+                continue
+            if halt:
+                return
+
+    def _unwind(self, err):
+        """Give the error to the nearest handler. False when nothing catches it."""
+        while self.handlers:
+            frame_index, target_ip, stack_len = self.handlers.pop()
+            if frame_index >= len(self.frames):
+                continue
+            del self.frames[frame_index + 1:]
+            frame = self.frames[frame_index]
+            frame.ip = target_ip
+            del frame.stack[stack_len:]
+            frame.stack.append(str(err))
+            return True
+        return False
+
+    # -- instructions ---------------------------------------------------
+    def _step(self, op, arg, frame, token):
+        stack = frame.stack
+
+        if op == "CONST":
+            stack.append(frame.code.consts[arg])
+            return False
+
+        if op == "LOAD":
+            value = frame.env.get(arg)
+            if value is _MISSING:
+                if arg in ALL_BUILTIN_NAMES:
+                    value = BuiltinRef(arg)
+                else:
+                    raise OmLangError(f"Undefined variable '{arg}'", token, "Runtime")
+            stack.append(value)
+            return False
+
+        if op == "STORE":
+            value = stack.pop()
+            if not frame.env.assign(arg, value):
+                frame.env.define(arg, value)
+            return False
+
+        if op == "POP":
+            stack.pop()
+            return False
+
+        if op == "MAKE_FUNC":
+            child = frame.code.children[arg]
+            stack.append(OmFunction(child, frame.env, child.name))
+            return False
+
+        if op == "CALL":
+            args = stack[len(stack) - arg:] if arg else []
+            del stack[len(stack) - arg:]
+            callee = stack.pop()
+            value = self._call(callee, list(args), token)
+            if value is not _CALLED:
+                stack.append(value)
+            return False
+
+        if op == "RET":
+            value = stack.pop() if stack else None
+            self.frames.pop()
+            if self.frames:
+                self.frames[-1].stack.append(value)
+            return False
+
+        if op == "HALT":
+            self.frames.clear()
+            return True
+
+        if op == "JUMP":
+            frame.ip = arg
+            return False
+
+        if op == "JUMP_IF_FALSE":
+            if not truthy(stack.pop()):
+                frame.ip = arg
+            return False
+
+        if op == "JUMP_IF_TRUE":
+            if truthy(stack.pop()):
+                frame.ip = arg
+            return False
+
+        if op == "TRUTHY":
+            stack.append(truthy(stack.pop()))
+            return False
+
+        if op == "NEG":
+            value = stack.pop()
+            if not is_number(value):
+                raise OmLangError(f"Cannot negate {type_name(value)}", token, "Runtime")
+            stack.append(-value)
+            return False
+
+        if op == "NOT":
+            stack.append(not truthy(stack.pop()))
+            return False
+
+        if op in ("ADD", "SUB", "MUL", "DIV", "MOD"):
+            right = stack.pop()
+            left = stack.pop()
+            stack.append(self._arithmetic(op, left, right, token))
+            return False
+
+        if op in ("EQ", "NE"):
+            right = stack.pop()
+            left = stack.pop()
+            same = equals(left, right)
+            stack.append(same if op == "EQ" else not same)
+            return False
+
+        if op in ("LT", "GT", "LE", "GE"):
+            right = stack.pop()
+            left = stack.pop()
+            stack.append(self._compare(op, left, right, token))
+            return False
+
+        if op == "BUILD_LIST":
+            items = stack[len(stack) - arg:] if arg else []
+            del stack[len(stack) - arg:]
+            stack.append(list(items))
+            return False
+
+        if op == "BUILD_MATRIX":
+            rows = stack[len(stack) - arg:] if arg else []
+            del stack[len(stack) - arg:]
+            stack.append(Matrix(rows))
+            return False
+
+        if op == "BUILD_DICT":
+            count = arg * 2
+            items = stack[len(stack) - count:] if count else []
+            del stack[len(stack) - count:]
+            result = {}
+            for index in range(0, len(items), 2):
+                result[str(items[index])] = items[index + 1]
+            stack.append(result)
+            return False
+
+        if op == "INDEX":
+            index = stack.pop()
+            container = stack.pop()
+            stack.append(self._index(container, index, token))
+            return False
+
+        if op == "SET_INDEX":
+            value = stack.pop()
+            index = stack.pop()
+            container = stack.pop()
+            self._set_index(container, index, value, token)
+            return False
+
+        if op == "GET_MEMBER":
+            container = stack.pop()
+            stack.append(self._member(container, arg, token))
+            return False
+
+        if op == "SET_MEMBER":
+            value = stack.pop()
+            container = stack.pop()
+            if isinstance(container, dict):
+                container[arg] = value
+            elif isinstance(container, list):
+                setattr(container, arg, value)
+            else:
+                raise OmLangError(f"Cannot set '{arg}' on {type_name(container)}", token, "Runtime")
+            return False
+
+        if op == "SHOW":
+            value = stack.pop()
+            if len(self.output) >= MAX_OUTPUT_LINES:
+                raise OmLangError(f"Output limit of {MAX_OUTPUT_LINES} lines reached.", token, "Limit")
+            self.output.append(format_value(value, 0))
+            return False
+
+        if op == "THROW":
+            value = stack.pop()
+            raise OmLangError(format_value(value, 0), token, "Runtime")
+
+        if op == "PUSH_HANDLER":
+            self.handlers.append((len(self.frames) - 1, arg, len(stack)))
+            return False
+
+        if op == "POP_HANDLER":
+            if self.handlers:
+                self.handlers.pop()
+            return False
+
+        raise OmLangError(f"Unknown instruction '{op}'", token, "Runtime")
+
+    # -- operations -----------------------------------------------------
+    def _arithmetic(self, op, left, right, token):
+        if op == "ADD":
+            if isinstance(left, str) or isinstance(right, str):
+                return format_value(left, 0) + format_value(right, 0)
+            if is_number(left) and is_number(right):
+                return left + right
+            raise OmLangError(f"Cannot add {type_name(left)} and {type_name(right)}", token, "Runtime")
+
+        if not (is_number(left) and is_number(right)):
+            raise OmLangError(
+                f"Operator '{self._op_symbol(op)}' needs numbers, got "
+                f"{type_name(left)} and {type_name(right)}",
+                token, "Runtime",
+            )
+
+        if op == "SUB":
+            return left - right
+        if op == "MUL":
+            return left * right
+        if op == "DIV":
+            if right == 0:
+                if left == 0:
+                    return float("nan")
+                return math.inf if left > 0 else -math.inf
+            return left / right
+        # MOD
+        if right == 0:
+            return float("nan")
+        return math.fmod(left, right) if isinstance(left, float) or isinstance(right, float) else left % right
+
+    def _op_symbol(self, op):
+        return {"SUB": "-", "MUL": "*", "DIV": "/", "MOD": "%"}[op]
+
+    def _compare(self, op, left, right, token):
+        comparable = (is_number(left) and is_number(right)) or (
+            isinstance(left, str) and isinstance(right, str)
+        )
+        if not comparable:
+            raise OmLangError(
+                f"Cannot compare {type_name(left)} with {type_name(right)}", token, "Runtime"
+            )
+        if op == "LT":
+            return left < right
+        if op == "GT":
+            return left > right
+        if op == "LE":
+            return left <= right
+        return left >= right
+
+    def _index(self, container, index, token):
+        if isinstance(container, list):
+            position = self._as_index(index, token)
+            if position < 0 or position >= len(container):
+                raise OmLangError(
+                    f"Index {position} is out of range for a list of length {len(container)}",
+                    token, "Runtime",
+                )
+            return container[position]
+        if isinstance(container, str):
+            position = self._as_index(index, token)
+            if position < 0 or position >= len(container):
+                raise OmLangError(
+                    f"Index {position} is out of range for a string of length {len(container)}",
+                    token, "Runtime",
+                )
+            return container[position]
+        if isinstance(container, dict):
+            return container.get(str(index))
+        raise OmLangError(f"Cannot read an index from {type_name(container)}", token, "Runtime")
+
+    def _set_index(self, container, index, value, token):
+        if isinstance(container, list):
+            position = self._as_index(index, token)
+            if position < 0 or position > len(container):
+                raise OmLangError(
+                    f"Index {position} is out of range for a list of length {len(container)}",
+                    token, "Runtime",
+                )
+            if position == len(container):
+                container.append(value)
+            else:
+                container[position] = value
+            return
+        if isinstance(container, dict):
+            container[str(index)] = value
+            return
+        raise OmLangError(f"Cannot set an index on {type_name(container)}", token, "Runtime")
+
+    def _as_index(self, index, token):
+        if isinstance(index, bool) or not is_number(index):
+            raise OmLangError("List index must be a whole number", token, "Runtime")
+        if isinstance(index, float):
+            if not index.is_integer():
+                raise OmLangError("List index must be a whole number", token, "Runtime")
+            return int(index)
+        return index
+
+    def _member(self, container, name, token):
+        if container is None:
+            raise OmLangError(f"Cannot read '{name}' from null", token, "Runtime")
+        if isinstance(container, (list, str)) and name == "length":
+            return len(container)
+        if isinstance(container, dict):
+            return container.get(name)
+        if isinstance(container, (list, str)):
+            return None
+        raise OmLangError(f"Cannot read '{name}' from {type_name(container)}", token, "Runtime")
+
+    # -- calls -----------------------------------------------------------
+    def _call(self, callee, args, token):
+        if isinstance(callee, BuiltinRef):
+            if callee.name in CALLBACK_BUILTINS:
+                return self._callback(callee.name, args, token)
+            function = BUILTINS[callee.name]
+            try:
+                return function(*args)
+            except TypeError:
+                raise OmLangError(
+                    f"{callee.name}() called with the wrong number of arguments", token, "Runtime"
+                )
+            except OmLangError:
+                raise
+            except Exception as err:  # noqa: BLE001 - surfaced to the program
+                raise OmLangError(str(err), token, "Runtime")
+
+        if isinstance(callee, OmFunction):
+            if len(self.frames) >= MAX_CALL_DEPTH:
+                raise OmLangError(
+                    "Maximum call depth exceeded (possible runaway recursion).", token, "Limit"
+                )
+            env = Env(callee.closure)
+            for index, param in enumerate(callee.code.params):
+                env.define(param, args[index] if index < len(args) else None)
+            self.frames.append(Frame(callee.code, env))
+            return _CALLED
+
+        raise OmLangError(f"{type_name(callee)} is not callable", token, "Runtime")
+
+    def _invoke(self, function, args, token):
+        """Call an OmLang function from inside a builtin and wait for its value."""
+        caller = self.frames[-1]
+        depth = len(self.frames)
+        status = self._call(function, args, token)
+        if status is not _CALLED:
+            return status
+        self._execute_until(depth)
+        if len(self.frames) < depth:
+            # An error escaped past this callback and a handler further out took over.
+            raise _Aborted()
+        return caller.stack.pop() if caller.stack else None
+
+    def _callback(self, name, args, token):
+        if not args:
+            raise OmLangError(f"{name}() needs a function", token, "Runtime")
+        function = args[0]
+        if name == "map":
+            if len(args) < 2 or not isinstance(args[1], list):
+                raise OmLangError("map() needs a function and a list", token, "Runtime")
+            return [self._invoke(function, [item], token) for item in args[1]]
+        if name == "filter":
+            if len(args) < 2 or not isinstance(args[1], list):
+                raise OmLangError("filter() needs a function and a list", token, "Runtime")
+            return [item for item in args[1] if truthy(self._invoke(function, [item], token))]
+        # reduce
+        if len(args) < 2 or not isinstance(args[1], list):
+            raise OmLangError("reduce() needs a function and a list", token, "Runtime")
+        accumulator = args[2] if len(args) > 2 else None
+        for item in args[1]:
+            accumulator = self._invoke(function, [accumulator, item], token)
+        return accumulator
