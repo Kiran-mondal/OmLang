@@ -20,6 +20,8 @@ export default function Home() {
   
   const [output, setOutput] = useState('');
   const [scene, setScene] = useState(null);
+  // After a run that drew something, the picture takes the editor's place.
+  const [showVisual, setShowVisual] = useState(false);
   // The editor paints first; the compiler arrives in its own chunk a moment later.
   const [engineReady, setEngineReady] = useState(false);
   const engineRef = useRef(null);
@@ -111,7 +113,9 @@ export default function Home() {
 
     // Process the execution payload from the updated Engine
     const executionData = runOmLang(activeFile?.code || '', { loadModule: loader });
-    setScene(executionData.scene && executionData.scene.ops.length ? executionData.scene : null);
+    const drew = executionData.scene && executionData.scene.ops.length ? executionData.scene : null;
+    setScene(drew);
+    setShowVisual(Boolean(drew));
 
     if (executionData.success) {
       setIsError(false);
@@ -155,19 +159,58 @@ export default function Home() {
     <div className="flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-[#0d1117] font-sans text-[#c9d1d9]">
       <Header handleSave={handleSave} isSaving={isSaving} handleRun={handleRun} />
       
-      <div className="flex flex-1 overflow-hidden">
-        <Editor 
-          files={files} 
-          activeIndex={activeIndex}
-          setActiveIndex={setActiveIndex}
-          addNewFile={addNewFile}
-          renameFile={renameFile} 
-          updateCode={updateCode} 
-          highlightCode={highlightCode} 
-        />
-      </div>
-      
-      {scene && <Canvas scene={scene} />}
+      {showVisual && scene ? (
+        <section className="flex min-h-0 flex-1 flex-col overflow-hidden" aria-label="Visual output">
+          <div className="flex items-center justify-between border-b border-[#30363d] px-4 py-2">
+            <div className="flex items-center gap-2">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-[#e6edf3]">
+                Visual Output
+              </h2>
+              <span className="text-xs text-[#8b949e]">
+                {scene.width} x {scene.height}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowVisual(false)}
+              className="flex h-11 items-center gap-2 rounded-lg border border-[#30363d] px-4 text-sm text-[#c9d1d9] transition-colors hover:border-[#58a6ff] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#58a6ff]"
+            >
+              <span aria-hidden="true">&#8592;</span> Back to code
+            </button>
+          </div>
+          <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden p-4">
+            <Canvas scene={scene} expanded />
+          </div>
+        </section>
+      ) : (
+        <>
+          <div className="flex flex-1 overflow-hidden">
+            <Editor
+              files={files}
+              activeIndex={activeIndex}
+              setActiveIndex={setActiveIndex}
+              addNewFile={addNewFile}
+              renameFile={renameFile}
+              updateCode={updateCode}
+              highlightCode={highlightCode}
+            />
+          </div>
+
+          {scene && (
+            <button
+              type="button"
+              onClick={() => setShowVisual(true)}
+              className="group relative w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#58a6ff]"
+              aria-label="Show the visual output full size"
+            >
+              <Canvas scene={scene} />
+              <span className="absolute right-3 top-3 rounded bg-[#161b22]/90 px-2 py-1 text-xs text-[#c9d1d9] opacity-0 transition-opacity group-hover:opacity-100">
+                Full size
+              </span>
+            </button>
+          )}
+        </>
+      )}
 
       <Terminal fileName={activeFile?.name || 'main.om'} output={output} isError={isError} engineReady={engineReady} />
     </div>
