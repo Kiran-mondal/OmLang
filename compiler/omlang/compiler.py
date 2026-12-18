@@ -55,14 +55,33 @@ class _Compiler:
                 self.expression(node["value"])
                 self.emit("STORE", target["name"], node)
             elif target["type"] == "Index":
-                self.expression(target["object"])
-                self.expression(target["index"])
-                self.expression(node["value"])
-                self.emit("SET_INDEX", None, node)
+                if target["object"]["type"] == "Var":
+                    # The name is known, so a string in it can be rebuilt and
+                    # stored back; a plain list is set the usual way.
+                    self.expression(target["index"])
+                    self.expression(node["value"])
+                    self.emit("SET_NAMED_INDEX", target["object"]["name"], node)
+                else:
+                    self.expression(target["object"])
+                    self.expression(target["index"])
+                    self.expression(node["value"])
+                    self.emit("SET_INDEX", None, node)
             else:  # Member
                 self.expression(target["object"])
                 self.expression(node["value"])
                 self.emit("SET_MEMBER", target["name"], node)
+            return
+
+        if kind == "MultiAssign":
+            values = list(node["values"])
+            while len(values) < len(node["targets"]):
+                values.append({"type": "Null", "token": node["token"]})
+            for value in values:
+                self.expression(value)
+            for target in reversed(node["targets"]):
+                self.emit("STORE", target["name"], node)
+            for _ in range(len(values) - len(node["targets"])):
+                self.emit("POP", None, node)
             return
 
         if kind == "If":

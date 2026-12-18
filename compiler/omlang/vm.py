@@ -411,6 +411,32 @@ class VM:
             self._set_index(container, index, value, token)
             return False
 
+        if op == "SET_NAMED_INDEX":
+            value = stack.pop()
+            index = stack.pop()
+            current = frame.env.get(arg)
+            position = self._as_index(index, token)
+            if isinstance(current, str):
+                if position < 0 or position >= len(current):
+                    raise OmLangError(
+                        f"Index {position} is out of range for a string of length {len(current)}",
+                        token, "Runtime",
+                    )
+                text = value if isinstance(value, str) else format_value(value, 0)
+                updated = current[:position] + text + current[position + 1:]
+                if not frame.env.assign(arg, updated):
+                    frame.env.define(arg, updated)
+                return False
+            if isinstance(current, list):
+                if position < 0 or position >= len(current):
+                    raise OmLangError(
+                        f"Index {position} is out of range for a list of length {len(current)}",
+                        token, "Runtime",
+                    )
+                current[position] = value
+                return False
+            raise OmLangError("Cannot set an index on this value", token, "Runtime")
+
         if op == "GET_MEMBER":
             container = stack.pop()
             stack.append(self._member(container, arg, token))

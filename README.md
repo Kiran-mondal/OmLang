@@ -111,6 +111,15 @@ show data { name: "Om" }     // record
 ### Control flow
 
 ```omlang
+// two names swap without a temporary
+a = 1
+b = 2
+a, b = b, a
+
+// a string can be changed in place
+name = "omlang"
+name[0] = "O"          // Omlang
+
 score = 88
 
 if score > 90 {
