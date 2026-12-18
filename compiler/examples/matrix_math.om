@@ -1,20 +1,20 @@
-matrix A = [1, 2 | 3, 4]
-matrix B = [5, 6 | 7, 8]
+grid A = [1, 2 | 3, 4]
+grid B = [5, 6 | 7, 8]
 
-show A + B
-show A * B
-show transpose(A)
-show determinant(A)
+say A + B
+say A * B
+say transpose(A)
+say determinant(A)
 
-for row in [10, 20, 30] {
-  show row * 2
+repeat row in [10, 20, 30] {
+  say row * 2
 }
 
 x = 5
-if x > 10 {
-  show "big"
-} else if x > 3 {
-  show "medium"
+when x > 10 {
+  say "big"
+} else when x > 3 {
+  say "medium"
 } else {
-  show "small"
+  say "small"
 }

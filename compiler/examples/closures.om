@@ -1,8 +1,8 @@
-func makeAdder(n) {
-  func add(x) {
-    return x + n
+craft makeAdder(n) {
+  craft add(x) {
+    give x + n
   }
-  return add
+  give add
 }
 add5 = makeAdder(5)
-show add5(3)
+say add5(3)

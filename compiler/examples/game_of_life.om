@@ -1,77 +1,77 @@
-// Conway's Game of Life on a grid, built from lists and loops.
+// Conway's Game of Life on a board, built from lists and loops.
 
-func makeGrid(size) {
-  grid = []
-  for r = 1 to size {
+craft makeGrid(size) {
+  board = []
+  repeat r = 1 to size {
     row = []
-    for c = 1 to size {
+    repeat c = 1 to size {
       row = append(row, 0)
     }
-    grid = append(grid, row)
+    board = append(board, row)
   }
-  return grid
+  give board
 }
 
-func neighbours(grid, r, c) {
+craft neighbours(board, r, c) {
   count = 0
-  for dr = -1 to 1 {
-    for dc = -1 to 1 {
-      if dr != 0 or dc != 0 {
+  repeat dr = -1 to 1 {
+    repeat dc = -1 to 1 {
+      when dr != 0 or dc != 0 {
         rr = r + dr
         cc = c + dc
-        if rr >= 0 and rr < len(grid) and cc >= 0 and cc < len(grid[0]) {
-          count = count + grid[rr][cc]
+        when rr >= 0 and rr < len(board) and cc >= 0 and cc < len(board[0]) {
+          count = count + board[rr][cc]
         }
       }
     }
   }
-  return count
+  give count
 }
 
-func step(grid) {
-  next = makeGrid(len(grid))
-  for r = 0 to len(grid) - 1 {
-    for c = 0 to len(grid[0]) - 1 {
-      n = neighbours(grid, r, c)
-      if grid[r][c] == 1 {
-        if n == 2 or n == 3 {
+craft step(board) {
+  next = makeGrid(len(board))
+  repeat r = 0 to len(board) - 1 {
+    repeat c = 0 to len(board[0]) - 1 {
+      n = neighbours(board, r, c)
+      when board[r][c] == 1 {
+        when n == 2 or n == 3 {
           next[r][c] = 1
         }
-      } else if n == 3 {
+      } else when n == 3 {
         next[r][c] = 1
       }
     }
   }
-  return next
+  give next
 }
 
-func printGrid(grid) {
-  for r = 0 to len(grid) - 1 {
+craft printGrid(board) {
+  repeat r = 0 to len(board) - 1 {
     line = ""
-    for c = 0 to len(grid[0]) - 1 {
-      if grid[r][c] == 1 {
+    repeat c = 0 to len(board[0]) - 1 {
+      when board[r][c] == 1 {
         line = line + "#"
       } else {
         line = line + "."
       }
     }
-    show line
+    say line
   }
 }
 
-grid = makeGrid(8)
-grid[1][2] = 1
-grid[2][3] = 1
-grid[3][1] = 1
-grid[3][2] = 1
-grid[3][3] = 1
+board = makeGrid(8)
+board[1][2] = 1
+board[2][3] = 1
+board[3][1] = 1
+board[3][2] = 1
+board[3][3] = 1
 
-show "generation 0"
-printGrid(grid)
+say "generation 0"
+printGrid(board)
 
-g = grid
-for i = 1 to 4 {
+g = board
+repeat i = 1 to 4 {
   g = step(g)
 }
-show "generation 4"
+say "generation 4"
 printGrid(g)

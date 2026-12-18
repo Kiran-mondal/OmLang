@@ -1,8 +1,8 @@
 // This picture is part of the site: tools/render-assets.sh turns it into
 // public/omlang-glance.svg with `omlang render`. The language draws its own
 // advertisement.
-use "chitra"
-use "math"
+bring "chitra"
+bring "math"
 
 size(520, 260)
 clear("#0d1117")
@@ -12,7 +12,7 @@ counts = [12, 9, 14, 6, 11, 8]
 chitra.bar(counts, "#58a6ff")
 
 total = 0
-for i = 0 to len(counts) - 1 {
+repeat i = 0 to len(counts) - 1 {
   total = total + counts[i]
 }
-show "features drawn: " + total
+say "features drawn: " + total

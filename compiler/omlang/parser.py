@@ -127,7 +127,7 @@ class _Parser:
                 self.advance()
             elif self.is_keyword("else") and not self._next_is_brace():
                 self.advance()
-                if self.is_keyword("if"):
+                if self.is_keyword("if") or self.is_keyword("when"):
                     self.advance()
             else:
                 break
@@ -381,7 +381,7 @@ class _Parser:
                 return {"type": "Null", "token": tok}
             if tok["value"] in ("data", "record"):
                 return self.dict_literal()
-            if tok["value"] == "func":
+            if tok["value"] in ("func", "craft"):
                 return self.lambda_expr()
         if self.is_punct("("):
             self.advance()
