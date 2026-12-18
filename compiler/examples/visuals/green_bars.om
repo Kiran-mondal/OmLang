@@ -1,9 +1,0 @@
-use "chart"
-size(560, 300)
-clear("#0d1117")
-
-values = []
-for i = 1 to 40 {
-  values = append(values, (i * 13) % 37 + 3)
-}
-chart.bar(values, "#3fb950")

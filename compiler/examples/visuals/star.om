@@ -1,9 +1,0 @@
-use "turtle"
-size(420, 420)
-clear("#0d1117")
-turtle.go(70, 300)
-turtle.color("#3fb950")
-for i = 1 to 5 {
-  turtle.forward(220)
-  turtle.turn(144)
-}
