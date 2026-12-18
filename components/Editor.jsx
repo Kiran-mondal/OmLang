@@ -26,23 +26,23 @@ export default function Editor({ files, activeIndex, setActiveIndex, addNewFile,
   };
 
   return (
-    <div className="flex flex-1 flex-col min-w-0 h-full">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <div className="flex bg-[#010409] border-b border-[#30363d] overflow-x-auto no-scrollbar items-center shrink-0">
         {files.map((file, index) => (
           <button
             type="button"
             key={index}
             onClick={() => setActiveIndex(index)} //[span_43](start_span)[span_43](end_span)
-            className={`px-4 py-2 text-sm flex items-center gap-2 cursor-pointer font-mono whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#58a6ff] ${activeIndex === index ? 'bg-[#0d1117] border-t-2 border-[#58a6ff] text-[#c9d1d9]' : 'text-gray-500 hover:bg-[#0d1117] border-t-2 border-transparent'}`}
+            className={`flex h-11 cursor-pointer items-center gap-2 whitespace-nowrap px-3 font-mono text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#58a6ff] md:h-10 md:px-4 ${activeIndex === index ? 'border-t-2 border-[#58a6ff] bg-[#0d1117] text-[#c9d1d9]' : 'border-t-2 border-transparent text-[#8b949e] hover:bg-[#0d1117] hover:text-[#c9d1d9]'}`}
           >
             <FileIcon fileName={file.name} />
-            {file.name}
+            <span className="max-w-[10rem] truncate">{file.name}</span>
           </button>
         ))}
         <button 
           type="button"
           onClick={addNewFile}  //[span_44](start_span)[span_44](end_span)
-          className="ml-2 p-1 text-gray-500 hover:text-[#4ade80] transition-colors flex items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-[#58a6ff] rounded"
+          className="ml-1 flex h-11 w-11 items-center justify-center rounded text-[#8b949e] transition-colors hover:bg-[#161b22] hover:text-[#4ade80] md:h-10 md:w-10"
           title="Create New File"
           aria-label="Create New File"
         >
@@ -52,27 +52,27 @@ export default function Editor({ files, activeIndex, setActiveIndex, addNewFile,
         </button>
       </div>
 
-      <div className="flex bg-[#0d1117] border-b border-[#30363d] px-4 py-2 items-center gap-2 shrink-0">
+      <div className="flex shrink-0 items-center gap-2 border-b border-[#30363d] bg-[#0d1117] px-3 py-1 md:px-4">
         <FileIcon fileName={safeName} />
         <input
           type="text"
           value={safeName}
           onChange={(e) => renameFile(activeIndex, e.target.value)} //[span_45](start_span)[span_45](end_span)
-          className="bg-transparent border-none outline-none text-[#58a6ff] font-mono text-sm w-full focus:ring-0 focus-visible:ring-2 focus-visible:ring-[#58a6ff] rounded px-1"
+          className="h-11 w-full rounded border-none bg-transparent px-1 font-mono text-sm text-[#58a6ff] outline-none focus:ring-0 focus-visible:ring-2 focus-visible:ring-[#58a6ff] md:h-9"
           placeholder="filename.om"
           aria-label="File name"
         />
       </div>
 
-      <div className="flex-1 relative flex overflow-hidden bg-[#0d1117]">
+      <div className="relative flex min-h-0 flex-1 overflow-hidden bg-[#0d1117]">
         <div 
           ref={lineRef} //[span_46](start_span)[span_46](end_span)
-          className="w-12 border-r border-[#30363d] text-right pr-2 py-4 font-mono text-[15px] leading-[1.5] text-gray-600 select-none hidden sm:block overflow-hidden"
+          className="tabular hidden w-12 select-none overflow-hidden border-r border-[#30363d] py-4 pr-2 text-right font-mono text-[15px] leading-[1.5] text-[#6e7681] sm:block"
         >
           {lineNumbers}
         </div>
         
-        <div className="relative flex-1 h-full">
+        <div className="relative min-h-0 flex-1">
           <pre 
             ref={preRef} //[span_47](start_span)[span_47](end_span)
             className="absolute inset-0 w-full h-full p-4 font-mono text-[15px] leading-[1.5] pointer-events-none whitespace-pre overflow-hidden text-[#e6edf3] m-0"

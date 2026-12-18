@@ -55,11 +55,11 @@ gtag('js', new Date());`}
 })(window, document, "clarity", "script", "zumoyb5v0k");`}
         </Script>
       </head>
-      <body className="bg-[#0a1128] text-white font-sans min-h-screen">
+      <body className="flex min-h-dvh flex-col bg-[#0d1117] font-sans text-white">
         {/* 👇 এখানে মেনুবার যুক্ত করা হলো 👇 */}
         <Navbar />
 
-        <main className="w-full h-full">{children}</main>
+        <main className="flex w-full flex-1 flex-col">{children}</main>
       </body>
     </html>
   );

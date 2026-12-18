@@ -1,58 +1,75 @@
 "use client";
 import { useState } from 'react';
 
+const LINKS = [
+  { href: '/', label: 'Home' },
+  { href: '/projects', label: 'My Projects' },
+];
+
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <nav className="flex justify-between items-center px-6 py-4 border-b border-[#30363d] bg-[#0d1117] relative z-50">
-      {/* Logo with hover glow effect */}
-      <div className="text-xl font-bold text-[#c9d1d9] cursor-pointer hover:text-white hover:shadow-[0_0_15px_#58a6ff] transition-all duration-300 rounded px-2">
+    <nav className="relative z-50 flex h-16 shrink-0 items-center justify-between border-b border-[#30363d] bg-[#0d1117] px-4 md:px-6">
+      <a
+        href="/"
+        className="flex h-11 items-center rounded px-1 text-xl font-bold tracking-wide text-[#c9d1d9] transition-colors duration-300 hover:text-white focus-visible:text-white"
+        aria-label="OmLang home"
+      >
         OMLANG
-      </div>
-      
-      {/* Mobile hamburger button */}
-      <button 
-        className="md:hidden text-[#c9d1d9] hover:text-[#58a6ff] text-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#58a6ff] rounded px-1 transition-transform duration-300 hover:scale-110"
+      </a>
+
+      <button
+        type="button"
+        className="flex h-11 w-11 items-center justify-center rounded-lg text-2xl text-[#c9d1d9] transition-colors hover:bg-[#161b22] hover:text-[#58a6ff] md:hidden"
         onClick={() => setIsOpen(!isOpen)}
-        aria-label="Toggle mobile menu"
+        aria-label={isOpen ? 'Close menu' : 'Open menu'}
         aria-expanded={isOpen}
+        aria-controls="mobile-menu"
       >
         {isOpen ? '✕' : '☰'}
       </button>
 
-      {/* Desktop menu with animated underline */}
-      <ul className="hidden md:flex gap-8">
-        <li>
-          <a href="/" className="relative text-[#c9d1d9] font-medium hover:text-white transition-colors duration-300 group py-1">
-            Home
-            <span className="absolute left-0 bottom-0 w-0 h-[2px] bg-[#58a6ff] transition-all duration-300 group-hover:w-full shadow-[0_0_8px_#58a6ff]"></span>
-          </a>
-        </li>
-        <li>
-          <a href="/projects" className="relative text-[#c9d1d9] font-medium hover:text-white transition-colors duration-300 group py-1">
-            My Projects
-            <span className="absolute left-0 bottom-0 w-0 h-[2px] bg-[#58a6ff] transition-all duration-300 group-hover:w-full shadow-[0_0_8px_#58a6ff]"></span>
-          </a>
-        </li>
+      <ul className="hidden items-center gap-8 md:flex">
+        {LINKS.map((link) => (
+          <li key={link.href}>
+            <a
+              href={link.href}
+              className="group relative rounded py-1 font-medium text-[#c9d1d9] transition-colors duration-300 hover:text-white"
+            >
+              {link.label}
+              <span className="absolute bottom-0 left-0 h-[2px] w-0 bg-[#58a6ff] shadow-[0_0_8px_#58a6ff] transition-all duration-300 group-hover:w-full" />
+            </a>
+          </li>
+        ))}
       </ul>
 
-      {/* Mobile dropdown menu with smooth slide effect */}
       {isOpen && (
-        <ul className="absolute top-[65px] left-0 w-full bg-[#161b22]/95 backdrop-blur-md border-b border-[#30363d] flex flex-col items-center py-8 gap-6 md:hidden shadow-[0_10px_30px_rgba(0,0,0,0.5)] z-50 animate-in slide-in-from-top-2 duration-300">
-          <li>
-            <a href="/" onClick={() => setIsOpen(false)} className="relative text-lg font-medium text-[#c9d1d9] hover:text-white transition-colors duration-300 group">
-              Home
-              <span className="absolute left-1/2 -translate-x-1/2 bottom-[-4px] w-0 h-[2px] bg-[#58a6ff] transition-all duration-300 group-hover:w-full shadow-[0_0_8px_#58a6ff]"></span>
-            </a>
-          </li>
-          <li>
-            <a href="/projects" onClick={() => setIsOpen(false)} className="relative text-lg font-medium text-[#c9d1d9] hover:text-white transition-colors duration-300 group">
-              My Projects
-              <span className="absolute left-1/2 -translate-x-1/2 bottom-[-4px] w-0 h-[2px] bg-[#58a6ff] transition-all duration-300 group-hover:w-full shadow-[0_0_8px_#58a6ff]"></span>
-            </a>
-          </li>
-        </ul>
+        <>
+          {/* Tapping anywhere outside the panel closes it. */}
+          <button
+            type="button"
+            aria-label="Close menu"
+            className="fixed inset-x-0 bottom-0 top-16 z-40 cursor-default bg-black/40 md:hidden"
+            onClick={() => setIsOpen(false)}
+          />
+          <ul
+            id="mobile-menu"
+            className="absolute inset-x-0 top-16 z-50 flex flex-col border-b border-[#30363d] bg-[#0d1117] py-2 shadow-[0_10px_30px_rgba(0,0,0,0.6)] md:hidden"
+          >
+            {LINKS.map((link) => (
+              <li key={link.href}>
+                <a
+                  href={link.href}
+                  onClick={() => setIsOpen(false)}
+                  className="flex h-12 items-center justify-center text-base font-medium text-[#c9d1d9] transition-colors hover:bg-[#161b22] hover:text-white"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </nav>
   );

@@ -130,60 +130,60 @@ export default function ProjectsPreviewPage() {
 
   return (
     // Main container with relative positioning for background layering
-    <div className="relative min-h-[calc(100dvh-76px)] text-[#c9d1d9] font-sans pb-12 overflow-hidden">
+    <div className="relative min-h-full flex-1 overflow-hidden pb-16 font-sans text-[#c9d1d9]">
       
       {/* Insert Animated Background */}
       <IDEBackground />
 
-      <div className="container relative z-10 mx-auto pt-10 text-center px-4">
+      <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pt-12 text-center">
         
         {/* Profile Section */}
-        <div className="flex flex-col items-center justify-center bg-[#161b22]/80 backdrop-blur-md border border-[#30363d] rounded-xl p-8 max-w-2xl mx-auto mb-12 shadow-lg">
+        <header className="mx-auto mb-14 flex max-w-2xl flex-col items-center rounded-2xl border border-[#30363d] bg-[#161b22]/80 p-8 shadow-lg backdrop-blur-md">
           <img 
             src="https://github.com/Kiran-mondal.png" 
             alt="Kiran Mondal" 
-            className="w-24 h-24 rounded-full border-2 border-[#58a6ff] mb-4 shadow-[0_0_15px_rgba(88,166,255,0.4)]"
+            className="mb-5 h-24 w-24 rounded-full border-2 border-[#58a6ff] shadow-[0_0_20px_rgba(88,166,255,0.35)]"
           />
-          <h2 className="text-3xl font-bold text-[#c9d1d9] mb-2">Kiran Mondal</h2>
-          <p className="text-[#8b949e] mb-6">Full-Stack Developer & Cyber Security Enthusiast</p>
+          <h1 className="mb-2 text-2xl font-bold tracking-tight text-[#e6edf3] sm:text-3xl">Kiran Mondal</h1>
+          <p className="mb-7 text-sm text-[#8b949e] sm:text-base">Full-Stack Developer &amp; Cyber Security Enthusiast</p>
           <a 
             href="https://github.com/Kiran-mondal" 
             target="_blank" 
             rel="noopener noreferrer"
-            className="px-6 py-2 border border-[#30363d] bg-[#21262d] text-[#c9d1d9] rounded-md hover:border-[#58a6ff] hover:text-white transition-all duration-300"
+            className="flex h-11 items-center rounded-lg border border-[#30363d] bg-[#21262d] px-6 text-sm font-medium text-[#c9d1d9] transition-colors duration-300 hover:border-[#58a6ff] hover:text-white md:h-10"
           >
             View Full GitHub Profile
           </a>
-        </div>
+        </header>
 
         {/* Section Title */}
         <div className="mb-10">
-          <h3 className="text-white text-2xl m-0 font-semibold tracking-wide">My Other Live Projects</h3>
-          <div className="h-[2px] w-44 bg-[#30363d] mx-auto mt-4 relative">
-             <div className="absolute top-0 left-1/4 w-1/2 h-full bg-[#58a6ff] shadow-[0_0_10px_#58a6ff]"></div>
+          <h2 className="m-0 text-xl font-semibold tracking-wide text-white sm:text-2xl">My Other Live Projects</h2>
+          <div className="relative mx-auto mt-4 h-[2px] w-44 bg-[#30363d]">
+             <div className="absolute left-1/4 top-0 h-full w-1/2 bg-[#58a6ff] shadow-[0_0_10px_#58a6ff]"></div>
           </div>
         </div>
 
         {/* Project Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto text-left">
+        <div className="grid grid-cols-1 gap-5 text-left sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
           {visibleProjects.map((p) => (
-            <div key={p.id} className="bg-[#161b22]/80 backdrop-blur-sm border border-[#30363d] hover:border-[#58a6ff] hover:-translate-y-1 hover:shadow-[0_8px_20px_rgba(88,166,255,0.15)] p-6 rounded-xl transition-all duration-300 flex flex-col group">
-              <div className="flex items-center gap-3 mb-3">
-                <div className="group-hover:scale-110 transition-transform duration-300">
+            <article key={p.id} className="group flex flex-col rounded-xl border border-[#30363d] bg-[#161b22]/80 p-6 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#58a6ff] hover:shadow-[0_8px_20px_rgba(88,166,255,0.15)]">
+              <div className="mb-3 flex items-center gap-3">
+                <div className="transition-transform duration-300 group-hover:scale-110">
                   {p.svg}
                 </div>
-                <h3 className="m-0 text-lg font-semibold text-[#58a6ff] group-hover:text-white transition-colors duration-300">{p.title}</h3>
+                <h3 className="m-0 text-lg font-semibold text-[#58a6ff] transition-colors duration-300 group-hover:text-white">{p.title}</h3>
               </div>
-              <p className="text-[#8b949e] text-sm mb-6 flex-1 leading-relaxed">{p.desc}</p>
-              <div className="flex gap-3 mt-auto">
-                <a href={p.live} target="_blank" rel="noopener noreferrer" className="bg-[#238636] text-white px-4 py-1.5 rounded-md text-sm font-medium hover:bg-[#2ea043] hover:shadow-[0_0_10px_rgba(35,134,54,0.5)] transition-all duration-300">
+              <p className="mb-6 flex-1 text-sm leading-relaxed text-[#8b949e]">{p.desc}</p>
+              <div className="mt-auto flex gap-3">
+                <a href={p.live} target="_blank" rel="noopener noreferrer" className="flex h-11 items-center rounded-lg bg-[#238636] px-4 text-sm font-medium text-white transition-all duration-300 hover:bg-[#2ea043] hover:shadow-[0_0_10px_rgba(35,134,54,0.5)] md:h-10">
                   Live App
                 </a>
-                <a href={p.code} target="_blank" rel="noopener noreferrer" className="bg-[#21262d] border border-[#30363d] text-[#c9d1d9] px-4 py-1.5 rounded-md text-sm hover:border-[#8b949e] hover:text-white transition-all duration-300">
+                <a href={p.code} target="_blank" rel="noopener noreferrer" className="flex h-11 items-center rounded-lg border border-[#30363d] bg-[#21262d] px-4 text-sm text-[#c9d1d9] transition-all duration-300 hover:border-[#8b949e] hover:text-white md:h-10">
                   Source Code
                 </a>
               </div>
-            </div>
+            </article>
           ))}
         </div>
         
