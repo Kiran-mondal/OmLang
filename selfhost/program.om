@@ -1,32 +1,30 @@
 // A program for the self-hosted interpreter to run.
-x = 2 + 3 * 4
-say x
-say (1 + 2) * 3
-say 10 % 4
-when x > 10 {
-  say "big"
-} otherwise {
-  say "small"
+craft fact n {
+  when n < 2 {
+    give 1
+  }
+  give n * fact(n - 1)
 }
-repeat i = 1 to 3 {
-  say i * i
+say fact(5)
+
+craft makeAdder n {
+  craft add x {
+    give x + n
+  }
+  give add
 }
+addFive = makeAdder(5)
+say addFive(3)
+
+guard {
+  fling "boom"
+} oops e {
+  say "caught " + e
+}
+
 items = [5, 6, 7]
 say items[1]
-say len(items)
 each item in items {
   say item * 2
 }
-person = record { name: "Om", age: 3 }
-say person.name
-say person.age + 1
-craft double n {
-  give n * 2
-}
-say double(21)
-
-craft add a, b {
-  give a + b
-}
-say add(2, 3)
 say "done"
