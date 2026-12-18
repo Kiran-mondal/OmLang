@@ -27,3 +27,7 @@ compiler/dist/
 
 # trainer reports
 compiler/reports/
+
+# standalone binary builds
+dist/
+build/pyi/

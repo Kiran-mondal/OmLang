@@ -1,5 +1,6 @@
 """Built-in functions, matching the JavaScript standard library."""
 
+from .errors import OmLangError
 import math
 import time
 
@@ -237,6 +238,35 @@ def fixed(value, places=2):
     return f"{value:.{count}f}"
 
 
+def _resolve(path):
+    """A path inside the current folder, or an error. Nothing above it."""
+    from pathlib import Path
+
+    text = str(path)
+    if text.startswith("/") or (len(text) > 1 and text[1] == ":"):
+        raise OmLangError(f"Cannot open '{text}': use a path inside the current folder", None, "Runtime")
+    base = Path.cwd().resolve()
+    target = (base / text).resolve()
+    if target != base and base not in target.parents:
+        raise OmLangError(f"Cannot open '{text}': that path is outside the current folder", None, "Runtime")
+    return target
+
+
+def read(path):
+    """The whole file as a string. Only inside the folder the program runs in."""
+    target = _resolve(path)
+    if not target.is_file():
+        raise OmLangError(f"Cannot read '{path}': no such file", None, "Runtime")
+    return target.read_text(encoding="utf-8")
+
+
+def write(path, text=""):
+    """Write text to a file, replacing what was there. Returns null."""
+    target = _resolve(path)
+    target.write_text("" if text is None else str(text), encoding="utf-8")
+    return None
+
+
 BUILTINS = {
     "len": _len,
     "upper": upper,
@@ -259,6 +289,8 @@ BUILTINS = {
     "now": now,
     "copy": copy,
     "fixed": fixed,
+    "read": read,
+    "write": write,
     "transpose": transpose,
     "identity": identity,
     "determinant": determinant,
