@@ -5,11 +5,8 @@ import sys
 
 import os
 
-from . import run_source, run_with_scene, make_loader, scene as scene_module
-from .compiler import compile_program
+from . import run_source, run_with_scene, compile_source, make_loader, scene as scene_module
 from .errors import OmLangError
-from .lexer import tokenize
-from .parser import parse
 
 VERSION = "2.0.0"
 
@@ -51,8 +48,7 @@ def main(argv=None):
 
     try:
         if args.command == "compile":
-            code = compile_program(parse(tokenize(source)))
-            print(code.disassemble())
+            print(compile_source(source).disassemble())
             return 0
         loader = make_loader(os.path.dirname(os.path.abspath(args.file)))
 
