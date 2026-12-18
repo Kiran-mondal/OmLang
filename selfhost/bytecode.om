@@ -5,9 +5,8 @@
 // program into a flat list of instructions, then a small machine walks that
 // list with a stack. Same input, same output, different shape underneath.
 //
-// The front half - tokenizer and parser - is the same code as front.om, copied
-// in so the file stands alone: the compiler's own module loader reads
-// namespaces, not shared globals.
+// The front half - tokenizer and parser - is the same code as mini.om's,
+// copied in so the file stands alone.
 
 // An OmLang interpreter, written in OmLang.
 //
@@ -692,7 +691,13 @@ craft compile statements, code {
       code = emit(code, "STORE", node.name)
     } elsewhen node.kind == "set" {
       code = compileExpr(node.expr, code)
-      code = compileExpr(node.indexes[0], code)
+      // `slot`, not `i`: compile() already uses i for the statement loop, and
+      // assignment reaches the nearest binding.
+      slot = 0
+      while slot < len(node.indexes) {
+        code = compileExpr(node.indexes[slot], code)
+        slot = slot + 1
+      }
       code = emit(code, "SET_INDEX_NAMED", record { name: node.name, depth: len(node.indexes) })
     } elsewhen node.kind == "give" {
       code = compileExpr(node.expr, code)
@@ -719,6 +724,86 @@ craft compile statements, code {
       code = patch(code, falseJump, len(code))
       code = compile(node.otherwise, code)
       code = patch(code, over, len(code))
+    } elsewhen node.kind == "guard" {
+      // The handler address is patched in once the body is compiled, so the
+      // jump over the handler is the same trick the functions use.
+      code = emit(code, "PUSH_HANDLER", 0)
+      guardAt = len(code) - 1
+      code = compile(node.body, code)
+      code = emit(code, "POP_HANDLER", nothing)
+      over = len(code)
+      code = emit(code, "JUMP", 0)
+      code = patch(code, guardAt, len(code))
+      code = emit(code, "STORE", node.error)
+      code = compile(node.handler, code)
+      code = patch(code, over, len(code))
+    } elsewhen node.kind == "fling" {
+      code = compileExpr(node.expr, code)
+      code = emit(code, "FLING", nothing)
+    } elsewhen node.kind == "each" {
+      // The list and the counter live in hidden names, keyed by position so
+      // two loops in one function cannot collide.
+      key = len(code)
+      listName = "__list" + key
+      indexName = "__at" + key
+      code = compileExpr(node.list, code)
+      code = emit(code, "STORE", listName)
+      code = emit(code, "CONST", 0)
+      code = emit(code, "STORE", indexName)
+      top = len(code)
+      code = emit(code, "LOAD", indexName)
+      code = emit(code, "LOAD", listName)
+      code = emit(code, "LEN", nothing)
+      code = emit(code, "LT", nothing)
+      leave = len(code)
+      code = emit(code, "JUMP_IF_FALSE", 0)
+      code = emit(code, "LOAD", listName)
+      code = emit(code, "LOAD", indexName)
+      code = emit(code, "INDEX", nothing)
+      code = emit(code, "STORE", node.name)
+      code = compile(node.body, code)
+      code = emit(code, "LOAD", indexName)
+      code = emit(code, "CONST", 1)
+      code = emit(code, "ADD", nothing)
+      code = emit(code, "STORE", indexName)
+      code = emit(code, "JUMP", top)
+      code = patch(code, leave, len(code))
+    } elsewhen node.kind == "repeat" {
+      key = len(code)
+      counterName = "__count" + key
+      limitName = "__upto" + key
+      code = compileExpr(node.from, code)
+      code = emit(code, "STORE", counterName)
+      code = compileExpr(node.to, code)
+      code = emit(code, "STORE", limitName)
+      top = len(code)
+      code = emit(code, "LOAD", counterName)
+      code = emit(code, "LOAD", limitName)
+      code = emit(code, "LE", nothing)
+      leave = len(code)
+      code = emit(code, "JUMP_IF_FALSE", 0)
+      code = emit(code, "LOAD", counterName)
+      code = emit(code, "STORE", node.name)
+      code = compile(node.body, code)
+      code = emit(code, "LOAD", counterName)
+      code = emit(code, "CONST", 1)
+      code = emit(code, "ADD", nothing)
+      code = emit(code, "STORE", counterName)
+      code = emit(code, "JUMP", top)
+      code = patch(code, leave, len(code))
+    } elsewhen node.kind == "matrix" {
+      r = 0
+      while r < len(node.rows) {
+        c = 0
+        while c < len(node.rows[r]) {
+          code = compileExpr(node.rows[r][c], code)
+          c = c + 1
+        }
+        code = emit(code, "MAKE_LIST", len(node.rows[r]))
+        r = r + 1
+      }
+      code = emit(code, "MAKE_LIST", len(node.rows))
+      code = emit(code, "STORE", node.name)
     } elsewhen node.kind == "loop" {
       top = len(code)
       code = compileExpr(node.cond, code)
@@ -756,7 +841,7 @@ craft popValue state {
 }
 
 craft callFunction code, fn, args {
-  inner = []
+  inner = fn.scope
   // A function can see its own name, which is what makes recursion work.
   inner = remember(inner, fn.name, fn)
   i = 0
@@ -790,7 +875,10 @@ craft execute code, vars {
 }
 
 craft executeFrom code, start, vars {
-  state = record { stack: [], sp: 0, pc: start, vars: vars, done: false, value: nothing }
+  state = record {
+    stack: [], sp: 0, pc: start, vars: vars, done: false, value: nothing,
+    handlers: [], hdepth: 0
+  }
 
   while state.pc < len(code) and not state.done {
     ins = code[state.pc]
@@ -852,16 +940,24 @@ craft executeFrom code, start, vars {
       target = popValue(state)
       pushValue(state, target[ins.arg])
     } elsewhen ins.op == "SET_INDEX_NAMED" {
-      value = popValue(state)
-      where = popValue(state)
-      target = lookup(state.vars, ins.arg.name)
       when ins.arg.depth == 2 {
-        target = target[where]
+        inner = popValue(state)
+        outer = popValue(state)
+        value = popValue(state)
+        row = lookup(state.vars, ins.arg.name)[outer]
+        row[inner] = value
+      } otherwise {
         where = popValue(state)
+        value = popValue(state)
+        target = lookup(state.vars, ins.arg.name)
+        target[where] = value
       }
-      target[where] = value
     } elsewhen ins.op == "DEF_FUNC" {
-      state.vars = remember(state.vars, ins.arg.name, ins.arg)
+      // A closure: the function keeps the frame it was written in, so a
+      // function returned by another one still sees the outer names.
+      fn = ins.arg
+      fn.scope = state.vars
+      state.vars = remember(state.vars, ins.arg.name, fn)
     } elsewhen ins.op == "CALL" {
       args = takeArgs(state, ins.arg.argc)
       when hasName(state.vars, ins.arg.name) {
@@ -877,6 +973,30 @@ craft executeFrom code, start, vars {
     } elsewhen ins.op == "RET" {
       state.value = popValue(state)
       state.done = true
+    } elsewhen ins.op == "PUSH_HANDLER" {
+      when state.hdepth < len(state.handlers) {
+        state.handlers[state.hdepth] = ins.arg
+      } otherwise {
+        state.handlers = append(state.handlers, ins.arg)
+      }
+      state.hdepth = state.hdepth + 1
+    } elsewhen ins.op == "POP_HANDLER" {
+      state.hdepth = state.hdepth - 1
+    } elsewhen ins.op == "FLING" {
+      thrown = popValue(state)
+      when state.hdepth > 0 {
+        state.hdepth = state.hdepth - 1
+        pushValue(state, thrown)
+        state.pc = state.handlers[state.hdepth] - 1
+      } otherwise {
+        fling thrown
+      }
+    } elsewhen ins.op == "LEN" {
+      pushValue(state, len(popValue(state)))
+    } elsewhen ins.op == "LE" {
+      right = popValue(state)
+      left = popValue(state)
+      pushValue(state, left <= right)
     } elsewhen ins.op == "SAY" {
       say popValue(state)
     } elsewhen ins.op == "JUMP" {
@@ -902,4 +1022,4 @@ craft interpret source {
   execute(code, [])
 }
 
-interpret(read("selfhost/bytecode_program.om"))
+interpret(read("selfhost/program.om"))
