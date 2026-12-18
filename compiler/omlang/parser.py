@@ -318,6 +318,11 @@ class _Parser:
         if self.is_punct("["):
             return self.list_literal()
 
+        if tok["type"] == "KEYWORD":
+            raise OmLangError(
+                f"'{tok['value']}' is a reserved word and cannot be used as a name here",
+                tok, "Syntax",
+            )
         shown = "end of line" if tok["type"] == "NEWLINE" else ("end of file" if tok["value"] == "" else tok["value"])
         raise OmLangError(f"Unexpected token '{shown}'", tok, "Syntax")
 
@@ -357,6 +362,11 @@ class _Parser:
 
     def dict_literal(self):
         tok = self.advance()  # 'data'
+        if not self.is_punct("{"):
+            raise OmLangError(
+                "'data' is a reserved word and cannot be used as a variable name",
+                tok, "Syntax",
+            )
         self.expect("PUNCT", "{", "Expected '{' after 'data'")
         pairs = []
         self.skip_newlines()

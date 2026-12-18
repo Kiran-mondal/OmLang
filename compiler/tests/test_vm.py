@@ -504,5 +504,35 @@ class TestScopeInLoops(unittest.TestCase):
         self.assertEqual(run(code), "3")
 
 
+class TestCopyAndNumbers(unittest.TestCase):
+    def test_copy_makes_an_independent_list(self):
+        code = "a = [1, 2]\nb = copy(a)\nb[0] = 99\nshow a[0]\nshow b[0]"
+        self.assertEqual(run(code), "1\n99")
+
+    def test_lists_are_shared_without_copy(self):
+        # The documented trap: assigning a list does not copy it.
+        code = "a = [1, 2]\nb = a\nb[0] = 99\nshow a[0]"
+        self.assertEqual(run(code), "99")
+
+    def test_large_numbers_match_the_browser_engine(self):
+        code = "func fact(n) {\n  if n < 2 {\n    return 1\n  }\n  return n * fact(n - 1)\n}\nshow fact(25)"
+        self.assertEqual(run(code), "1.5511210043330986e+25")
+
+    def test_recursion_budget_matches_the_browser_engine(self):
+        code = "func fib(n) {\n  if n < 2 {\n    return n\n  }\n  return fib(n - 1) + fib(n - 2)\n}\nshow fib(26)"
+        self.assertEqual(run(code), "121393")
+
+    def test_recursion_budget_stops_at_the_same_place(self):
+        code = "func fib(n) {\n  if n < 2 {\n    return n\n  }\n  return fib(n - 1) + fib(n - 2)\n}\nshow fib(27)"
+        with self.assertRaises(OmLangError) as caught:
+            run(code)
+        self.assertIn("Maximum execution limit", str(caught.exception))
+
+    def test_reserved_word_message(self):
+        with self.assertRaises(OmLangError) as caught:
+            run("data = 5")
+        self.assertIn("reserved word", str(caught.exception))
+
+
 if __name__ == "__main__":
     unittest.main()

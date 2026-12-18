@@ -223,11 +223,6 @@ class VM:
             token = frame.code.lines[frame.ip]
             frame.ip += 1
 
-            self.steps += 1
-            if self.steps > MAX_STEPS:
-                raise OmLangError(
-                    "Maximum execution limit exceeded (possible infinite loop).", token, "Limit"
-                )
 
             try:
                 halt = self._step(op, arg, frame, token)
@@ -257,6 +252,14 @@ class VM:
     # -- instructions ---------------------------------------------------
     def _step(self, op, arg, frame, token):
         stack = frame.stack
+
+        if op == "STEP":
+            self.steps += 1
+            if self.steps > MAX_STEPS:
+                raise OmLangError(
+                    "Maximum execution limit exceeded (possible infinite loop).", token, "Limit"
+                )
+            return False
 
         if op == "CONST":
             stack.append(frame.code.consts[arg])
@@ -474,7 +477,7 @@ class VM:
             if isinstance(left, str) or isinstance(right, str):
                 return format_value(left, 0) + format_value(right, 0)
             if is_number(left) and is_number(right):
-                return left + right
+                return float(left + right)
             raise OmLangError(f"Cannot add {type_name(left)} and {type_name(right)}", token, "Runtime")
 
         if not (is_number(left) and is_number(right)):
@@ -485,9 +488,9 @@ class VM:
             )
 
         if op == "SUB":
-            return left - right
+            return float(left - right)
         if op == "MUL":
-            return left * right
+            return float(left * right)
         if op == "DIV":
             if right == 0:
                 if left == 0:
@@ -497,7 +500,7 @@ class VM:
         # MOD
         if right == 0:
             return float("nan")
-        return math.fmod(left, right) if isinstance(left, float) or isinstance(right, float) else left % right
+        return float(math.fmod(left, right))
 
     def _matrix_arithmetic(self, op, left, right, token):
         """A + B and A - B element-wise; A * B is the matrix product; n * A scales."""

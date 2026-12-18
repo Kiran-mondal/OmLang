@@ -220,6 +220,15 @@ def is_number(value):
     return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
+def copy(value):
+    """A shallow copy, so changing one list does not change the other."""
+    if isinstance(value, list):
+        return list(value)
+    if isinstance(value, dict):
+        return dict(value)
+    return value
+
+
 BUILTINS = {
     "len": _len,
     "upper": upper,
@@ -240,6 +249,7 @@ BUILTINS = {
     "random": random_,
     "sqrt": sqrt,
     "now": now,
+    "copy": copy,
     "transpose": transpose,
     "identity": identity,
     "determinant": determinant,

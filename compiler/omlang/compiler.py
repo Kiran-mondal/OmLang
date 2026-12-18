@@ -36,6 +36,8 @@ class _Compiler:
     # -- statements ----------------------------------------------------
     def statement(self, node):
         kind = node["type"]
+        # One STEP per statement keeps the budget the same in both engines.
+        self.emit("STEP", None, node)
 
         if kind == "Show":
             self.expression(node["expr"])
@@ -81,6 +83,7 @@ class _Compiler:
 
         if kind == "While":
             top = self.scope.here()
+            self.emit("STEP", None, node)
             self.expression(node["condition"])
             exit_jump = self.emit("JUMP_IF_FALSE", None, node)
             for stmt in node["body"]:
@@ -96,6 +99,7 @@ class _Compiler:
             self.expression(node["to"])
             self.emit("STORE", limit, node)
             top = self.scope.here()
+            self.emit("STEP", None, node)
             self.emit("LOAD", node["name"], node)
             self.emit("LOAD", limit, node)
             self.emit("LE", None, node)
@@ -118,6 +122,7 @@ class _Compiler:
             self.emit("CONST", self.scope.const(0), node)
             self.emit("STORE", index, node)
             top = self.scope.here()
+            self.emit("STEP", None, node)
             self.emit("LOAD", index, node)
             self.emit("LOAD", source, node)
             self.emit("LEN", None, node)
