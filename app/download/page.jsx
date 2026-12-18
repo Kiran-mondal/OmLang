@@ -18,11 +18,12 @@ export const metadata = {
 // Always the newest release. The asset name never changes, so this link keeps
 // working after every update - nothing to re-download by hand.
 const UNIVERSAL = 'https://github.com/Kiran-mondal/OmLang/releases/latest/download/omlang.vsix';
-const VSIX = '/downloads/omlang-0.3.1.vsix';
+const VSIX = '/downloads/omlang-0.4.0.vsix';
 
 // Every published version, newest first. Add a line here when you tag a release.
 const VERSIONS = [
-  { version: '0.3.1', note: 'squiggles, suggestions, hover, visual mode', current: true },
+  { version: '0.4.0', note: 'own words, file access, repl, conformance suite', current: true },
+  { version: '0.3.1', note: 'squiggles, suggestions, hover, visual mode' },
   { version: '0.3.0', note: 'editor intelligence, break and continue' },
   { version: '0.2.0', note: 'the compiler inside the extension' },
   { version: '0.1.0', note: 'highlighting and Run' },
@@ -80,7 +81,7 @@ export default function DownloadPage() {
         <p className="mt-4 text-sm text-[#8b949e]">
           Then install it, either from the terminal:
         </p>
-        <Code>code --install-extension omlang-0.3.1.vsix</Code>
+        <Code>code --install-extension omlang-0.4.0.vsix</Code>
         <p className="mt-3 text-sm text-[#8b949e]">
           or in VS Code: Extensions panel, the <span className="text-[#c9d1d9]">…</span>{' '}
           menu at the top right, <span className="text-[#c9d1d9]">Install from VSIX…</span>.
