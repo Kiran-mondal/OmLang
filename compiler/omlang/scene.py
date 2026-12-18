@@ -42,6 +42,13 @@ def push_op(op, args):
     scene["ops"].append({"op": op, "args": args})
 
 
+def _num(value):
+    """A coordinate as text: whole numbers without a trailing .0."""
+    if isinstance(value, float) and value.is_integer():
+        return str(int(value))
+    return str(value)
+
+
 def to_svg(scene):
     """Render a scene as a standalone SVG document."""
     width = scene["width"]
@@ -62,14 +69,14 @@ def to_svg(scene):
             ink = args[0] or DEFAULT_INK
         elif op == "rect":
             x, y, w, h = args
-            parts.append(f'  <rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{escape(str(ink))}"/>')
+            parts.append(f'  <rect x="{_num(x)}" y="{_num(y)}" width="{_num(w)}" height="{_num(h)}" fill="{escape(str(ink))}"/>')
         elif op == "circle":
             x, y, r = args
-            parts.append(f'  <circle cx="{x}" cy="{y}" r="{max(0, r)}" fill="{escape(str(ink))}"/>')
+            parts.append(f'  <circle cx="{_num(x)}" cy="{_num(y)}" r="{_num(max(0, r))}" fill="{escape(str(ink))}"/>')
         elif op == "line":
             x1, y1, x2, y2 = args
             parts.append(
-                f'  <line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" '
+                f'  <line x1="{_num(x1)}" y1="{_num(y1)}" x2="{_num(x2)}" y2="{_num(y2)}" '
                 f'stroke="{escape(str(ink))}" stroke-width="2"/>'
             )
         elif op == "text":
@@ -77,7 +84,7 @@ def to_svg(scene):
             align = args[3] if len(args) > 3 else "left"
             anchor = {"right": "end", "center": "middle"}.get(align, "start")
             parts.append(
-                f'  <text x="{x}" y="{y}" fill="{escape(str(ink))}" font-size="14" '
+                f'  <text x="{_num(x)}" y="{_num(y)}" fill="{escape(str(ink))}" font-size="14" '
                 f'font-family="monospace" text-anchor="{anchor}" '
                 f'dominant-baseline="text-before-edge">{escape(str(value))}</text>'
             )
