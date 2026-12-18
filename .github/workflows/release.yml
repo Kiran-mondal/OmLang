@@ -80,6 +80,7 @@ jobs:
   binaries:
     name: Standalone binary on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
+    needs: release
     strategy:
       fail-fast: false
       matrix:
@@ -123,5 +124,13 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
-          sleep 20   # give the release job a moment to create the release
-          gh release upload "${GITHUB_REF_NAME}" "dist/${{ matrix.asset }}" --clobber
+          # The release job already ran (needs: release), but a short retry
+          # costs nothing and removes any doubt about ordering.
+          for attempt in 1 2 3 4 5; do
+            if gh release upload "${GITHUB_REF_NAME}" "dist/${{ matrix.asset }}" --clobber; then
+              exit 0
+            fi
+            echo "attempt ${attempt} failed, retrying in 10s"
+            sleep 10
+          done
+          echo "could not attach the binary"; exit 1
