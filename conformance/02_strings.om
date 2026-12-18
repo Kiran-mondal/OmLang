@@ -1,0 +1,8 @@
+name = "omlang"
+say upper(name)
+say len(name)
+say name[0]
+name[0] = "O"
+say name
+say join(["a", "b", "c"], "-")
+say split("a,b", ",")

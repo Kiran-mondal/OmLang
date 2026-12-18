@@ -38,5 +38,10 @@ jobs:
       - name: Run the compiler tests
         run: python3 -m unittest discover -s compiler/tests
 
+      - name: Conformance (both engines must agree)
+        run: |
+          npx esbuild lib/omlang/Engine.js --bundle --format=cjs --platform=node --target=node18 --outfile=vscode/engine.cjs
+          python3 compiler/tools/conformance.py
+
       - name: Build
         run: pnpm build

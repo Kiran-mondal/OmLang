@@ -281,6 +281,10 @@ class VM:
                 frame.env.define(arg, value)
             return False
 
+        if op == "DEFINE":
+            frame.env.define(arg, stack.pop())
+            return False
+
         if op == "POP":
             stack.pop()
             return False

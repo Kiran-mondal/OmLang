@@ -73,7 +73,27 @@ var KEYWORDS = /* @__PURE__ */ new Set([
   "not",
   ,
   "break",
-  "continue"
+  "continue",
+  "say",
+  "when",
+  "elsewhen",
+  "loop",
+  "each",
+  "repeat",
+  "craft",
+  "give",
+  "halt",
+  "skip",
+  "fling",
+  "guard",
+  "oops",
+  "record",
+  "grid",
+  "bring",
+  "take",
+  "yes",
+  "no",
+  "nothing"
 ]);
 var TWO_CHAR_OPS = /* @__PURE__ */ new Set(["==", "!=", "<=", ">=", "&&", "||"]);
 var ONE_CHAR_OPS = /* @__PURE__ */ new Set(["+", "-", "*", "/", "%", "<", ">", "=", "!"]);
@@ -270,29 +290,57 @@ var Parser = class {
       switch (token.value) {
         case "show":
           return this.parseShow();
+        case "say":
+          return this.parseShow();
         case "if":
+          return this.parseIf();
+        case "when":
           return this.parseIf();
         case "while":
           return this.parseWhile();
+        case "loop":
+          return this.parseWhile();
         case "for":
+          return this.parseFor();
+        case "each":
+          return this.parseFor();
+        case "repeat":
           return this.parseFor();
         case "func":
           return this.parseFunc();
+        case "craft":
+          return this.parseFunc();
         case "return":
+          return this.parseReturn();
+        case "give":
           return this.parseReturn();
         case "break":
           return { type: "Break", token: this.next() };
+        case "halt":
+          return { type: "Break", token: this.next() };
         case "continue":
+          return { type: "Continue", token: this.next() };
+        case "skip":
           return { type: "Continue", token: this.next() };
         case "throw":
           return this.parseThrow();
+        case "fling":
+          return this.parseThrow();
         case "try":
+          return this.parseTry();
+        case "guard":
           return this.parseTry();
         case "matrix":
           return this.parseMatrix();
+        case "grid":
+          return this.parseMatrix();
         case "use":
           return this.parseUse();
+        case "bring":
+          return this.parseUse();
         case "from":
+          return this.parseFromImport();
+        case "take":
           return this.parseFromImport();
         default:
           break;
@@ -324,7 +372,7 @@ var Parser = class {
     branches.push({ condition: firstCondition, body: this.parseBlock() });
     for (; ; ) {
       this.skipNewlines();
-      if (this.isKeyword("maybe")) {
+      if (this.isKeyword("maybe") || this.isKeyword("elsewhen")) {
         this.next();
       } else if (this.isKeyword("else") && !this.nextIsBrace()) {
         this.next();
@@ -426,7 +474,8 @@ var Parser = class {
     const token = this.next();
     const body = this.parseBlock();
     this.skipNewlines();
-    this.expect("KEYWORD", "except", "Expected 'except' after the try block");
+    if (this.isKeyword("oops")) this.next();
+    else this.expect("KEYWORD", "except", "Expected 'except' or 'oops' after the try block");
     let errorName = null;
     if (this.is("IDENT")) errorName = this.next().value;
     const handler = this.parseBlock();
@@ -596,15 +645,15 @@ var Parser = class {
       return { type: "Var", name: token.value, token };
     }
     if (token.type === "KEYWORD") {
-      if (token.value === "true" || token.value === "false") {
+      if (["true", "false", "yes", "no"].includes(token.value)) {
         this.next();
-        return { type: "Boolean", value: token.value === "true", token };
+        return { type: "Boolean", value: token.value === "true" || token.value === "yes", token };
       }
-      if (token.value === "null") {
+      if (token.value === "null" || token.value === "nothing") {
         this.next();
         return { type: "Null", token };
       }
-      if (token.value === "data") {
+      if (token.value === "data" || token.value === "record") {
         return this.parseDict();
       }
     }
@@ -655,7 +704,7 @@ var Parser = class {
     const token = this.next();
     if (!this.isPunct("{")) {
       throw new OmlangError(
-        "'data' is a reserved word and cannot be used as a variable name",
+        `'${token.value}' is a reserved word and cannot be used as a variable name`,
         token,
         "Syntax"
       );
@@ -956,6 +1005,29 @@ var std = {
     const count = Math.max(0, Math.min(20, Math.trunc(places ?? 2)));
     return Number(value).toFixed(count);
   },
+  append_file: () => {
+    throw new OmlangError("append_file() needs the terminal: a browser cannot save files.", null, "Runtime");
+  },
+  exists: () => {
+    throw new OmlangError("exists() needs the terminal: a browser cannot open files.", null, "Runtime");
+  },
+  files: () => {
+    throw new OmlangError("files() needs the terminal: a browser cannot list folders.", null, "Runtime");
+  },
+  read: () => {
+    throw new OmlangError(
+      "read() needs the terminal: a browser cannot open files. Run this program with the omlang command.",
+      null,
+      "Runtime"
+    );
+  },
+  write: () => {
+    throw new OmlangError(
+      "write() needs the terminal: a browser cannot save files. Run this program with the omlang command.",
+      null,
+      "Runtime"
+    );
+  },
   copy: (value) => {
     if (Array.isArray(value)) return value.slice();
     if (value && typeof value === "object") return { ...value };
@@ -1108,14 +1180,14 @@ function home() {
   state.ink = DEFAULT_INK2;
   return scene;
 }
-function forward(distance) {
+function forward(distance2) {
   home();
-  if (!isNum(distance)) return null;
+  if (!isNum(distance2)) return null;
   const radians = state.heading * Math.PI / 180;
   const x0 = state.x;
   const y0 = state.y;
-  const x1 = x0 + Math.cos(radians) * distance;
-  const y1 = y0 - Math.sin(radians) * distance;
+  const x1 = x0 + Math.cos(radians) * distance2;
+  const y1 = y0 - Math.sin(radians) * distance2;
   if (state.pen) {
     pushOp("color", [state.ink]);
     pushOp("line", [round22(x0), round22(y0), round22(x1), round22(y1)]);
@@ -1124,8 +1196,8 @@ function forward(distance) {
   state.y = y1;
   return null;
 }
-function back(distance) {
-  return forward(isNum(distance) ? -distance : 0);
+function back(distance2) {
+  return forward(isNum(distance2) ? -distance2 : 0);
 }
 function turn(degrees) {
   home();
@@ -1905,10 +1977,47 @@ function check(program) {
   const checker = new Checker();
   checker.program(program);
 }
+function distance(a, b) {
+  if (a === b) return 0;
+  let previous = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i += 1) {
+    const current = [i];
+    for (let j = 1; j <= b.length; j += 1) {
+      current.push(Math.min(
+        previous[j] + 1,
+        current[j - 1] + 1,
+        previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)
+      ));
+    }
+    previous = current;
+  }
+  return previous[b.length];
+}
+function suggestion(name, known) {
+  let best = null;
+  let bestScore = 99;
+  for (const candidate of known) {
+    if (candidate.startsWith("__")) continue;
+    const score = distance(name, candidate);
+    if (score < bestScore) {
+      best = candidate;
+      bestScore = score;
+    }
+  }
+  const limit = name.length <= 3 ? 1 : 2;
+  return bestScore <= limit ? best : null;
+}
 var Checker = class {
   constructor() {
     this.scopes = [];
-    this.arities = /* @__PURE__ */ new Map();
+    this.arities = [/* @__PURE__ */ new Map()];
+  }
+  /** The nearest definition's parameter count, or null. */
+  arityOf(name) {
+    for (let i = this.arities.length - 1; i >= 0; i -= 1) {
+      if (this.arities[i].has(name)) return this.arities[i].get(name);
+    }
+    return null;
   }
   isDefined(name) {
     return this.scopes.some((scope) => scope.has(name));
@@ -1926,7 +2035,7 @@ var Checker = class {
           break;
         case "FuncDecl":
           scope.add(node.name);
-          this.arities.set(node.name, node.params.length);
+          this.arities[this.arities.length - 1].set(node.name, node.params.length);
           break;
         case "For":
         case "ForIn":
@@ -1967,12 +2076,17 @@ var Checker = class {
   }
   functionBody(node) {
     const inner = new Set(node.params);
-    this.collect(node.body, inner);
-    this.scopes.push(inner);
+    this.arities.push(/* @__PURE__ */ new Map());
     try {
-      this.block(node.body, true);
+      this.collect(node.body, inner);
+      this.scopes.push(inner);
+      try {
+        this.block(node.body, true);
+      } finally {
+        this.scopes.pop();
+      }
     } finally {
-      this.scopes.pop();
+      this.arities.pop();
     }
   }
   block(statements, inFunction) {
@@ -2041,15 +2155,22 @@ var Checker = class {
     switch (node.type) {
       case "Var":
         if (!this.isDefined(node.name) && !BUILTIN_NAMES.has(node.name)) {
-          throw new OmlangError(`Undefined variable '${node.name}'`, node.token, "Check");
+          {
+            const known = /* @__PURE__ */ new Set();
+            for (const scope of this.scopes) for (const name of scope) known.add(name);
+            for (const table of this.arities) for (const name of table.keys()) known.add(name);
+            const hint = suggestion(node.name, known);
+            const message = hint ? `Undefined variable '${node.name}' \u2014 did you mean '${hint}'?` : `Undefined variable '${node.name}'`;
+            throw new OmlangError(message, node.token, "Check");
+          }
         }
         break;
       case "Call": {
         this.expression(node.callee);
         for (const arg of node.args) this.expression(arg);
         const callee = node.callee;
-        if (callee.type === "Var" && this.arities.has(callee.name)) {
-          const expected = this.arities.get(callee.name);
+        const expected = callee.type === "Var" ? this.arityOf(callee.name) : null;
+        if (expected !== null && expected !== void 0) {
           if (node.args.length !== expected) {
             throw new OmlangError(
               `${callee.name}() takes ${expected} argument${expected === 1 ? "" : "s"} but got ${node.args.length}`,

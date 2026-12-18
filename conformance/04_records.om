@@ -1,0 +1,5 @@
+person = record { name: "Om", age: 3 }
+say person.name
+say person.age + 1
+box = record { inner: record { value: 7 } }
+say box.inner.value

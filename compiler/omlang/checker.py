@@ -55,9 +55,22 @@ def _suggestion(name, known):
 class _Checker:
     def __init__(self):
         self.scopes = []
-        self.arities = {}
+        self.arities = [{}]
 
     # -- scopes ---------------------------------------------------------
+    def arity_of(self, name):
+        """The nearest definition's parameter count, or None."""
+        for table in reversed(self.arities):
+            if name in table:
+                return table[name]
+        return None
+
+    def all_arities(self):
+        names = set()
+        for table in self.arities:
+            names |= set(table)
+        return names
+
     def is_defined(self, name):
         return any(name in scope for scope in self.scopes)
 
@@ -73,7 +86,7 @@ class _Checker:
                         scope.add(target["name"])
             elif kind == "FuncDecl":
                 scope.add(node["name"])
-                self.arities[node["name"]] = len(node["params"])
+                self.arities[-1][node["name"]] = len(node["params"])
             elif kind in ("For", "ForIn"):
                 scope.add(node["name"])
                 self.collect(node["body"], scope)
@@ -103,12 +116,16 @@ class _Checker:
 
     def function_body(self, node):
         inner = set(node["params"])
-        self.collect(node["body"], inner)
-        self.scopes.append(inner)
+        self.arities.append({})
         try:
-            self.block(node["body"], in_function=True)
+            self.collect(node["body"], inner)
+            self.scopes.append(inner)
+            try:
+                self.block(node["body"], in_function=True)
+            finally:
+                self.scopes.pop()
         finally:
-            self.scopes.pop()
+            self.arities.pop()
 
     # -- statements -----------------------------------------------------
     def block(self, statements, in_function):
@@ -173,7 +190,7 @@ class _Checker:
                 known = set()
                 for scope in self.scopes:
                     known |= set(scope)
-                hint = _suggestion(name, known | set(self.arities))
+                hint = _suggestion(name, known | self.all_arities())
                 message = f"Undefined variable '{name}'"
                 if hint:
                     message += f" — did you mean '{hint}'?"
@@ -183,8 +200,8 @@ class _Checker:
             for arg in node["args"]:
                 self.expression(arg)
             callee = node["callee"]
-            if callee["type"] == "Var" and callee["name"] in self.arities:
-                expected = self.arities[callee["name"]]
+            expected = self.arity_of(callee["name"]) if callee["type"] == "Var" else None
+            if expected is not None:
                 if len(node["args"]) != expected:
                     plural = "" if expected == 1 else "s"
                     raise OmLangError(

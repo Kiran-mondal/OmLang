@@ -1,0 +1,49 @@
+// The first piece of OmLang written in OmLang: a tokenizer.
+//
+// It reads a source file and prints one line per token, the way the real
+// compiler's lexer does. Nothing here uses another language: no library, no
+// shortcut, only strings, loops and functions.
+
+craft isDigit ch {
+  give ch >= "0" and ch <= "9"
+}
+
+craft isLetter ch {
+  give (ch >= "a" and ch <= "z") or (ch >= "A" and ch <= "Z") or ch == "_"
+}
+
+craft tokenize text {
+  tokens = []
+  i = 0
+  while i < len(text) {
+    ch = text[i]
+    when ch == " " {
+      i = i + 1
+    } elsewhen ch == "\n" {
+      i = i + 1
+    } elsewhen isDigit(ch) {
+      word = ""
+      loop i < len(text) and isDigit(text[i]) {
+        word = word + text[i]
+        i = i + 1
+      }
+      tokens = append(tokens, "number " + word)
+    } elsewhen isLetter(ch) {
+      word = ""
+      loop i < len(text) and (isLetter(text[i]) or isDigit(text[i])) {
+        word = word + text[i]
+        i = i + 1
+      }
+      tokens = append(tokens, "name " + word)
+    } else {
+      tokens = append(tokens, "sign " + ch)
+      i = i + 1
+    }
+  }
+  give tokens
+}
+
+source = read("selfhost/sample.om")
+each token in tokenize(source) {
+  say token
+}

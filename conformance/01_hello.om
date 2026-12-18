@@ -1,0 +1,4 @@
+say "Hello, OmLang"
+say 1 + 2 * 3
+say 7 / 2
+say fixed(2 / 3, 3)
