@@ -1,147 +1,277 @@
 <div align="center">
   <img src="./app/icon.svg" alt="The Matrix Om - OmLang Logo" width="200" height="200" />
   <h1>OmLang</h1>
-  <p><b>The Next-Gen Multi-Target Programming Language</b></p>
+  <p><b>A small language with matrices built in, running in your browser and your terminal</b></p>
 </div>
 
+---
+
+OmLang is a small programming language: English-like keywords, a literal syntax for
+matrices, and no build step. It runs two ways — an interpreter in the browser IDE,
+and a bytecode compiler written in Python that runs anywhere.
 
 ---
 
-Welcome to OmLang, a modern, lightweight, and highly modular programming language built for seamless execution across Web, APK, and Local environments. 
+## 🚀 Quick start
 
-This project brings a completely custom compiler engine to life with dynamic client-side mechanics, a smart instruction evaluation system, and zero-latency performance—optimized to run perfectly directly in your browser.
+**In the browser** — nothing to install:
 
----
+👉 **[omlang.quarry.dpdns.org](https://omlang.quarry.dpdns.org/)**
 
-## 🌍 Live Demo & Web IDE Link
-Anyone can write and compile code instantly without installing anything. Click the official public web link below to code directly in your browser:
-
-👉 **[Run OmLang Live on Vercel](https://omlang.quarry.dpdns.org/)**
-
----
-
-## 🆚 OmLang vs. Modern Next-Gen Languages
-
-OmLang is designed to compete with the newest generation of programming languages by offering a zero-friction, highly readable development experience. Here is how it stands against modern giants like Gleam, Mojo, and Zig:
-
-| Feature / Paradigm | 🚀 OmLang | 🌟 Gleam / Mojo / Zig | The OmLang Advantage |
-| :--- | :--- | :--- | :--- |
-| **Execution & Environment** | **100% Client-Side Web Native** | Requires LLVM, Erlang VM, or heavy toolchains | Zero compilation wait times. Write, run, and evaluate instantly in any browser. |
-| **Logic & Control Flow** | `if` / `maybe` / `otherwise` | `case` (Gleam) / `elif` (Mojo) | Abandons rigid systems-level boilerplate in favor of natural, English-like logic flow. |
-| **Data Structures** | `data { name: "Om" }` | Strict Custom Types / Structs | Ultra-minimalist data mapping. No need for complex type definitions. |
-| **Matrix Operations** | Native `[1, 2 | 3, 4]` | Requires SIMD/Tensors (Mojo) | Built-in, zero-dependency multi-dimensional matrix syntax out of the box. |
-| **Output / Logging** | `show "Hello"` | `io.println()` / `print()` | Parenthesis-free and ultra-minimalist syntax for rapid and clean debugging. |
-
----
-
-## 🤖 Featured Core Mechanics
-
-### 1. Advanced Matrix Mathematics
-* Perfect for complex calculations and structured data handling.
-* Supports native multi-dimensional matrix declarations using an intuitive pipe (`|`) and comma (`,`) syntax (e.g., `matrix M = [1, 2 | 3, 4]`).
-* The built-in terminal automatically formats and prints matrices in a clean, readable grid.
-
-### 2. Dynamic Combinatorial Logic & Loops
-* Features a smart **Instruction Pointer Engine** that perfectly handles block scopes (`{ }`).
-* Fully functional and dynamic `while` loops, `for ... to` loops, and exact condition matching with `if / maybe / otherwise` blocks.
-* Designed with a built-in infinite-loop breaker to prevent browser freezing.
-
----
-
-## 📜 OmLang Syntax & Keyword Dictionary
-
-The language maps standard complex programming concepts into highly readable, custom OmLang syntax without unnecessary punctuation:
-
-| Keyword / Sign | Programming Concept | Execution Rule Details |
-| :---: | :--- | :--- |
-| **`show`** | Print / Console Log | Prints variables, strings, or matrices to the terminal without parentheses. |
-| **`data { ... }`** | Dictionary / Object | Used to map key-value pairs cleanly into memory. |
-| **`matrix`** | 2D Array / Grid | Declares a matrix natively. Pipe `|` separates rows, comma `,` separates columns. |
-| **`for ... to`** | Counting loop | Iterates a variable from one number to another. Syntax: `for i = 1 to 5 { ... }`. |
-| **`for ... in`** | List loop | Walks a list or a string. Syntax: `for item in [1, 2, 3] { ... }`. |
-| **`else`** | `else if` / `else` | Same as `maybe` and `otherwise`, for anyone used to them. |
-| **`while`** | While Loop | Executes a block of code continuously as long as the condition remains true. |
-| **`maybe`** / **`otherwise`** | Conditionals | Evaluates mathematical and logical expressions to control execution flow dynamically. |
-| **`A + B`, `A * B`** | Matrix arithmetic | `+` and `-` are element-wise, `*` is the matrix product, `n * A` scales. |
-| **`transpose`**, **`identity`**, **`determinant`** | Linear algebra | Built in, alongside the standard library. |
-| **`rect`**, **`circle`**, **`line`**, **`text`** | Drawing | Records drawing commands; the IDE shows them on a canvas. |
-| **`use "math"`** | Modules | Loads a standard module (`math`, `random`, `string`, `list`) or another file. |
-| **`from "math" import sqrt`** | Named imports | Brings chosen names from a module straight into scope. |
-
----
-
-## 🛠️ Tech Stack & Engine Architecture
-
-* **Frontend & UI:** Monolithic DOM setup powered by **Next.js/React**, providing a responsive, dark-mode Web IDE layout.
-* **Modular Compiler Engine:** The core brain is split into four stages — `Lexer.js` (source → tokens with line and column), `Parser.js` (tokens → AST), `Interpreter.js` (AST → output) and `Engine.js` (the `runOmLang` entry point) — with `StandardLibrary.js` supplying the built-in functions.
-* **Memory Management:** Custom state-driven RAM mapping that tracks variables, loops, and matrix structures in real-time.
-* **Hosting:** High-performance deployment powered by **Vercel's Global Edge Network**.
-
----
-
-## ⚙️ Compiler
-
-`compiler/` holds a real OmLang compiler written in Python: lexer, parser,
-bytecode compiler and a stack VM, with no tree-walking and no `eval`. It covers
-the whole language in the IDE plus anonymous functions and `map` / `filter` /
-`reduce`.
+**In a terminal** — one line, straight from GitHub:
 
 ```bash
-cd compiler
-python3 -m omlang run examples/hello.om
-python3 -m omlang compile examples/hello.om
-```
-
-See `compiler/README.md` for the instruction set, the limits and what is not
-implemented yet.
-
-### Run it anywhere
-
-Install the compiler once and the `omlang` command works from any editor, any
-terminal and any directory:
-
-```bash
-pip install ./compiler
+pip install "git+https://github.com/Kiran-mondal/OmLang.git#subdirectory=compiler"
 omlang run main.om
-omlang render chart.om -o chart.svg
 ```
 
-**Termux (Android):**
+**In VS Code** — install `omlang-0.1.0.vsix` (built from `vscode/`) for
+highlighting plus **OmLang: Run File**.
 
-```bash
-pkg install python git
-git clone https://github.com/Kiran-mondal/OmLang.git
-cd OmLang && pip install ./compiler
-omlang run compiler/examples/hello.om
+---
+
+## 👀 What it looks like
+
+```omlang
+use "math"
+
+matrix A = [1, 2 | 3, 4]
+matrix B = [5, 6 | 7, 8]
+
+show A * B              // 19  22
+                        // 43  50
+show determinant(A)     // -2
+
+func area(w, h) {
+  return w * h
+}
+
+for side in [2, 3, 4] {
+  show "square of " + side + " is " + area(side, side)
+}
+
+if math.sqrt(16) > 3 {
+  show "math module works"
+}
 ```
 
-**VS Code:** install `omlang-0.1.0.vsix` (built from `vscode/`) for
-highlighting plus **OmLang: Run File** and **OmLang: Render Drawing to SVG**.
+```
+19  22
+43  50
+-2
+square of 2 is 4
+square of 3 is 9
+square of 4 is 16
+math module works
+```
 
-**Any other editor** (Neovim, Sublime, JetBrains, Zed): point its "run" or
-"build" command at `omlang run $FILE`, or add a `.om` file-type entry so the
-editor treats the file as text.
+---
 
-**The web IDE** loads the editor first and pulls the compiler in its own chunk
-a moment later; the terminal shows `loading compiler` until it is ready, and
-Run waits for it instead of failing.
+## 🎯 What it is, and what it is not
+
+**It is** a language you can learn in an afternoon: `show` instead of `print`,
+`maybe` / `otherwise` instead of `else if` / `else`, and `[1, 2 | 3, 4]` for a
+matrix. It runs in a browser tab with nothing installed, and the same language
+runs from a terminal through the Python compiler.
+
+**It is not** a production language yet. There are no types, no modules with
+separate compilation, no `break` / `continue`, no tail-call optimisation, and no
+native backend. It is deliberately small; the goal is readability and matrices,
+not speed.
+
+**How it differs from the big languages**
+
+| | OmLang | Python / JavaScript / Rust |
+| :--- | :--- | :--- |
+| Matrix literal | `[1, 2 \| 3, 4]`, prints as a grid | needs a library |
+| Matrix maths | `A * B`, `transpose`, `determinant` built in | needs NumPy or similar |
+| Printing | `show "hi"` | `print(...)`, `console.log(...)` |
+| Conditionals | `if` / `maybe` / `otherwise` | `if` / `else if` / `else` |
+| Install | none for the browser IDE | toolchain, runtime, packages |
+
+---
+
+## 📜 Language
+
+### Values and output
+
+```omlang
+show "hello"                 // string
+show 42                      // number
+show true                    // boolean
+show null                    // null
+show [1, 2, 3]               // list
+show data { name: "Om" }     // record
+```
+
+### Control flow
+
+```omlang
+score = 88
+
+if score > 90 {
+  show "A"
+} else if score > 75 {
+  show "B"
+} else {
+  show "C"
+}
+
+for i = 1 to 5 {           // counting
+  show i
+}
+
+for item in [10, 20] {     // walking a list or a string
+  show item
+}
+
+n = 3
+while n > 0 {
+  show n
+  n = n - 1
+}
+```
+
+`maybe` and `otherwise` mean exactly the same as `else if` and `else`.
+
+### Functions
+
+```omlang
+func add(a, b) {
+  return a + b
+}
+
+func makeAdder(n) {
+  func add(x) {           // closures, and functions are values
+    return x + n
+  }
+  return add
+}
+
+show makeAdder(5)(3)      // 8
+```
+
+### Matrices
+
+```omlang
+matrix M = [1, 2 | 3, 4]
+show M                    // 1  2
+                          // 3  4
+show M[1][0]              // 3
+show transpose(M)
+show identity(2)
+show determinant(M)       // -2
+```
+
+`+` and `-` are element-wise, `*` is the matrix product, `n * M` scales. A shape
+mismatch is reported with both shapes instead of a silent wrong answer.
+
+### Modules
+
+```omlang
+use "math"
+show math.sqrt(144)       // 12
+
+from "string" import upper
+show upper("omlang")      // OMLANG
+```
+
+| Module | Contents |
+| --- | --- |
+| `math` | `pi`, `e`, `sqrt`, `abs`, `floor`, `ceil`, `round`, `sin`, `cos`, `tan`, `log`, `exp`, `pow`, `min`, `max` |
+| `random` | `random`, `int`, `choice`, `shuffle` |
+| `string` | `upper`, `lower`, `trim`, `split`, `join`, `replace`, `contains`, `startsWith`, `endsWith`, `chars` |
+| `list` | `len`, `push`, `pop`, `sort`, `reverse`, `sum`, `range`, `index`, `contains` |
+
+`use "helpers"` also loads `helpers.om` next to the file, or another open tab in
+the browser IDE.
+
+### Drawing
+
+```omlang
+size(320, 200)
+clear("#0d1117")
+color("#58a6ff")
+rect(20, 120, 40, 60)
+circle(150, 60, 30)
+line(10, 180, 300, 180)
+text("OmLang", 20, 20)
+```
+
+Drawing calls record a scene rather than painting pixels. The browser IDE shows
+it on a canvas; `omlang render file.om -o chart.svg` writes an SVG.
+
+### Errors
+
+```omlang
+try {
+  throw "boom"
+} except e {
+  show "caught: " + e
+}
+```
+
+Mistakes are caught before anything runs where possible: an undefined name, a
+wrong argument count or a `return` outside a function is reported with a line
+and column.
+
+---
+
+## ⚙️ The two engines
+
+| | Browser | Compiler |
+| :--- | :--- | :--- |
+| Location | `lib/omlang/` | `compiler/omlang/` |
+| Written in | JavaScript | Python |
+| Runs | AST walk | bytecode + stack VM |
+| Used by | the web IDE | `omlang` command, VS Code |
+
+Both must agree. A cross-engine test runs 29 programs through each and compares
+the output, so a change in one that the other misses fails CI.
+
+---
+
+## 🧩 Limits
+
+Deliberate, and enforced:
+
+| Limit | Value |
+| --- | --- |
+| Executed instructions | 1,000,000 |
+| Call depth | 200 |
+| Printed lines | 5,000 |
+| Drawing operations | 10,000 |
+
+---
+
+## 📁 Project layout
+
+```
+app/                 Next.js web IDE
+components/          Editor, Terminal, Canvas, Header, Navbar
+lib/omlang/          the JavaScript engine (lexer, parser, interpreter)
+compiler/            the Python compiler: bytecode, VM, CLI, modules, drawing
+vscode/              the VS Code extension source
+.github/workflows/   CI, security scanning, auto-merge
+```
 
 ---
 
 ## 🧪 Development
 
 ```bash
-pnpm install      # install dependencies
-pnpm dev          # http://localhost:3000
-pnpm test         # run the engine tests
-pnpm build        # production build
+pnpm install                 # dependencies
+pnpm dev                     # http://localhost:3000
+pnpm test                    # engine + cross-engine tests
+pnpm build                   # production build
+
+cd compiler
+python3 -m unittest discover -s tests    # compiler tests
 ```
 
-The engine lives in `lib/omlang/`. Source text goes through `Lexer.js`, then
-`Parser.js`, then `Interpreter.js`; `Engine.js` exports `runOmLang(code)`, which
-the IDE and `/api/save-code` both call. Every pull request runs the tests, a
-production build, CodeQL, dependency review and a secret scan before it can be
-merged.
+Every pull request runs both test suites, a production build, CodeQL,
+dependency review and a secret scan before it can merge.
 
 ---
+
 *Developed with 💻 by Kiran Mondal.*
