@@ -75,6 +75,12 @@ so `"a" < "b"` is `true`. Mixed types are not ordered.
 ## 4. Variables and scope
 
 - `name = value` assigns. A name that does not exist yet is created.
+  Assignment reaches the **nearest existing binding**, so a function that
+  assigns to a name also used by its caller changes the caller's variable.
+  There is no `let`: a function cannot declare a private copy by assigning.
+  This has bitten the interpreter in `selfhost/` three times — reuse a name
+  such as `i` or `items` and the outer loop breaks. Treat it as the sharpest
+  edge in the language.
 - There is **no block scope**: a name created inside an `if`, `for` or `while`
   body is visible after it.
 - A function body has its own scope, which can read the enclosing names and can
