@@ -828,5 +828,39 @@ class TestSelfHostedInterpreter(unittest.TestCase):
         self.assertIn("14", actual)
 
 
+class TestSelfHostedChecker(unittest.TestCase):
+    """The self-hosted interpreter refuses the same mistakes the compiler does."""
+
+    def _run_mini(self, program):
+        import os
+        import tempfile
+        from pathlib import Path
+
+        root = Path(__file__).resolve().parents[2]
+        here = os.getcwd()
+        os.chdir(root)
+        try:
+            original = (root / "selfhost" / "program.om").read_text(encoding="utf-8")
+            (root / "selfhost" / "program.om").write_text(program, encoding="utf-8")
+            try:
+                mini = (root / "selfhost" / "mini.om").read_text(encoding="utf-8")
+                return run_source(mini)
+            finally:
+                (root / "selfhost" / "program.om").write_text(original, encoding="utf-8")
+        finally:
+            os.chdir(here)
+
+    def test_it_reports_an_undefined_name(self):
+        with self.assertRaises(OmLangError) as caught:
+            self._run_mini('say nope')
+        self.assertIn("undefined variable 'nope'", str(caught.exception))
+
+    def test_it_reports_a_wrong_argument_count(self):
+        program = "craft add a, b {\n  give a + b\n}\nsay add(1)\n"
+        with self.assertRaises(OmLangError) as caught:
+            self._run_mini(program)
+        self.assertIn("takes 2 arguments but got 1", str(caught.exception))
+
+
 if __name__ == "__main__":
     unittest.main()
