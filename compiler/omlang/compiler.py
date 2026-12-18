@@ -110,6 +110,33 @@ class _Compiler:
             self.patch_to_here(exit_jump)
             return
 
+        if kind == "ForIn":
+            source = self.temp_name()
+            index = self.temp_name()
+            self.expression(node["list"])
+            self.emit("STORE", source, node)
+            self.emit("CONST", self.scope.const(0), node)
+            self.emit("STORE", index, node)
+            top = self.scope.here()
+            self.emit("LOAD", index, node)
+            self.emit("LOAD", source, node)
+            self.emit("LEN", None, node)
+            self.emit("LT", None, node)
+            exit_jump = self.emit("JUMP_IF_FALSE", None, node)
+            self.emit("LOAD", source, node)
+            self.emit("LOAD", index, node)
+            self.emit("INDEX", None, node)
+            self.emit("STORE", node["name"], node)
+            for stmt in node["body"]:
+                self.statement(stmt)
+            self.emit("LOAD", index, node)
+            self.emit("CONST", self.scope.const(1), node)
+            self.emit("ADD", None, node)
+            self.emit("STORE", index, node)
+            self.emit("JUMP", top, node)
+            self.patch_to_here(exit_jump)
+            return
+
         if kind == "FuncDecl":
             child = self.compile_function(node["name"], node["params"], node["body"], node)
             self.emit("MAKE_FUNC", self.scope.add_child(child), node)
@@ -147,6 +174,7 @@ class _Compiler:
 
         if kind == "MatrixDecl":
             self.expression(node["value"])
+            self.emit("TO_MATRIX", None, node)   # `matrix M = [1, 2, 3]` is a 1x3 grid
             self.emit("STORE", node["name"], node)
             return
 

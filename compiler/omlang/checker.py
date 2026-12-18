@@ -1,0 +1,161 @@
+"""Static checks, run after parsing and before compiling.
+
+Catches the mistakes a beginner makes most often, before a single instruction
+executes: names that were never defined, calls with the wrong number of
+arguments, and `return` outside a function.
+
+Scopes follow the language: a function gets its own scope, blocks do not.
+"""
+
+from .errors import OmLangError
+from .builtins import ALL_BUILTIN_NAMES
+
+
+def check(ast):
+    _Checker().program(ast)
+
+
+class _Checker:
+    def __init__(self):
+        self.scopes = []
+        self.arities = {}
+
+    # -- scopes ---------------------------------------------------------
+    def is_defined(self, name):
+        return any(name in scope for scope in self.scopes)
+
+    def collect(self, statements, scope):
+        """Names declared directly in this scope; nested functions are not entered."""
+        for node in statements:
+            kind = node["type"]
+            if kind == "Assign" and node["target"]["type"] == "Var":
+                scope.add(node["target"]["name"])
+            elif kind == "FuncDecl":
+                scope.add(node["name"])
+                self.arities[node["name"]] = len(node["params"])
+            elif kind in ("For", "ForIn"):
+                scope.add(node["name"])
+            elif kind == "MatrixDecl":
+                scope.add(node["name"])
+            elif kind == "If":
+                for branch in node["branches"]:
+                    self.collect(branch["body"], scope)
+                if node["elseBody"]:
+                    self.collect(node["elseBody"], scope)
+            elif kind in ("While", "Try"):
+                self.collect(node["body"], scope)
+                if kind == "Try":
+                    if node["errorName"]:
+                        scope.add(node["errorName"])
+                    self.collect(node["handler"], scope)
+
+    def program(self, ast):
+        top = set()
+        self.scopes = [top]
+        self.collect(ast["body"], top)
+        self.block(ast["body"], in_function=False)
+
+    def function_body(self, node):
+        inner = set(node["params"])
+        self.collect(node["body"], inner)
+        self.scopes.append(inner)
+        try:
+            self.block(node["body"], in_function=True)
+        finally:
+            self.scopes.pop()
+
+    # -- statements -----------------------------------------------------
+    def block(self, statements, in_function):
+        for node in statements:
+            self.statement(node, in_function)
+
+    def statement(self, node, in_function):
+        kind = node["type"]
+
+        if kind == "Show":
+            self.expression(node["expr"])
+        elif kind == "ExprStatement":
+            self.expression(node["expr"])
+        elif kind == "Assign":
+            self.expression(node["value"])
+            target = node["target"]
+            if target["type"] == "Index":
+                self.expression(target["object"])
+                self.expression(target["index"])
+            elif target["type"] == "Member":
+                self.expression(target["object"])
+        elif kind == "If":
+            for branch in node["branches"]:
+                self.expression(branch["condition"])
+                self.block(branch["body"], in_function)
+            if node["elseBody"]:
+                self.block(node["elseBody"], in_function)
+        elif kind == "While":
+            self.expression(node["condition"])
+            self.block(node["body"], in_function)
+        elif kind in ("For", "ForIn"):
+            if kind == "For":
+                self.expression(node["from"])
+                self.expression(node["to"])
+            else:
+                self.expression(node["list"])
+            self.block(node["body"], in_function)
+        elif kind == "FuncDecl":
+            self.function_body(node)
+        elif kind == "Return":
+            if not in_function:
+                raise OmLangError("'return' outside of a function", node["token"], "Check")
+            if node["value"] is not None:
+                self.expression(node["value"])
+        elif kind == "Throw":
+            self.expression(node["value"])
+        elif kind == "Try":
+            self.block(node["body"], in_function)
+            self.block(node["handler"], in_function)
+        elif kind == "MatrixDecl":
+            self.expression(node["value"])
+
+    # -- expressions -----------------------------------------------------
+    def expression(self, node):
+        kind = node["type"]
+
+        if kind == "Var":
+            name = node["name"]
+            if not self.is_defined(name) and name not in ALL_BUILTIN_NAMES:
+                raise OmLangError(f"Undefined variable '{name}'", node["token"], "Check")
+        elif kind == "Call":
+            self.expression(node["callee"])
+            for arg in node["args"]:
+                self.expression(arg)
+            callee = node["callee"]
+            if callee["type"] == "Var" and callee["name"] in self.arities:
+                expected = self.arities[callee["name"]]
+                if len(node["args"]) != expected:
+                    plural = "" if expected == 1 else "s"
+                    raise OmLangError(
+                        f"{callee['name']}() takes {expected} argument{plural} "
+                        f"but got {len(node['args'])}",
+                        node["token"], "Check",
+                    )
+        elif kind == "Binary":
+            self.expression(node["left"])
+            self.expression(node["right"])
+        elif kind == "Unary":
+            self.expression(node["operand"])
+        elif kind == "Index":
+            self.expression(node["object"])
+            self.expression(node["index"])
+        elif kind == "Member":
+            self.expression(node["object"])
+        elif kind == "List":
+            for item in node["items"]:
+                self.expression(item)
+        elif kind == "Matrix":
+            for row in node["rows"]:
+                for cell in row:
+                    self.expression(cell)
+        elif kind == "Dict":
+            for pair in node["pairs"]:
+                self.expression(pair["value"])
+        elif kind == "FuncExpr":
+            self.function_body(node)

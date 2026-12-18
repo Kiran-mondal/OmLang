@@ -158,7 +158,9 @@ class TestTryThrow(unittest.TestCase):
                          "[OmLang Runtime Error] line 2, column 3: boom")
 
     def test_catches_runtime_error(self):
-        self.assertEqual(run('try {\n  show nope\n}\nexcept {\n  show "handled"\n}'), "handled")
+        # Undefined names are caught before execution, so this uses an error
+        # only the VM can see: an index past the end of a list.
+        self.assertEqual(run('x = [1]\ntry {\n  show x[5]\n}\nexcept {\n  show "handled"\n}'), "handled")
 
     def test_error_inside_function_caught_outside(self):
         code = ('func risky(n) {\n  if n < 0 {\n    throw "negative"\n  }\n  return n\n}\n'
@@ -191,6 +193,73 @@ class TestCompiler(unittest.TestCase):
         text = compile_program(parse(tokenize("show 1"))).disassemble()
         self.assertIn("== <main>() ==", text)
         self.assertIn("SHOW", text)
+
+
+class TestNewSyntax(unittest.TestCase):
+    def test_else_if_chain(self):
+        code = ('x = 5\nif x > 10 {\n  show "big"\n} else if x > 3 {\n  show "medium"\n}'
+                ' else {\n  show "small"\n}')
+        self.assertEqual(run(code), "medium")
+
+    def test_else_without_if(self):
+        self.assertEqual(run('if 1 > 2 {\n  show "a"\n} else {\n  show "b"\n}'), "b")
+
+    def test_for_in_list(self):
+        self.assertEqual(run("for n in [10, 20] {\n  show n\n}"), "10\n20")
+
+    def test_for_in_string(self):
+        self.assertEqual(run('for ch in "ab" {\n  show ch\n}'), "a\nb")
+
+
+class TestMatrixMath(unittest.TestCase):
+    def test_add(self):
+        self.assertEqual(run("matrix A = [1, 2 | 3, 4]\nmatrix B = [5, 6 | 7, 8]\nshow A + B"),
+                         "6   8\n10  12")
+
+    def test_multiply(self):
+        self.assertEqual(run("matrix A = [1, 2 | 3, 4]\nmatrix B = [5, 6 | 7, 8]\nshow A * B"),
+                         "19  22\n43  50")
+
+    def test_scalar_multiply(self):
+        self.assertEqual(run("matrix A = [1, 2 | 3, 4]\nshow 2 * A"), "2  4\n6  8")
+
+    def test_transpose(self):
+        self.assertEqual(run("matrix A = [1, 2 | 3, 4]\nshow transpose(A)"), "1  3\n2  4")
+
+    def test_identity(self):
+        self.assertEqual(run("show identity(2)"), "1  0\n0  1")
+
+    def test_determinant(self):
+        self.assertEqual(run("matrix A = [1, 2 | 3, 4]\nshow determinant(A)"), "-2")
+
+    def test_shape_mismatch(self):
+        with self.assertRaises(OmLangError) as caught:
+            run("matrix A = [1, 2 | 3, 4]\nmatrix B = [1, 2, 3]\nshow A + B")
+        self.assertIn("shapes do not match", str(caught.exception))
+
+
+class TestStaticChecks(unittest.TestCase):
+    def test_undefined_name_caught_before_running(self):
+        with self.assertRaises(OmLangError) as caught:
+            run('show "before"\nshow nope')
+        self.assertIn("Check Error", str(caught.exception))
+        self.assertIn("Undefined variable 'nope'", str(caught.exception))
+
+    def test_wrong_argument_count(self):
+        with self.assertRaises(OmLangError) as caught:
+            run("func add(a, b) {\n  return a + b\n}\nshow add(1)")
+        self.assertIn("takes 2 arguments but got 1", str(caught.exception))
+
+    def test_return_outside_function(self):
+        with self.assertRaises(OmLangError) as caught:
+            run("return 1")
+        self.assertIn("outside of a function", str(caught.exception))
+
+    def test_parameters_are_defined(self):
+        self.assertEqual(run("func double(n) {\n  return n * 2\n}\nshow double(4)"), "8")
+
+    def test_builtins_are_defined(self):
+        self.assertEqual(run('show len("ab")'), "2")
 
 
 if __name__ == "__main__":
