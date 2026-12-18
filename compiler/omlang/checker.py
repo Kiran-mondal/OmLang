@@ -36,6 +36,10 @@ class _Checker:
             kind = node["type"]
             if kind == "Assign" and node["target"]["type"] == "Var":
                 scope.add(node["target"]["name"])
+            elif kind == "MultiAssign":
+                for target in node["targets"]:
+                    if target["type"] == "Var":
+                        scope.add(target["name"])
             elif kind == "FuncDecl":
                 scope.add(node["name"])
                 self.arities[node["name"]] = len(node["params"])

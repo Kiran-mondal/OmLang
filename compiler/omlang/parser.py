@@ -222,6 +222,16 @@ class _Parser:
     def assignment_or_expression(self):
         start = self.peek()
         expr = self.expression()
+        # a, b = b, a
+        if self.is_punct(",") and expr["type"] == "Var":
+            targets = [expr]
+            while self.eat("PUNCT", ","):
+                targets.append(self.expression())
+            eq = self.expect("OP", "=", "Expected '=' after the names")
+            values = [self.expression()]
+            while self.eat("PUNCT", ","):
+                values.append(self.expression())
+            return {"type": "MultiAssign", "targets": targets, "values": values, "token": eq}
         if self.is_op("="):
             eq = self.advance()
             if expr["type"] not in ("Var", "Index", "Member"):

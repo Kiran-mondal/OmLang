@@ -18,8 +18,6 @@ reporting.
 ## Language
 
 - **No `break` or `continue`.** Restructure the loop, or use a flag.
-- **No tuple swap.** `a, b = b, a` is not syntax; use a temporary variable.
-- **Strings are immutable.** `s[0] = "z"` raises an error.
 - **Lists are shared.** `b = a` does not copy; `b[0] = 9` changes `a` too. Use
   `copy(a)`.
 - **`data` is a reserved word**, so it cannot be a variable name.

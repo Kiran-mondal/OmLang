@@ -649,5 +649,31 @@ class TestDecimalsAndArithmetic(unittest.TestCase):
         self.assertEqual(lines[0]["args"], [10.0, 10.0, 60, 40])
 
 
+class TestTupleSwapAndStrings(unittest.TestCase):
+    def test_two_names_swap(self):
+        self.assertEqual(run("a = 1\nb = 2\na, b = b, a\nshow a\nshow b"), "2\n1")
+
+    def test_three_names(self):
+        self.assertEqual(run("a, b, c = 1, 2, 3\nshow a + b + c"), "6")
+
+    def test_swap_inside_a_function(self):
+        code = "func order(x, y) {\n  x, y = y, x\n  return x\n}\nshow order(1, 2)"
+        self.assertEqual(run(code), "2")
+
+    def test_too_few_values_become_null(self):
+        self.assertEqual(run("a, b = 1\nshow b"), "null")
+
+    def test_a_string_can_be_changed(self):
+        self.assertEqual(run('s = "omlang"\ns[0] = "O"\nshow s'), "Omlang")
+
+    def test_a_string_index_out_of_range_is_reported(self):
+        with self.assertRaises(OmLangError) as caught:
+            run('s = "abc"\ns[9] = "z"')
+        self.assertIn("out of range for a string", str(caught.exception))
+
+    def test_a_list_still_changes_in_place(self):
+        self.assertEqual(run("x = [1, 2]\nx[0] = 99\nshow x"), "[99, 2]")
+
+
 if __name__ == "__main__":
     unittest.main()
