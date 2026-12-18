@@ -1,4 +1,0 @@
-use "chart"
-size(520, 320)
-clear("#0d1117")
-chart.line([3, 8, 5, 12, 9, 16, 14, 21])

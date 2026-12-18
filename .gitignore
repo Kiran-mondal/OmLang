@@ -16,3 +16,6 @@ __pycache__/
 
 # vs code extension build output
 vscode/*.vsix
+
+# stray dev logs
+server.log
