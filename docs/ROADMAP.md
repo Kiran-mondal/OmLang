@@ -16,7 +16,10 @@ and the order it will be done in. Updated as work lands.
 | 5 | **A standalone binary** — one file, no Python needed on the machine | `dist/omlang`, built by CI |
 | 6 | A universal download link that always serves the newest build | README, `/download` |
 | 7 | Releases published only when both test suites and the build pass | `.github/workflows/release.yml` |
-| 8 | 142 compiler tests and 152 engine tests | `compiler/tests/`, `lib/omlang/__tests__/` |
+| 8 | A **conformance suite**: ten programs, exact expected output, both engines checked in CI | `conformance/`, `compiler/tools/conformance.py` |
+| 9 | An **`omlang repl`** for typing statements one at a time | `compiler/omlang/cli.py` |
+| 10 | **The first self-hosted interpreter** — OmLang reading and running OmLang, for a subset | `selfhost/mini.om` |
+| 11 | 152 compiler tests, 159 engine tests, 10 conformance programs | `compiler/tests/`, `lib/omlang/__tests__/` |
 
 ### Not done
 
@@ -27,7 +30,7 @@ and the order it will be done in. Updated as work lands.
 | C | Step-through mode in the IDE | the single best teaching feature | medium |
 | D | `check` statements for testing your own code | teaches testing from day one | small |
 | E | A language server for editors other than VS Code | Neovim, JetBrains, Sublime get nothing today | large |
-| F | Self-hosting — the compiler written in OmLang | the real proof of independence | large |
+| F | **Full** self-hosting — the compiler written in OmLang | the real proof of independence | large: the interpreter is a start, not the finish |
 | G | An integer type, or exact large integers | money and big factorials are wrong today | large, and it costs speed |
 | H | Mobile editor fixes: long lines, short pane | the site is barely usable on a phone | small |
 | I | Marketplace listing | needs the author's Microsoft account | blocked on the author |
@@ -55,8 +58,12 @@ and the order it will be done in. Updated as work lands.
 
 **Later (0.7.0 and beyond)**
 
-11. Self-hosting: the compiler written in OmLang. Needs file I/O (done),
-    string building (done) and a great deal of work (large).
+11. Self-hosting, step by step. `selfhost/mini.om` already lexes, parses and
+    runs a subset: numbers, strings, variables, arithmetic with brackets,
+    comparisons, say, assignment, when/otherwise and repeat. Still to write in
+    OmLang: functions and closures, lists and records, modules, the checker,
+    bytecode, and the drawing library. Then the loop closes: the compiler
+    compiling itself.
 12. The number model: either an integer type, or a documented decision that
     there will never be one.
 13. Marketplace listing, when the author chooses to create the account.

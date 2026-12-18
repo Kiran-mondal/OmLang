@@ -807,5 +807,26 @@ class TestSelfHostedTokenizer(unittest.TestCase):
         self.assertIn("sign =", output)
 
 
+class TestSelfHostedInterpreter(unittest.TestCase):
+    """OmLang running OmLang: the bootstrap interpreter agrees with the compiler."""
+
+    def test_the_self_hosted_interpreter_matches_the_compiler(self):
+        import os
+        from pathlib import Path
+
+        root = Path(__file__).resolve().parents[2]
+        here = os.getcwd()
+        os.chdir(root)
+        try:
+            program = (root / "selfhost" / "program.om").read_text(encoding="utf-8")
+            mini = (root / "selfhost" / "mini.om").read_text(encoding="utf-8")
+            expected = run_source(program)
+            actual = run_source(mini)
+        finally:
+            os.chdir(here)
+        self.assertEqual(actual.strip(), expected.strip())
+        self.assertIn("14", actual)
+
+
 if __name__ == "__main__":
     unittest.main()

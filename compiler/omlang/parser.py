@@ -193,6 +193,12 @@ class _Parser:
                 params.append(self.expect("IDENT", None, "Expected a parameter name")["value"])
                 if not self.eat("PUNCT", ","):
                     break
+            # `func f a b {` is the mistake everyone makes; say what is wrong.
+            if not self.is_punct("{"):
+                raise OmLangError(
+                    "Expected ',' between parameter names, or '{' to open the body",
+                    self.peek(), "Syntax",
+                )
         return params
 
     def break_stmt(self):
