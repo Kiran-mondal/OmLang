@@ -456,362 +456,6 @@ craft parseStatements tokens, pos, stopAtBrace {
   give statements
 }
 
-// ------------------------------------------------------------ evaluator
-
-craft digitValue ch {
-  digits = "0123456789"
-  i = 0
-  while i < len(digits) {
-    when digits[i] == ch {
-      give i
-    }
-    i = i + 1
-  }
-  give 0
-}
-
-craft toNumber text {
-  whole = 0
-  i = 0
-  while i < len(text) and text[i] != "." {
-    whole = whole * 10 + digitValue(text[i])
-    i = i + 1
-  }
-  when i >= len(text) {
-    give whole
-  }
-  // past the point: each digit is worth a tenth of the one before
-  i = i + 1
-  part = 0
-  scale = 1
-  while i < len(text) {
-    part = part * 10 + digitValue(text[i])
-    scale = scale * 10
-    i = i + 1
-  }
-  give whole + part / scale
-}
-
-craft lookup vars, name {
-  i = len(vars) - 1
-  while i >= 0 {
-    entry = vars[i]
-    when entry.name == name {
-      give entry.value
-    }
-    i = i - 1
-  }
-  fling "undefined variable '" + name + "'"
-}
-
-craft remember vars, name, value {
-  i = 0
-  found = false
-  while i < len(vars) and not found {
-    entry = vars[i]
-    when entry.name == name {
-      entry.value = value
-      found = true
-    }
-    i = i + 1
-  }
-  when not found {
-    vars = append(vars, record { name: name, value: value })
-  }
-  give vars
-}
-
-craft evaluateExpr node, vars {
-  when node.kind == "number" {
-    give toNumber(node.text)
-  }
-  when node.kind == "string" {
-    give node.text
-  }
-  when node.kind == "var" {
-    give lookup(vars, node.name)
-  }
-  when node.kind == "list" {
-    elements = []
-    k = 0
-    while k < len(node.items) {
-      elements = append(elements, evaluateExpr(node.items[k], vars))
-      k = k + 1
-    }
-    give elements
-  }
-  when node.kind == "record" {
-    built = record { }
-    i = 0
-    while i < len(node.keys) {
-      built[node.keys[i]] = evaluateExpr(node.values[i], vars)
-      i = i + 1
-    }
-    give built
-  }
-  when node.kind == "index" {
-    target = evaluateExpr(node.object, vars)
-    where = evaluateExpr(node.index, vars)
-    give target[where]
-  }
-  when node.kind == "member" {
-    target = evaluateExpr(node.object, vars)
-    give target[node.field]
-  }
-  when node.kind == "call" {
-    give callFunction(node, vars)
-  }
-  when node.kind == "bin" {
-    left = evaluateExpr(node.left, vars)
-    right = evaluateExpr(node.right, vars)
-    when node.op == "+" {
-      give left + right
-    }
-    when node.op == "-" {
-      give left - right
-    }
-    when node.op == "*" {
-      give left * right
-    }
-    when node.op == "/" {
-      give left / right
-    }
-    when node.op == "%" {
-      give left % right
-    }
-    when node.op == "<" {
-      give left < right
-    }
-    give left > right
-  }
-  fling "cannot evaluate " + node.kind
-}
-
-craft applyBuiltin name, args {
-  when name == "len" {
-    give len(args[0])
-  }
-  when name == "upper" {
-    give upper(args[0])
-  }
-  when name == "lower" {
-    give lower(args[0])
-  }
-  when name == "abs" {
-    give abs(args[0])
-  }
-  when name == "floor" {
-    give floor(args[0])
-  }
-  when name == "append" {
-    give append(args[0], args[1])
-  }
-  when name == "sort" {
-    give sort(args[0])
-  }
-  when name == "reverse" {
-    give reverse(args[0])
-  }
-  when name == "join" {
-    give join(args[0], args[1])
-  }
-  when name == "split" {
-    give split(args[0], args[1])
-  }
-  when name == "replace" {
-    give replace(args[0], args[1], args[2])
-  }
-  when name == "max" {
-    give max(args[0], args[1])
-  }
-  when name == "min" {
-    give min(args[0], args[1])
-  }
-  when name == "sqrt" {
-    give sqrt(args[0])
-  }
-  when name == "ceil" {
-    give ceil(args[0])
-  }
-  when name == "round" {
-    // no module here: round half up, the same rule the compiler uses
-    give floor(args[0] + 0.5)
-  }
-  when name == "fixed" {
-    give fixed(args[0], args[1])
-  }
-  fling "unknown function '" + name + "'"
-}
-
-craft callFunction node, vars {
-  values = []
-  i = 0
-  while i < len(node.args) {
-    values = append(values, evaluateExpr(node.args[i], vars))
-    i = i + 1
-  }
-
-  when node.callee.kind == "var" {
-    target = nothing
-    found = false
-    j = len(vars) - 1
-    while j >= 0 {
-      entry = vars[j]
-      when entry.name == node.callee.name {
-        target = entry.value
-        found = true
-        j = -1
-      } otherwise {
-        j = j - 1
-      }
-    }
-    when not found {
-      give applyBuiltin(node.callee.name, values)
-    }
-    when target.kind == "function" {
-      inner = target.scope
-      inner = remember(inner, target.name, target)
-      k = 0
-      while k < len(target.params) {
-        inner = remember(inner, target.params[k], values[k])
-        k = k + 1
-      }
-      outcome = run(target.body, inner, record { returned: false, value: nothing, error: nothing, failed: false })
-      give outcome.signal.value
-    }
-    fling "'" + node.callee.name + "' is not a function"
-  }
-  fling "can only call a name"
-}
-
-craft isTrue value {
-  when value == false {
-    give false
-  }
-  when value == nothing {
-    give false
-  }
-  when value == 0 {
-    give false
-  }
-  when value == "" {
-    give false
-  }
-  give true
-}
-
-craft run statements, vars, signal {
-  i = 0
-  while i < len(statements) and not signal.returned {
-    node = statements[i]
-    when node.kind == "say" {
-      say evaluateExpr(node.expr, vars)
-    } elsewhen node.kind == "assign" {
-      vars = remember(vars, node.name, evaluateExpr(node.expr, vars))
-    } elsewhen node.kind == "craft" {
-      vars = remember(vars, node.name, record {
-        kind: "function", name: node.name, params: node.params,
-        body: node.body, scope: vars
-      })
-    } elsewhen node.kind == "fling" {
-      signal.returned = true
-      signal.error = evaluateExpr(node.expr, vars)
-      signal.failed = true
-    } elsewhen node.kind == "guard" {
-      attempt = run(node.body, vars, record {
-        returned: false, value: nothing, error: nothing, failed: false
-      })
-      vars = attempt.vars
-      when attempt.signal.failed {
-        vars = remember(vars, node.error, attempt.signal.error)
-        outcome = run(node.handler, vars, record {
-          returned: false, value: nothing, error: nothing, failed: false
-        })
-        vars = outcome.vars
-        signal = outcome.signal
-      }
-    } elsewhen node.kind == "give" {
-      signal.returned = true
-      signal.value = evaluateExpr(node.expr, vars)
-    } elsewhen node.kind == "when" {
-      when isTrue(evaluateExpr(node.cond, vars)) {
-        outcome = run(node.body, vars, signal)
-        vars = outcome.vars
-        signal = outcome.signal
-      } otherwise {
-        outcome = run(node.otherwise, vars, signal)
-        vars = outcome.vars
-        signal = outcome.signal
-      }
-    } elsewhen node.kind == "set" {
-      target = lookup(vars, node.name)
-      newValue = evaluateExpr(node.expr, vars)
-      // `depth`, not `i`: the statement loop below uses `i`, and assignment
-      // reaches the nearest binding, so an `i` here would reset that counter
-      // and the loop would never end.
-      depth = 0
-      while depth < len(node.indexes) - 1 {
-        target = target[evaluateExpr(node.indexes[depth], vars)]
-        depth = depth + 1
-      }
-      target[evaluateExpr(node.indexes[len(node.indexes) - 1], vars)] = newValue
-    } elsewhen node.kind == "matrix" {
-      built = []
-      r = 0
-      while r < len(node.rows) {
-        line = []
-        c = 0
-        while c < len(node.rows[r]) {
-          line = append(line, evaluateExpr(node.rows[r][c], vars))
-          c = c + 1
-        }
-        built = append(built, line)
-        r = r + 1
-      }
-      vars = remember(vars, node.name, built)
-    } elsewhen node.kind == "bring" {
-      // A module is another file, run in this scope. The maths names are
-      // already builtins, so bring "math" needs no file.
-      when node.path != "math" {
-        loaded = parseStatements(tokenize(read(node.path + ".om")), [0], false)
-        outcome = run(loaded, vars, signal)
-        vars = outcome.vars
-        signal = outcome.signal
-      }
-    } elsewhen node.kind == "loop" {
-      keep = isTrue(evaluateExpr(node.cond, vars))
-      while keep and not signal.returned {
-        outcome = run(node.body, vars, signal)
-        vars = outcome.vars
-        signal = outcome.signal
-        keep = isTrue(evaluateExpr(node.cond, vars))
-      }
-    } elsewhen node.kind == "each" {
-      walked = evaluateExpr(node.list, vars)
-      slot = 0
-      while slot < len(walked) {
-        vars = remember(vars, node.name, walked[slot])
-        outcome = run(node.body, vars, signal)
-        vars = outcome.vars
-        signal = outcome.signal
-        slot = slot + 1
-      }
-    } elsewhen node.kind == "repeat" {
-      counter = evaluateExpr(node.from, vars)
-      limit = evaluateExpr(node.to, vars)
-      loop counter <= limit {
-        vars = remember(vars, node.name, counter)
-        outcome = run(node.body, vars, signal)
-        vars = outcome.vars
-        signal = outcome.signal
-        counter = counter + 1
-      }
-    }
-    i = i + 1
-  }
-  give record { vars: vars, signal: signal }
-}
-
 // ------------------------------------------------------------- helpers
 
 craft digitValue ch {
@@ -875,6 +519,63 @@ craft remember vars, name, value {
   give vars
 }
 
+craft hasName vars, name {
+  i = 0
+  while i < len(vars) {
+    when vars[i].name == name {
+      give true
+    }
+    i = i + 1
+  }
+  give false
+}
+
+craft applyBuiltin name, args {
+  when name == "len" {
+    give len(args[0])
+  }
+  when name == "upper" {
+    give upper(args[0])
+  }
+  when name == "lower" {
+    give lower(args[0])
+  }
+  when name == "abs" {
+    give abs(args[0])
+  }
+  when name == "floor" {
+    give floor(args[0])
+  }
+  when name == "ceil" {
+    give ceil(args[0])
+  }
+  when name == "sort" {
+    give sort(args[0])
+  }
+  when name == "reverse" {
+    give reverse(args[0])
+  }
+  when name == "join" {
+    give join(args[0], args[1])
+  }
+  when name == "split" {
+    give split(args[0], args[1])
+  }
+  when name == "append" {
+    give append(args[0], args[1])
+  }
+  when name == "max" {
+    give max(args[0], args[1])
+  }
+  when name == "min" {
+    give min(args[0], args[1])
+  }
+  when name == "sqrt" {
+    give sqrt(args[0])
+  }
+  fling "unknown function '" + name + "'"
+}
+
 craft isTrue value {
   when value == false or value == nothing or value == 0 or value == "" {
     give false
@@ -903,6 +604,49 @@ craft patch code, at, target {
 craft compileExpr node, code {
   when node.kind == "number" {
     give emit(code, "CONST", toNumber(node.text))
+  }
+  when node.kind == "list" {
+    i = 0
+    while i < len(node.items) {
+      code = compileExpr(node.items[i], code)
+      i = i + 1
+    }
+    give emit(code, "MAKE_LIST", len(node.items))
+  }
+  when node.kind == "record" {
+    // Values first, then the keys, because the machine pops in reverse: this
+    // way each take leaves the pairs in the order they were written.
+    i = 0
+    while i < len(node.values) {
+      code = compileExpr(node.values[i], code)
+      i = i + 1
+    }
+    i = 0
+    while i < len(node.keys) {
+      code = emit(code, "STR", node.keys[i])
+      i = i + 1
+    }
+    give emit(code, "MAKE_RECORD", len(node.keys))
+  }
+  when node.kind == "index" {
+    code = compileExpr(node.object, code)
+    code = compileExpr(node.index, code)
+    give emit(code, "INDEX", nothing)
+  }
+  when node.kind == "member" {
+    code = compileExpr(node.object, code)
+    give emit(code, "MEMBER", node.field)
+  }
+  when node.kind == "call" {
+    i = 0
+    while i < len(node.args) {
+      code = compileExpr(node.args[i], code)
+      i = i + 1
+    }
+    when node.callee.kind != "var" {
+      fling "only a name can be called"
+    }
+    give emit(code, "CALL", record { name: node.callee.name, argc: len(node.args) })
   }
   when node.kind == "string" {
     give emit(code, "STR", node.text)
@@ -946,6 +690,25 @@ craft compile statements, code {
     } elsewhen node.kind == "assign" {
       code = compileExpr(node.expr, code)
       code = emit(code, "STORE", node.name)
+    } elsewhen node.kind == "set" {
+      code = compileExpr(node.expr, code)
+      code = compileExpr(node.indexes[0], code)
+      code = emit(code, "SET_INDEX_NAMED", record { name: node.name, depth: len(node.indexes) })
+    } elsewhen node.kind == "give" {
+      code = compileExpr(node.expr, code)
+      code = emit(code, "RET", nothing)
+    } elsewhen node.kind == "craft" {
+      // The body sits inline, behind a jump, so its start address is known
+      // the moment it is compiled and no patch list is needed.
+      over = len(code)
+      code = emit(code, "JUMP", 0)
+      bodyStart = len(code)
+      code = compile(node.body, code)
+      code = emit(code, "RET", nothing)
+      code = patch(code, over, len(code))
+      code = emit(code, "DEF_FUNC", record {
+        kind: "function", name: node.name, params: node.params, start: bodyStart
+      })
     } elsewhen node.kind == "when" {
       code = compileExpr(node.cond, code)
       falseJump = len(code)
@@ -992,10 +755,44 @@ craft popValue state {
   give state.stack[state.sp]
 }
 
-craft execute code, vars {
-  state = record { stack: [], sp: 0, pc: 0, vars: vars }
+craft callFunction code, fn, args {
+  inner = []
+  // A function can see its own name, which is what makes recursion work.
+  inner = remember(inner, fn.name, fn)
+  i = 0
+  while i < len(fn.params) {
+    inner = remember(inner, fn.params[i], args[i])
+    i = i + 1
+  }
+  // No closure capture yet: a function sees only its arguments.
+  result = executeFrom(code, fn.start, inner)
+  give result.value
+}
 
-  while state.pc < len(code) {
+craft takeArgs state, count {
+  args = []
+  i = 0
+  while i < count {
+    args = append(args, popValue(state))
+    i = i + 1
+  }
+  flipped = []
+  i = len(args) - 1
+  while i >= 0 {
+    flipped = append(flipped, args[i])
+    i = i - 1
+  }
+  give flipped
+}
+
+craft execute code, vars {
+  give executeFrom(code, 0, vars)
+}
+
+craft executeFrom code, start, vars {
+  state = record { stack: [], sp: 0, pc: start, vars: vars, done: false, value: nothing }
+
+  while state.pc < len(code) and not state.done {
     ins = code[state.pc]
     when ins.op == "CONST" {
       pushValue(state, ins.arg)
@@ -1033,6 +830,53 @@ craft execute code, vars {
       right = popValue(state)
       left = popValue(state)
       pushValue(state, left > right)
+    } elsewhen ins.op == "MAKE_LIST" {
+      items = takeArgs(state, ins.arg)
+      pushValue(state, items)
+    } elsewhen ins.op == "MAKE_RECORD" {
+      // The keys were pushed last, so they come off the stack first.
+      keys = takeArgs(state, ins.arg)
+      values = takeArgs(state, ins.arg)
+      built = record { }
+      i = 0
+      while i < len(keys) {
+        built[keys[i]] = values[i]
+        i = i + 1
+      }
+      pushValue(state, built)
+    } elsewhen ins.op == "INDEX" {
+      where = popValue(state)
+      target = popValue(state)
+      pushValue(state, target[where])
+    } elsewhen ins.op == "MEMBER" {
+      target = popValue(state)
+      pushValue(state, target[ins.arg])
+    } elsewhen ins.op == "SET_INDEX_NAMED" {
+      value = popValue(state)
+      where = popValue(state)
+      target = lookup(state.vars, ins.arg.name)
+      when ins.arg.depth == 2 {
+        target = target[where]
+        where = popValue(state)
+      }
+      target[where] = value
+    } elsewhen ins.op == "DEF_FUNC" {
+      state.vars = remember(state.vars, ins.arg.name, ins.arg)
+    } elsewhen ins.op == "CALL" {
+      args = takeArgs(state, ins.arg.argc)
+      when hasName(state.vars, ins.arg.name) {
+        fn = lookup(state.vars, ins.arg.name)
+        when fn.kind == "function" {
+          pushValue(state, callFunction(code, fn, args))
+        } otherwise {
+          fling "'" + ins.arg.name + "' is not a function"
+        }
+      } otherwise {
+        pushValue(state, applyBuiltin(ins.arg.name, args))
+      }
+    } elsewhen ins.op == "RET" {
+      state.value = popValue(state)
+      state.done = true
     } elsewhen ins.op == "SAY" {
       say popValue(state)
     } elsewhen ins.op == "JUMP" {
@@ -1047,7 +891,7 @@ craft execute code, vars {
     state.pc = state.pc + 1
   }
 
-  give state.vars
+  give record { vars: state.vars, value: state.value }
 }
 
 // ------------------------------------------------------------------ main
