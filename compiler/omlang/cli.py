@@ -21,6 +21,44 @@ def _read(path):
         raise SystemExit(2)
 
 
+def repl():
+    """Read statements one line at a time and show what each one prints.
+
+    The session is kept as one growing program and re-run after each line, so
+    the output shown is only the part that is new. The catch, stated plainly
+    because it matters: anything with a side effect - a file write, a drawing -
+    happens again on every line. The repl is for trying expressions, not for
+    running a program.
+    """
+    require_extension()
+    session = []
+    shown = 0
+    print("OmLang repl. Type a statement, or :quit to leave.")
+
+    while True:
+        try:
+            line = input("om> ")
+        except (EOFError, KeyboardInterrupt):
+            print()
+            return 0
+        if line.strip() in (":quit", ":q", ""):
+            return 0
+
+        session.append(line)
+        source = "\n".join(session)
+        try:
+            output = run_source(source)
+        except OmLangError as error:
+            print(error)
+            session.pop()
+            continue
+
+        lines = output.split("\n") if output else []
+        for fresh in lines[shown:]:
+            print(fresh)
+        shown = len(lines)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="omlang", description="OmLang compiler and virtual machine")
     parser.add_argument("--version", action="version", version=f"omlang {VERSION}")
@@ -37,9 +75,13 @@ def main(argv=None):
     render_cmd.add_argument("file")
     render_cmd.add_argument("-o", "--out", help="write the SVG here instead of stdout")
 
+    sub.add_parser("repl", help="type statements and see them run straight away")
     sub.add_parser("version", help="print the version")
 
     args = parser.parse_args(argv)
+
+    if args.command == "repl":
+        return repl()
 
     if args.command == "version" or args.command is None:
         print(f"omlang {VERSION}")

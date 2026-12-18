@@ -197,7 +197,9 @@ class _Compiler:
         if kind == "FuncDecl":
             child = self.compile_function(node["name"], node["params"], node["body"], node)
             self.emit("MAKE_FUNC", self.scope.add_child(child), node)
-            self.emit("STORE", node["name"], node)
+            # DEFINE, not STORE: an inner function must not overwrite an outer
+            # one with the same name.
+            self.emit("DEFINE", node["name"], node)
             return
 
         if kind == "Return":

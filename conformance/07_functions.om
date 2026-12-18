@@ -1,0 +1,14 @@
+craft add a, b {
+  give a + b
+}
+
+craft makeAdder n {
+  craft add x {
+    give x + n
+  }
+  give add
+}
+
+say add 2, 3
+say makeAdder(5)(3)
+say add(1, 1)

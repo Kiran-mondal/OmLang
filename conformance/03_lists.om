@@ -1,0 +1,6 @@
+items = [3, 1, 2]
+say sort(items)
+say reverse(items)
+say append(items, 9)
+say len(items)
+say items[1]

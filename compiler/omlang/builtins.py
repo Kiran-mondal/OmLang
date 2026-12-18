@@ -267,6 +267,30 @@ def write(path, text=""):
     return None
 
 
+def append_file(path, text=""):
+    """Add text to the end of a file, creating it when it is not there."""
+    target = _resolve(path)
+    with target.open("a", encoding="utf-8") as handle:
+        handle.write("" if text is None else str(text))
+    return None
+
+
+def exists(path):
+    """True when the file or folder is there."""
+    try:
+        return _resolve(path).exists()
+    except OmLangError:
+        return False
+
+
+def files(folder="."):
+    """The names in a folder, sorted."""
+    target = _resolve(folder)
+    if not target.is_dir():
+        raise OmLangError(f"Cannot list '{folder}': not a folder", None, "Runtime")
+    return sorted(entry.name for entry in target.iterdir())
+
+
 BUILTINS = {
     "len": _len,
     "upper": upper,
@@ -290,6 +314,9 @@ BUILTINS = {
     "copy": copy,
     "fixed": fixed,
     "read": read,
+    "append_file": append_file,
+    "exists": exists,
+    "files": files,
     "write": write,
     "transpose": transpose,
     "identity": identity,

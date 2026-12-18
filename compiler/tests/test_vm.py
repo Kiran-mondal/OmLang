@@ -787,5 +787,25 @@ class TestOmLangKeywords(unittest.TestCase):
         self.assertEqual(run(code), "5")
 
 
+class TestSelfHostedTokenizer(unittest.TestCase):
+    """The first piece of OmLang written in OmLang."""
+
+    def test_it_tokenizes_its_sample(self):
+        import os
+        from pathlib import Path
+
+        root = Path(__file__).resolve().parents[2]
+        source = (root / "selfhost" / "tokenizer.om").read_text(encoding="utf-8")
+        here = os.getcwd()
+        os.chdir(root)
+        try:
+            output = run_source(source)
+        finally:
+            os.chdir(here)
+        self.assertIn("name x", output)
+        self.assertIn("number 12", output)
+        self.assertIn("sign =", output)
+
+
 if __name__ == "__main__":
     unittest.main()
