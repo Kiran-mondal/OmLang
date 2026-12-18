@@ -587,5 +587,19 @@ class TestNoParentheses(unittest.TestCase):
         self.assertEqual(run(code), "5")
 
 
+class TestOwnModuleNames(unittest.TestCase):
+    def test_chitra_draws_a_bar_chart(self):
+        _, drawn = run_with_scene('use "chitra"\nchitra.bar([1, 2, 3])')
+        self.assertEqual(len([op for op in drawn["ops"] if op["op"] == "rect"]), 3)
+
+    def test_lekha_draws_a_line(self):
+        _, drawn = run_with_scene('use "lekha"\nlekha.forward(50)')
+        self.assertEqual(len([op for op in drawn["ops"] if op["op"] == "line"]), 1)
+
+    def test_the_old_aliases_still_work(self):
+        _, drawn = run_with_scene('use "chart"\nchart.bar([1, 2])')
+        self.assertEqual(len([op for op in drawn["ops"] if op["op"] == "rect"]), 2)
+
+
 if __name__ == "__main__":
     unittest.main()
