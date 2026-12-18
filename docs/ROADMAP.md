@@ -58,12 +58,16 @@ and the order it will be done in. Updated as work lands.
 
 **Later (0.7.0 and beyond)**
 
-11. Self-hosting, step by step. `selfhost/mini.om` already lexes, parses and
-    runs a subset: numbers, strings, variables, arithmetic with brackets,
-    comparisons, say, assignment, when/otherwise and repeat. Still to write in
-    OmLang: functions and closures, lists and records, modules, the checker,
-    bytecode, and the drawing library. Then the loop closes: the compiler
-    compiling itself.
+11. Self-hosting, step by step. `selfhost/mini.om` now lexes, parses and runs:
+    numbers, strings, variables, arithmetic with brackets, comparisons, say,
+    assignment, when/otherwise, repeat, each, lists, records, indexing, member
+    access, functions with parameters and give, and the builtins len, upper,
+    lower, abs, floor and append. Its output matches the compiler on the test
+    program, which is checked in the suite.
+
+    Still to write in OmLang before the loop closes: closures, modules, the
+    static checker, bytecode and the VM, the drawing library, and finally the
+    compiler compiling itself.
 12. The number model: either an integer type, or a documented decision that
     there will never be one.
 13. Marketplace listing, when the author chooses to create the account.
