@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { runOmLang, loadModuleSource } from '../lib/omlang/Engine';
+import { runOmLang, loadModuleSource, createModuleLoader } from '../lib/omlang/Engine';
 import Header from '../components/Header';
 import Editor from '../components/Editor';
 import Terminal from '../components/Terminal';
@@ -66,19 +66,19 @@ export default function Home() {
     
     // `use "name"` resolves to another open file with that name, or to a
     // built-in module when no tab matches.
-    const resolveModule = (path) => {
+    const loader = createModuleLoader((path) => {
       const wanted = path.replace(/\.om$/, '').split('/').pop();
       const file = files.find((entry) => entry.name.replace(/\.om$/, '') === wanted);
       if (!file) return null;
       try {
-        return loadModuleSource(file.code, { resolveModule });
+        return loadModuleSource(file.code, { loadModule: loader });
       } catch {
         return null;
       }
-    };
+    });
 
     // Process the execution payload from the updated Engine
-    const executionData = runOmLang(activeFile?.code || '', { resolveModule });
+    const executionData = runOmLang(activeFile?.code || '', { loadModule: loader });
     setScene(executionData.scene && executionData.scene.ops.length ? executionData.scene : null);
 
     if (executionData.success) {

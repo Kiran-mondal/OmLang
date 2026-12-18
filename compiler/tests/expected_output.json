@@ -106,5 +106,13 @@
   "listModule": {
     "ok": true,
     "output": "[0, 1, 2, 3]\n6\n[1, 2, 3]\n1"
+  },
+  "fromImport": {
+    "ok": true,
+    "output": "9\n9"
+  },
+  "fromImportList": {
+    "ok": true,
+    "output": "[1, 2, 3]\n9"
   }
 }

@@ -110,8 +110,15 @@ show list.sum([1, 2, 3])
 ```
 
 A module is a plain record of values, so `math.sqrt` is ordinary member access
-and the language needed no new expression syntax. `use "name"` looks for a
-built-in module first, then for `name.om` next to the file being run:
+and the language needed no new expression syntax.
+
+```omlang
+from "math" import sqrt, pi     # bring names into scope directly
+show sqrt(81)                   # 9
+```
+
+`use "name"` looks for a built-in module first, then for `name.om` next to the
+file being run:
 
 ```omlang
 # helpers.om
@@ -135,6 +142,12 @@ show helpers.greeting     # hello
 
 In the browser IDE, `use "name"` resolves to another open tab with that name,
 so a program and its modules can live side by side in the editor.
+
+Each module is loaded once per run, so using it twice does not re-execute it,
+and a module that ends up importing itself is reported as
+`Circular import: a -> b -> a` instead of recursing until the stack gives out.
+A module runs in its own environment: its `show` output is discarded and only
+its top-level names are exposed.
 
 ## Drawing
 
@@ -191,10 +204,10 @@ Deliberate, and enforced by the VM:
 
 ```bash
 cd compiler
-python3 -m unittest discover -s tests      # 70 tests
+python3 -m unittest discover -s tests      # 74 tests
 python3 tests/generate_expected.py         # refresh the cross-engine fixture
 ```
 
-The cross-engine test lives in `lib/omlang/__parity__/`: it runs the same 27
+The cross-engine test lives in `lib/omlang/__parity__/`: it runs the same 29
 programs through the JavaScript engine and compares the output with
 `tests/expected_output.json`, which this VM produced.

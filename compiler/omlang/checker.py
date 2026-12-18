@@ -45,6 +45,8 @@ class _Checker:
                 scope.add(node["name"])
             elif kind == "Use":
                 scope.add(module_name(node["path"]))
+            elif kind == "FromImport":
+                scope.update(node["names"])
             elif kind == "If":
                 for branch in node["branches"]:
                     self.collect(branch["body"], scope)
@@ -122,7 +124,7 @@ class _Checker:
             self.block(node["handler"], in_function)
         elif kind == "MatrixDecl":
             self.expression(node["value"])
-        elif kind == "Use":
+        elif kind in ("Use", "FromImport"):
             pass
 
     # -- expressions -----------------------------------------------------

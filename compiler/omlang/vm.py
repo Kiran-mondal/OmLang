@@ -442,6 +442,18 @@ class VM:
             frame.env.define(_module_name(arg), namespace)
             return False
 
+        if op == "IMPORT":
+            path, names = arg
+            namespace = self.module_loader(path) if self.module_loader else None
+            if namespace is None:
+                raise OmLangError(f"Unknown module '{_module_name(path)}'", token, "Runtime")
+            for name in names:
+                if name not in namespace:
+                    raise OmLangError(
+                        f"Module '{_module_name(path)}' has no name '{name}'", token, "Runtime")
+                frame.env.define(name, namespace[name])
+            return False
+
         if op == "PUSH_HANDLER":
             self.handlers.append((len(self.frames) - 1, arg, len(stack)))
             return False
