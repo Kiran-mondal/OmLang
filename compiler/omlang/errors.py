@@ -3,6 +3,7 @@
 
 class OmLangError(Exception):
     def __init__(self, message, token=None, kind="Runtime"):
+        self.raw = message          # what `except e` binds
         self.kind = kind
         self.line = token["line"] if token else None
         self.col = token["col"] if token else None
@@ -12,4 +13,4 @@ class OmLangError(Exception):
     @property
     def message_only(self):
         """The message without the [OmLang ... Error] decoration."""
-        return str(self)
+        return self.raw
