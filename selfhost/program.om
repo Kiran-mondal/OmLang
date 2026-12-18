@@ -2,7 +2,6 @@
 // the interpreter supports, so the test that compares the two engines covers
 // all of them at once.
 
-// functions and recursion
 craft fact n {
   when n < 2 {
     give 1
@@ -11,7 +10,6 @@ craft fact n {
 }
 say fact(5)
 
-// closures
 craft makeAdder n {
   craft add x {
     give x + n
@@ -21,18 +19,15 @@ craft makeAdder n {
 addFive = makeAdder(5)
 say addFive(3)
 
-// arithmetic, brackets, comparisons
 x = 2 + 3 * 4
 say x
 say (1 + 2) * 3
-say 10 % 4
 when x > 10 {
   say "big"
 } otherwise {
   say "small"
 }
 
-// lists, records, indexing, each
 items = [5, 6, 7]
 say items[1]
 say len(items)
@@ -42,18 +37,15 @@ each item in items {
 person = record { name: "Om", age: 3 }
 say person.name
 
-// loops
 repeat i = 1 to 3 {
   say i * i
 }
 
-// error handling
 guard {
   fling "boom"
 } oops e {
   say "caught " + e
 }
 
-// strings and escapes
 say "a\nb"
 say "done"

@@ -627,11 +627,179 @@ craft run statements, vars, signal {
   give record { vars: vars, signal: signal }
 }
 
+// -------------------------------------------------------------- checker
+//
+// Before anything runs, walk the program and refuse the two mistakes that
+// are worth catching early: a name that was never defined, and a call with
+// the wrong number of arguments. This is what the real compiler does too.
+
+craft known scope, name {
+  i = len(scope) - 1
+  while i >= 0 {
+    when scope[i].name == name {
+      give scope[i]
+    }
+    i = i - 1
+  }
+  give nothing
+}
+
+craft declare scope, name, arity {
+  give append(scope, record { name: name, arity: arity })
+}
+
+craft collect statements, scope {
+  i = 0
+  while i < len(statements) {
+    node = statements[i]
+    when node.kind == "assign" {
+      scope = declare(scope, node.name, -1)
+    } elsewhen node.kind == "craft" {
+      scope = declare(scope, node.name, len(node.params))
+      inner = scope
+      j = 0
+      while j < len(node.params) {
+        inner = declare(inner, node.params[j], -1)
+        j = j + 1
+      }
+      collect(node.body, inner)
+    } elsewhen node.kind == "repeat" {
+      scope = declare(scope, node.name, -1)
+      collect(node.body, scope)
+    } elsewhen node.kind == "each" {
+      scope = declare(scope, node.name, -1)
+      collect(node.body, scope)
+    } elsewhen node.kind == "guard" {
+      scope = declare(scope, node.error, -1)
+      collect(node.body, scope)
+      collect(node.handler, scope)
+    } elsewhen node.kind == "when" {
+      collect(node.body, scope)
+      collect(node.otherwise, scope)
+    }
+    i = i + 1
+  }
+  give scope
+}
+
+craft checkExpr node, scope {
+  when node.kind == "number" or node.kind == "string" {
+    give nothing
+  }
+  when node.kind == "var" {
+    when known(scope, node.name) == nothing {
+      fling "undefined variable '" + node.name + "'"
+    }
+    give nothing
+  }
+  when node.kind == "list" {
+    i = 0
+    while i < len(node.items) {
+      checkExpr(node.items[i], scope)
+      i = i + 1
+    }
+    give nothing
+  }
+  when node.kind == "record" {
+    i = 0
+    while i < len(node.values) {
+      checkExpr(node.values[i], scope)
+      i = i + 1
+    }
+    give nothing
+  }
+  when node.kind == "index" or node.kind == "member" {
+    checkExpr(node.object, scope)
+    when node.kind == "index" {
+      checkExpr(node.index, scope)
+    }
+    give nothing
+  }
+  when node.kind == "bin" {
+    checkExpr(node.left, scope)
+    checkExpr(node.right, scope)
+    give nothing
+  }
+  when node.kind == "call" {
+    i = 0
+    while i < len(node.args) {
+      checkExpr(node.args[i], scope)
+      i = i + 1
+    }
+    when node.callee.kind == "var" {
+      entry = known(scope, node.callee.name)
+      when entry != nothing and entry.arity >= 0 and entry.arity != len(node.args) {
+        fling node.callee.name + "() takes " + entry.arity + " arguments but got " + len(node.args)
+      }
+    }
+    give nothing
+  }
+  give nothing
+}
+
+craft check statements, scope {
+  i = 0
+  while i < len(statements) {
+    node = statements[i]
+    when node.kind == "say" {
+      checkExpr(node.expr, scope)
+    } elsewhen node.kind == "assign" {
+      checkExpr(node.expr, scope)
+    } elsewhen node.kind == "give" {
+      checkExpr(node.expr, scope)
+    } elsewhen node.kind == "fling" {
+      checkExpr(node.expr, scope)
+    } elsewhen node.kind == "craft" {
+      inner = scope
+      j = 0
+      while j < len(node.params) {
+        inner = declare(inner, node.params[j], -1)
+        j = j + 1
+      }
+      // The body's own names must be collected before it is checked, or a
+      // function defined inside another one looks undefined.
+      check(node.body, collect(node.body, inner))
+    } elsewhen node.kind == "repeat" {
+      checkExpr(node.from, scope)
+      checkExpr(node.to, scope)
+      inner = declare(scope, node.name, -1)
+      check(node.body, collect(node.body, inner))
+    } elsewhen node.kind == "each" {
+      checkExpr(node.list, scope)
+      inner = declare(scope, node.name, -1)
+      check(node.body, collect(node.body, inner))
+    } elsewhen node.kind == "when" {
+      checkExpr(node.cond, scope)
+      check(node.body, collect(node.body, scope))
+      check(node.otherwise, collect(node.otherwise, scope))
+    } elsewhen node.kind == "guard" {
+      check(node.body, collect(node.body, scope))
+      inner = declare(scope, node.error, -1)
+      check(node.handler, collect(node.handler, inner))
+    }
+    i = i + 1
+  }
+  give nothing
+}
+
+craft builtinScope {
+  scope = []
+  scope = declare(scope, "len", 1)
+  scope = declare(scope, "upper", 1)
+  scope = declare(scope, "lower", 1)
+  scope = declare(scope, "abs", 1)
+  scope = declare(scope, "floor", 1)
+  scope = declare(scope, "append", 2)
+  give scope
+}
+
 // ------------------------------------------------------------------ main
+
 
 craft interpret source {
   tokens = tokenize(source)
   statements = parseStatements(tokens, [0], false)
+  check(statements, collect(statements, builtinScope()))
   run(statements, [], record { returned: false, value: nothing, error: nothing, failed: false })
 }
 
