@@ -1,0 +1,11 @@
+use "math"
+// A sine wave computed by the language itself.
+use "chart"
+size(560, 300)
+clear("#0d1117")
+
+values = []
+for i = 0 to 60 {
+  values = append(values, math.sin(i / 10) * 100)
+}
+chart.line(values)
