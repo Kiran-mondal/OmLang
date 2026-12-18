@@ -20,3 +20,13 @@ class Matrix(list):
 
 def is_matrix(value):
     return isinstance(value, Matrix)
+
+
+class BuiltinRef:
+    """A function value. `fn` is set for module functions, looked up for globals."""
+
+    __slots__ = ("name", "fn")
+
+    def __init__(self, name, fn=None):
+        self.name = name
+        self.fn = fn

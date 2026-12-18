@@ -93,6 +93,49 @@ evens = filter(func (n) { return n % 2 == 0 }, nums)
 total = reduce(func (a, b) { return a + b }, nums, 0)
 ```
 
+## Modules
+
+```omlang
+use "math"
+show math.sqrt(16)      # 4
+show math.pi
+
+use "string"
+show string.upper("omlang")
+show string.split("a,b", ",")
+
+use "list"
+show list.range(0, 4)   # [0, 1, 2, 3]
+show list.sum([1, 2, 3])
+```
+
+A module is a plain record of values, so `math.sqrt` is ordinary member access
+and the language needed no new expression syntax. `use "name"` looks for a
+built-in module first, then for `name.om` next to the file being run:
+
+```omlang
+# helpers.om
+func double(n) {
+  return n * 2
+}
+greeting = "hello"
+
+# main.om
+use "helpers"
+show helpers.double(21)   # 42
+show helpers.greeting     # hello
+```
+
+| Module | Contents |
+| --- | --- |
+| `math` | `pi`, `e`, `sqrt`, `abs`, `floor`, `ceil`, `round`, `sin`, `cos`, `tan`, `log`, `exp`, `pow`, `min`, `max` |
+| `random` | `random`, `int`, `choice`, `shuffle` |
+| `string` | `upper`, `lower`, `trim`, `split`, `join`, `replace`, `contains`, `startsWith`, `endsWith`, `chars` |
+| `list` | `len`, `push`, `pop`, `sort`, `reverse`, `sum`, `range`, `index`, `contains` |
+
+In the browser IDE, `use "name"` resolves to another open tab with that name,
+so a program and its modules can live side by side in the editor.
+
 ## Drawing
 
 Drawing calls record commands instead of pixels, so the same program renders in
@@ -148,10 +191,10 @@ Deliberate, and enforced by the VM:
 
 ```bash
 cd compiler
-python3 -m unittest discover -s tests      # 63 tests
+python3 -m unittest discover -s tests      # 70 tests
 python3 tests/generate_expected.py         # refresh the cross-engine fixture
 ```
 
-The cross-engine test lives in `lib/omlang/__parity__/`: it runs the same 24
+The cross-engine test lives in `lib/omlang/__parity__/`: it runs the same 27
 programs through the JavaScript engine and compares the output with
 `tests/expected_output.json`, which this VM produced.

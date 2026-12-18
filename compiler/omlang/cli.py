@@ -3,7 +3,9 @@
 import argparse
 import sys
 
-from . import run_source, run_with_scene, scene as scene_module
+import os
+
+from . import run_source, run_with_scene, make_loader, scene as scene_module
 from .compiler import compile_program
 from .errors import OmLangError
 from .lexer import tokenize
@@ -52,8 +54,10 @@ def main(argv=None):
             code = compile_program(parse(tokenize(source)))
             print(code.disassemble())
             return 0
+        loader = make_loader(os.path.dirname(os.path.abspath(args.file)))
+
         if args.command == "render":
-            printed, drawn = run_with_scene(source)
+            printed, drawn = run_with_scene(source, loader)
             if printed:
                 print(printed, file=sys.stderr)
             svg = scene_module.to_svg(drawn)
@@ -65,7 +69,7 @@ def main(argv=None):
                 print(svg)
             return 0
 
-        output = run_source(source)
+        output = run_source(source, loader)
         if output:
             print(output)
         return 0

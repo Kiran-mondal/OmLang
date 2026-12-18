@@ -5,7 +5,7 @@ import math
 
 from .errors import OmLangError
 from .builtins import BUILTINS, CALLBACK_BUILTINS, ALL_BUILTIN_NAMES
-from .values import Matrix, is_matrix
+from .values import Matrix, is_matrix, BuiltinRef
 
 MAX_STEPS = 1_000_000
 MAX_CALL_DEPTH = 200
@@ -25,13 +25,6 @@ class OmFunction:
     def __init__(self, code, closure, name):
         self.code = code
         self.closure = closure
-        self.name = name
-
-
-class BuiltinRef:
-    __slots__ = ("name",)
-
-    def __init__(self, name):
         self.name = name
 
 
@@ -74,6 +67,12 @@ class Frame:
 
 
 # -- value helpers -----------------------------------------------------
+
+def _module_name(path):
+    """'math' -> math, './helpers.om' -> helpers."""
+    base = path.replace("\\", "/").split("/")[-1]
+    return base[:-3] if base.endswith(".om") else base
+
 
 def truthy(value):
     if value is None or value is False:
@@ -193,19 +192,23 @@ def equals(a, b):
 
 
 class VM:
-    def __init__(self):
+    def __init__(self, module_loader=None):
         self.output = []
         self.steps = 0
         self.handlers = []   # (frame_index, target_ip, stack_len)
         self.frames = []
+        self.module_loader = module_loader
 
     # -- entry point ---------------------------------------------------
-    def run(self, code):
+    def run(self, code, capture=False):
         self.output = []
         self.steps = 0
         self.handlers = []
-        self.frames = [Frame(code, Env(None))]
+        root = Env(None)
+        self.frames = [Frame(code, root)]
         self._execute_until(0)
+        if capture:
+            return dict(root.vars)
         return "\n".join(self.output)
 
     # -- core loop -----------------------------------------------------
@@ -432,6 +435,13 @@ class VM:
             value = stack.pop()
             raise OmLangError(format_value(value, 0), token, "Runtime")
 
+        if op == "USE":
+            namespace = self.module_loader(arg) if self.module_loader else None
+            if namespace is None:
+                raise OmLangError(f"Unknown module '{arg}'", token, "Runtime")
+            frame.env.define(_module_name(arg), namespace)
+            return False
+
         if op == "PUSH_HANDLER":
             self.handlers.append((len(self.frames) - 1, arg, len(stack)))
             return False
@@ -602,6 +612,17 @@ class VM:
     # -- calls -----------------------------------------------------------
     def _call(self, callee, args, token):
         if isinstance(callee, BuiltinRef):
+            if callee.fn is not None:
+                try:
+                    return callee.fn(*args)
+                except OmLangError:
+                    raise
+                except TypeError:
+                    raise OmLangError(
+                        f"{callee.name}() called with the wrong number of arguments", token, "Runtime"
+                    )
+                except Exception as err:  # noqa: BLE001 - surfaced to the program
+                    raise OmLangError(str(err), token, "Runtime")
             if callee.name in CALLBACK_BUILTINS:
                 return self._callback(callee.name, args, token)
             function = BUILTINS[callee.name]

@@ -1,0 +1,12 @@
+use "math"
+use "string"
+use "list"
+
+show math.sqrt(144)
+show math.round(2.5)
+
+show string.upper("omlang")
+show string.split("a,b,c", ",")
+
+show list.range(1, 5)
+show list.sum([10, 20, 30])

@@ -6,23 +6,45 @@ from .parser import parse
 from .compiler import compile_program
 from .checker import check
 from .vm import VM
+import os
 from . import scene
+from .modules import MODULES
 
 __all__ = ["OmLangError", "tokenize", "parse", "compile_program", "VM", "run_source",
-           "run_with_scene", "scene"]
+           "run_with_scene", "run_module", "make_loader", "scene", "MODULES"]
 
 
-def run_source(source: str):
+def make_loader(base_dir=None):
+    """Resolve `use "name"` to a built-in module, or to name.om next to the entry file."""
+    def load(name):
+        if name in MODULES:
+            return MODULES[name]
+        path = os.path.join(base_dir or os.getcwd(), f"{name}.om")
+        if os.path.exists(path):
+            with open(path, "r", encoding="utf-8") as handle:
+                return run_module(handle.read(), load)
+        return None
+    return load
+
+
+def run_module(source, loader=None):
+    """Run a module's source and return its top-level names."""
+    ast = parse(tokenize(source))
+    check(ast)
+    return VM(module_loader=loader).run(compile_program(ast), capture=True)
+
+
+def run_source(source: str, module_loader=None):
     """Compile and run OmLang source, returning the printed output as a string."""
     if not source or not source.strip():
         return ""
     ast = parse(tokenize(source))
     check(ast)
     code = compile_program(ast)
-    return VM().run(code)
+    return VM(module_loader=module_loader or make_loader()).run(code)
 
 
-def run_with_scene(source):
+def run_with_scene(source, module_loader=None):
     """Compile and run, returning (printed output, scene of drawing commands)."""
     if not source or not source.strip():
         return "", scene.begin_scene()
@@ -30,5 +52,5 @@ def run_with_scene(source):
     check(ast)
     code = compile_program(ast)
     scene.begin_scene()
-    output = VM().run(code)
+    output = VM(module_loader=module_loader or make_loader()).run(code)
     return output, scene.current_scene()

@@ -65,6 +65,7 @@ The language maps standard complex programming concepts into highly readable, cu
 | **`A + B`, `A * B`** | Matrix arithmetic | `+` and `-` are element-wise, `*` is the matrix product, `n * A` scales. |
 | **`transpose`**, **`identity`**, **`determinant`** | Linear algebra | Built in, alongside the standard library. |
 | **`rect`**, **`circle`**, **`line`**, **`text`** | Drawing | Records drawing commands; the IDE shows them on a canvas. |
+| **`use "math"`** | Modules | Loads a standard module (`math`, `random`, `string`, `list`) or another file. |
 
 ---
 

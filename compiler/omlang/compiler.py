@@ -172,6 +172,10 @@ class _Compiler:
             self.patch_to_here(end_jump)
             return
 
+        if kind == "Use":
+            self.emit("USE", node["path"], node)
+            return
+
         if kind == "MatrixDecl":
             self.expression(node["value"])
             self.emit("TO_MATRIX", None, node)   # `matrix M = [1, 2, 3]` is a 1x3 grid
