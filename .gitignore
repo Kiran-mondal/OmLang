@@ -19,3 +19,8 @@ vscode/*.vsix
 
 # stray dev logs
 server.log
+
+# python packaging artifacts
+compiler/build/
+compiler/dist/
+*.egg-info/
