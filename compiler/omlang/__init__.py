@@ -15,15 +15,37 @@ __all__ = ["OmLangError", "tokenize", "parse", "compile_program", "VM", "run_sou
 
 
 def make_loader(base_dir=None):
-    """Resolve `use "name"` to a built-in module, or to name.om next to the entry file."""
+    """Resolve `use "name"` to a built-in module, or to name.om next to the entry file.
+
+    Each module is loaded once per program, and a module that ends up importing
+    itself is reported instead of recursing until the stack gives out.
+    """
+    cache = {}
+    loading = []
+
     def load(name):
-        if name in MODULES:
-            return MODULES[name]
-        path = os.path.join(base_dir or os.getcwd(), f"{name}.om")
-        if os.path.exists(path):
-            with open(path, "r", encoding="utf-8") as handle:
-                return run_module(handle.read(), load)
-        return None
+        if name in cache:
+            return cache[name]
+
+        if name in loading:
+            chain = " -> ".join(loading + [name])
+            raise OmLangError(f"Circular import: {chain}", None, "Runtime")
+
+        module = MODULES.get(name)
+        if module is None:
+            path = os.path.join(base_dir or os.getcwd(), f"{name}.om")
+            if not os.path.exists(path):
+                return None
+            loading.append(name)
+            try:
+                with open(path, "r", encoding="utf-8") as handle:
+                    module = run_module(handle.read(), load)
+            finally:
+                loading.pop()
+
+        cache[name] = module
+        return module
+
     return load
 
 

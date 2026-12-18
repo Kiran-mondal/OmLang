@@ -335,5 +335,52 @@ class TestModules(unittest.TestCase):
             self.assertIn("Unknown module", str(caught.exception))
 
 
+class TestModuleLoading(unittest.TestCase):
+    def test_from_import(self):
+        code = 'from "math" import sqrt, pi\nshow sqrt(81)\nshow pi > 3'
+        self.assertEqual(run(code), "9\ntrue")
+
+    def test_from_import_unknown_name(self):
+        with self.assertRaises(OmLangError) as caught:
+            run('from "math" import nope')
+        self.assertIn("has no name 'nope'", str(caught.exception))
+
+    def test_module_is_loaded_once(self):
+        import omlang
+
+        with tempfile.TemporaryDirectory() as folder:
+            with open(os.path.join(folder, "helpers.om"), "w", encoding="utf-8") as handle:
+                handle.write("value = 7\n")
+
+            calls = []
+            original = omlang.run_module
+
+            def counting(source, loader=None):
+                calls.append(1)
+                return original(source, loader)
+
+            omlang.run_module = counting
+            try:
+                code = 'use "helpers"\nuse "helpers"\nshow helpers.value'
+                self.assertEqual(run_source(code, make_loader(folder)), "7")
+            finally:
+                omlang.run_module = original
+
+        self.assertEqual(len(calls), 1)
+
+    def test_circular_import_is_reported(self):
+        with tempfile.TemporaryDirectory() as folder:
+            with open(os.path.join(folder, "a.om"), "w", encoding="utf-8") as handle:
+                handle.write('use "b"\nx = 1\n')
+            with open(os.path.join(folder, "b.om"), "w", encoding="utf-8") as handle:
+                handle.write('use "a"\ny = 2\n')
+
+            with self.assertRaises(OmLangError) as caught:
+                run_source('use "a"', make_loader(folder))
+            message = str(caught.exception)
+            self.assertIn("Circular import", message)
+            self.assertIn("a -> b -> a", message)
+
+
 if __name__ == "__main__":
     unittest.main()

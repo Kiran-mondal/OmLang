@@ -77,6 +77,7 @@ class _Parser:
                 "try": self.try_stmt,
                 "matrix": self.matrix_decl,
                 "use": self.use_stmt,
+                "from": self.from_import,
             }.get(tok["value"])
             if handler:
                 return handler()
@@ -185,6 +186,15 @@ class _Parser:
         tok = self.advance()  # 'use'
         path = self.expect("STRING", None, "Expected a module name in quotes after 'use'")["value"]
         return {"type": "Use", "path": path, "token": tok}
+
+    def from_import(self):
+        tok = self.advance()  # 'from'
+        path = self.expect("STRING", None, "Expected a module name in quotes after 'from'")["value"]
+        self.expect("KEYWORD", "import", "Expected 'import' after the module name")
+        names = [self.expect("IDENT", None, "Expected a name to import")["value"]]
+        while self.eat("PUNCT", ","):
+            names.append(self.expect("IDENT", None, "Expected a name to import")["value"])
+        return {"type": "FromImport", "path": path, "names": names, "token": tok}
 
     def matrix_decl(self):
         tok = self.advance()
