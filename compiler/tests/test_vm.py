@@ -873,13 +873,17 @@ class TestSelfHostedBytecode(unittest.TestCase):
         here = os.getcwd()
         os.chdir(root)
         try:
-            program = (root / "selfhost" / "bytecode_program.om").read_text(encoding="utf-8")
+            program = (root / "selfhost" / "program.om").read_text(encoding="utf-8")
             bytecode = (root / "selfhost" / "bytecode.om").read_text(encoding="utf-8")
+            walker = (root / "selfhost" / "mini.om").read_text(encoding="utf-8")
             expected = run_source(program)
             actual = run_source(bytecode)
+            tree_walked = run_source(walker)
         finally:
             os.chdir(here)
         self.assertEqual(actual.strip(), expected.strip())
+        # the bytecode machine, the tree-walker and the compiler all agree
+        self.assertEqual(tree_walked.strip(), expected.strip())
 
 
 if __name__ == "__main__":

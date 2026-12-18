@@ -1,4 +1,6 @@
-// What the bytecode machine can run: functions, recursion, lists, records.
+// What the bytecode machine can run: functions, recursion, closures, lists,
+// records, grids and every loop the language has.
+
 craft fact n {
   when n < 2 {
     give 1
@@ -7,19 +9,29 @@ craft fact n {
 }
 say fact(5)
 
-craft add a, b {
-  give a + b
+craft makeAdder n {
+  craft add x {
+    give x + n
+  }
+  give add
 }
-say add(2, 3)
+addFive = makeAdder(5)
+say addFive(3)
 
 items = [5, 6, 7]
 say items[1]
 say len(items)
 say sort([3, 1, 2])
+each item in items {
+  say item * 2
+}
 
 person = record { name: "Om", age: 3 }
 say person.name
 say person.age + 1
+
+grid M = [1, 2 | 3, 4]
+say M[1][0]
 
 x = 2 + 3 * 4
 say x
@@ -36,4 +48,13 @@ loop n < 3 {
   n = n + 1
 }
 say n
+
+repeat i = 1 to 3 {
+  say i * i
+}
+guard {
+  fling "boom"
+} oops e {
+  say "caught " + e
+}
 say "done"
