@@ -2018,6 +2018,7 @@ var Checker = class {
   constructor() {
     this.scopes = [];
     this.arities = [/* @__PURE__ */ new Map()];
+    this.loadsModule = false;
   }
   /** The nearest definition's parameter count, or null. */
   arityOf(name) {
@@ -2076,6 +2077,7 @@ var Checker = class {
     }
   }
   program(ast) {
+    this.loadsModule = ast.body.some((node) => node.type === "Use");
     const top = /* @__PURE__ */ new Set();
     this.scopes = [top];
     this.collect(ast.body, top);
@@ -2161,7 +2163,7 @@ var Checker = class {
   expression(node) {
     switch (node.type) {
       case "Var":
-        if (!this.isDefined(node.name) && !BUILTIN_NAMES.has(node.name)) {
+        if (!this.isDefined(node.name) && !BUILTIN_NAMES.has(node.name) && !this.loadsModule) {
           {
             const known = /* @__PURE__ */ new Set();
             for (const scope of this.scopes) for (const name of scope) known.add(name);
