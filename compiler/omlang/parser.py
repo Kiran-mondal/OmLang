@@ -100,16 +100,31 @@ class _Parser:
     def if_stmt(self):
         tok = self.advance()
         branches = [{"condition": self.expression(), "body": self.block()}]
-        self.skip_newlines()
-        while self.is_keyword("maybe"):
-            self.advance()
-            branches.append({"condition": self.expression(), "body": self.block()})
+
+        # `maybe` is the documented word; `else if` / `elif`-style `else <cond>`
+        # is accepted so newcomers are not punished for typing what they know.
+        while True:
             self.skip_newlines()
+            if self.is_keyword("maybe"):
+                self.advance()
+            elif self.is_keyword("else") and not self._next_is_brace():
+                self.advance()
+                if self.is_keyword("if"):
+                    self.advance()
+            else:
+                break
+            branches.append({"condition": self.expression(), "body": self.block()})
+
+        self.skip_newlines()
         else_body = None
-        if self.is_keyword("otherwise"):
+        if self.is_keyword("otherwise") or (self.is_keyword("else") and self._next_is_brace()):
             self.advance()
             else_body = self.block()
         return {"type": "If", "branches": branches, "elseBody": else_body, "token": tok}
+
+    def _next_is_brace(self):
+        nxt = self.peek(1)
+        return nxt["type"] == "PUNCT" and nxt["value"] == "{"
 
     def while_stmt(self):
         tok = self.advance()
@@ -119,7 +134,14 @@ class _Parser:
     def for_stmt(self):
         tok = self.advance()
         name = self.expect("IDENT", None, "Expected a variable name after 'for'")["value"]
-        self.expect("OP", "=", "Expected '=' after the loop variable")
+
+        # for item in list { ... }
+        if self.is_keyword("in"):
+            self.advance()
+            source = self.expression()
+            return {"type": "ForIn", "name": name, "list": source, "body": self.block(), "token": tok}
+
+        self.expect("OP", "=", "Expected '=' or 'in' after the loop variable")
         start = self.expression()
         self.expect("KEYWORD", "to", "Expected 'to' in the for loop")
         end = self.expression()

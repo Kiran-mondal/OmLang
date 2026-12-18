@@ -4,7 +4,7 @@ from .errors import OmLangError
 
 KEYWORDS = {
     "show", "if", "maybe", "otherwise", "while", "for", "to",
-    "func", "return", "throw", "try", "except", "data", "matrix",
+    "func", "return", "throw", "try", "except", "data", "matrix", "else", "in",
     "true", "false", "null", "and", "or", "not",
 }
 

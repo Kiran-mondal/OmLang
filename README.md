@@ -57,9 +57,13 @@ The language maps standard complex programming concepts into highly readable, cu
 | **`show`** | Print / Console Log | Prints variables, strings, or matrices to the terminal without parentheses. |
 | **`data { ... }`** | Dictionary / Object | Used to map key-value pairs cleanly into memory. |
 | **`matrix`** | 2D Array / Grid | Declares a matrix natively. Pipe `|` separates rows, comma `,` separates columns. |
-| **`for ... to`** | For Loop | Iterates a variable sequentially. Syntax: `for i = 1 to 5 { ... }`. |
+| **`for ... to`** | Counting loop | Iterates a variable from one number to another. Syntax: `for i = 1 to 5 { ... }`. |
+| **`for ... in`** | List loop | Walks a list or a string. Syntax: `for item in [1, 2, 3] { ... }`. |
+| **`else`** | `else if` / `else` | Same as `maybe` and `otherwise`, for anyone used to them. |
 | **`while`** | While Loop | Executes a block of code continuously as long as the condition remains true. |
 | **`maybe`** / **`otherwise`** | Conditionals | Evaluates mathematical and logical expressions to control execution flow dynamically. |
+| **`A + B`, `A * B`** | Matrix arithmetic | `+` and `-` are element-wise, `*` is the matrix product, `n * A` scales. |
+| **`transpose`**, **`identity`**, **`determinant`** | Linear algebra | Built in, alongside the standard library. |
 
 ---
 

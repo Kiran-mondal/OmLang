@@ -13,5 +13,14 @@
   "bools": "show 3 >= 3\nshow 1 == 2\nshow true and false\nshow not true",
   "nestedData": "u = data { name: \"Kiran\", tags: [1, 2] }\nshow u.tags[1]\nshow len(u.tags)",
   "nulls": "func noop() {\n  x = 1\n}\nshow noop()",
-  "ifchain": "x = 5\nif x > 10 {\n  show \"big\"\n}\nmaybe x > 3 {\n  show \"medium\"\n}\notherwise {\n  show \"small\"\n}"
+  "ifchain": "x = 5\nif x > 10 {\n  show \"big\"\n}\nmaybe x > 3 {\n  show \"medium\"\n}\notherwise {\n  show \"small\"\n}",
+  "elseIf": "x = 5\nif x > 10 {\n  show \"big\"\n} else if x > 3 {\n  show \"medium\"\n} else {\n  show \"small\"\n}",
+  "forIn": "for n in [10, 20, 30] {\n  show n * 2\n}",
+  "forInString": "for ch in \"abc\" {\n  show ch\n}",
+  "matrixAdd": "matrix A = [1, 2 | 3, 4]\nmatrix B = [5, 6 | 7, 8]\nshow A + B",
+  "matrixMul": "matrix A = [1, 2 | 3, 4]\nmatrix B = [5, 6 | 7, 8]\nshow A * B",
+  "matrixScale": "matrix A = [1, 2 | 3, 4]\nshow 2 * A",
+  "matrixTranspose": "matrix A = [1, 2 | 3, 4]\nshow transpose(A)",
+  "matrixIdentity": "show identity(2)",
+  "matrixDet": "matrix A = [1, 2 | 3, 4]\nshow determinant(A)"
 }

@@ -53,6 +53,7 @@ Stack machine. Values: numbers, strings, booleans, `null`, lists, matrices,
 | Calls | `MAKE_FUNC`, `CALL`, `RET` |
 | Data | `BUILD_LIST`, `BUILD_MATRIX`, `BUILD_DICT`, `INDEX`, `SET_INDEX`, `GET_MEMBER`, `SET_MEMBER` |
 | Errors | `PUSH_HANDLER`, `POP_HANDLER`, `THROW` |
+| Values | `LEN`, `TO_MATRIX` |
 | Output | `SHOW` |
 
 `&&` and `||` compile to jumps, so the right-hand side is only evaluated when it
@@ -62,8 +63,27 @@ has to be.
 
 Everything the browser IDE accepts, plus:
 
+- **`else` and `else if`** — accepted as synonyms for `otherwise` and `maybe`.
+- **`for item in list`** — walks a list or a string.
+- **Matrix arithmetic** — `A + B`, `A - B` element-wise, `A * B` as the matrix
+  product, `n * A` to scale, plus `transpose(A)`, `identity(n)` and
+  `determinant(A)`.
+- **A static check pass** — undefined names, wrong argument counts and
+  `return` outside a function are reported before anything executes.
 - **Anonymous functions** — `func (n) { return n * 2 }`, usable as a value.
 - **`map`, `filter`, `reduce`** — take a function and a list.
+
+```omlang
+matrix A = [1, 2 | 3, 4]
+matrix B = [5, 6 | 7, 8]
+show A * B              # 19  22
+                        # 43  50
+show determinant(A)     # -2
+
+for n in [10, 20, 30] {
+  show n * 2
+}
+```
 
 ```omlang
 nums = [1, 2, 3, 4]
@@ -89,17 +109,16 @@ Deliberate, and enforced by the VM:
 - `break` and `continue`.
 - Modules or imports.
 - String interpolation.
-- Iterating a list with `for`; the loop counts from one number to another.
 - A native or WebAssembly backend. The VM is the only target.
 
 ## Tests
 
 ```bash
 cd compiler
-python3 -m unittest discover -s tests      # 40 tests
+python3 -m unittest discover -s tests      # 56 tests
 python3 tests/generate_expected.py         # refresh the cross-engine fixture
 ```
 
-The cross-engine test lives in `lib/omlang/__parity__/`: it runs the same 15
+The cross-engine test lives in `lib/omlang/__parity__/`: it runs the same 24
 programs through the JavaScript engine and compares the output with
 `tests/expected_output.json`, which this VM produced.

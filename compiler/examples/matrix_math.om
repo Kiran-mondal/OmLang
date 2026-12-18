@@ -1,0 +1,20 @@
+matrix A = [1, 2 | 3, 4]
+matrix B = [5, 6 | 7, 8]
+
+show A + B
+show A * B
+show transpose(A)
+show determinant(A)
+
+for row in [10, 20, 30] {
+  show row * 2
+}
+
+x = 5
+if x > 10 {
+  show "big"
+} else if x > 3 {
+  show "medium"
+} else {
+  show "small"
+}

@@ -58,5 +58,41 @@
   "ifchain": {
     "ok": true,
     "output": "medium"
+  },
+  "elseIf": {
+    "ok": true,
+    "output": "medium"
+  },
+  "forIn": {
+    "ok": true,
+    "output": "20\n40\n60"
+  },
+  "forInString": {
+    "ok": true,
+    "output": "a\nb\nc"
+  },
+  "matrixAdd": {
+    "ok": true,
+    "output": "6   8\n10  12"
+  },
+  "matrixMul": {
+    "ok": true,
+    "output": "19  22\n43  50"
+  },
+  "matrixScale": {
+    "ok": true,
+    "output": "2  4\n6  8"
+  },
+  "matrixTranspose": {
+    "ok": true,
+    "output": "1  3\n2  4"
+  },
+  "matrixIdentity": {
+    "ok": true,
+    "output": "1  0\n0  1"
+  },
+  "matrixDet": {
+    "ok": true,
+    "output": "-2"
   }
 }

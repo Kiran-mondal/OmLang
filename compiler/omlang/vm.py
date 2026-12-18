@@ -5,6 +5,7 @@ import math
 
 from .errors import OmLangError
 from .builtins import BUILTINS, CALLBACK_BUILTINS, ALL_BUILTIN_NAMES
+from .values import Matrix, is_matrix
 
 MAX_STEPS = 1_000_000
 MAX_CALL_DEPTH = 200
@@ -16,12 +17,6 @@ _CALLED = object()   # sentinel: a frame was pushed, the value arrives later
 
 class _Aborted(Exception):
     """Raised when an error inside a callback was caught by a handler outside it."""
-
-
-class Matrix(list):
-    """A list of rows, marked so it prints as a grid."""
-
-    __slots__ = ()
 
 
 class OmFunction:
@@ -357,6 +352,24 @@ class VM:
             stack.append(self._compare(op, left, right, token))
             return False
 
+        if op == "LEN":
+            value = stack.pop()
+            if isinstance(value, (list, str)):
+                stack.append(len(value))
+            else:
+                raise OmLangError(f"Cannot take the length of {type_name(value)}", token, "Runtime")
+            return False
+
+        if op == "TO_MATRIX":
+            value = stack.pop()
+            if is_matrix(value):
+                stack.append(value)
+            elif isinstance(value, list):
+                stack.append(Matrix([list(value)]))
+            else:
+                raise OmLangError(f"Cannot make a matrix from {type_name(value)}", token, "Runtime")
+            return False
+
         if op == "BUILD_LIST":
             items = stack[len(stack) - arg:] if arg else []
             del stack[len(stack) - arg:]
@@ -432,6 +445,9 @@ class VM:
 
     # -- operations -----------------------------------------------------
     def _arithmetic(self, op, left, right, token):
+        if is_matrix(left) or is_matrix(right):
+            return self._matrix_arithmetic(op, left, right, token)
+
         if op == "ADD":
             if isinstance(left, str) or isinstance(right, str):
                 return format_value(left, 0) + format_value(right, 0)
@@ -460,6 +476,50 @@ class VM:
         if right == 0:
             return float("nan")
         return math.fmod(left, right) if isinstance(left, float) or isinstance(right, float) else left % right
+
+    def _matrix_arithmetic(self, op, left, right, token):
+        """A + B and A - B element-wise; A * B is the matrix product; n * A scales."""
+        if op in ("ADD", "SUB"):
+            if not (is_matrix(left) and is_matrix(right)):
+                symbol = "+" if op == "ADD" else "-"
+                raise OmLangError(
+                    f"Operator '{symbol}' needs two matrices, got "
+                    f"{type_name(left)} and {type_name(right)}", token, "Runtime")
+            if left.shape() != right.shape():
+                raise OmLangError(
+                    f"Matrix shapes do not match: {left.shape()} and {right.shape()}",
+                    token, "Runtime")
+            sign = 1 if op == "ADD" else -1
+            return Matrix([[a + sign * b for a, b in zip(lrow, rrow)]
+                           for lrow, rrow in zip(left, right)])
+
+        if op == "MUL":
+            if is_number(left) and is_matrix(right):
+                return Matrix([[left * cell for cell in row] for row in right])
+            if is_matrix(left) and is_number(right):
+                return Matrix([[cell * right for cell in row] for row in left])
+            if is_matrix(left) and is_matrix(right):
+                if left.cols != right.rows:
+                    raise OmLangError(
+                        f"Cannot multiply a {left.shape()} matrix by a {right.shape()} matrix",
+                        token, "Runtime")
+                product = []
+                for row in left:
+                    out_row = []
+                    for col in range(right.cols):
+                        total = 0
+                        for k, cell in enumerate(row):
+                            total += cell * right[k][col]
+                        out_row.append(total)
+                    product.append(out_row)
+                return Matrix(product)
+            raise OmLangError(
+                f"Operator '*' needs numbers or matrices, got {type_name(left)} and {type_name(right)}",
+                token, "Runtime")
+
+        raise OmLangError(
+            f"Operator '{self._op_symbol(op)}' is not defined for "
+            f"{type_name(left)} and {type_name(right)}", token, "Runtime")
 
     def _op_symbol(self, op):
         return {"SUB": "-", "MUL": "*", "DIV": "/", "MOD": "%"}[op]
