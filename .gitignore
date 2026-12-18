@@ -13,3 +13,6 @@ node_modules/
 # python
 __pycache__/
 *.pyc
+
+# vs code extension build output
+vscode/*.vsix
