@@ -415,10 +415,29 @@ craft parseStatements tokens, pos, stopAtBrace {
       })
     } elsewhen token.kind == "name" {
       pos[0] = pos[0] + 1
+      // Up to two index groups, so items[0] = v and grid[1][0] = v both work.
+      // Written out rather than looped: a loop here hung the parser once and
+      // two levels is everything the language needs.
+      indexes = []
+      when isSign(tokens, pos, "[") {
+        pos[0] = pos[0] + 1
+        indexes = append(indexes, parseExpression(tokens, pos))
+        expectSign(tokens, pos, "]")
+      }
+      when isSign(tokens, pos, "[") {
+        pos[0] = pos[0] + 1
+        indexes = append(indexes, parseExpression(tokens, pos))
+        expectSign(tokens, pos, "]")
+      }
       expectSign(tokens, pos, "=")
-      statements = append(statements, record {
-        kind: "assign", name: token.text, expr: parseExpression(tokens, pos)
-      })
+      value = parseExpression(tokens, pos)
+      when len(indexes) == 0 {
+        statements = append(statements, record { kind: "assign", name: token.text, expr: value })
+      } otherwise {
+        statements = append(statements, record {
+          kind: "set", name: token.text, indexes: indexes, expr: value
+        })
+      }
     } else {
       fling "unexpected '" + token.text + "' at the start of a statement"
     }
@@ -716,10 +735,13 @@ craft run statements, vars, signal {
     } elsewhen node.kind == "set" {
       target = lookup(vars, node.name)
       newValue = evaluateExpr(node.expr, vars)
-      i = 0
-      while i < len(node.indexes) - 1 {
-        target = target[evaluateExpr(node.indexes[i], vars)]
-        i = i + 1
+      // `depth`, not `i`: the statement loop below uses `i`, and assignment
+      // reaches the nearest binding, so an `i` here would reset that counter
+      // and the loop would never end.
+      depth = 0
+      while depth < len(node.indexes) - 1 {
+        target = target[evaluateExpr(node.indexes[depth], vars)]
+        depth = depth + 1
       }
       target[evaluateExpr(node.indexes[len(node.indexes) - 1], vars)] = newValue
     } elsewhen node.kind == "matrix" {

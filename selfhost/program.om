@@ -29,9 +29,9 @@ when 1 > 2 {
 
 items = [5, 6, 7]
 say items[1]
-say len(items)
+items[1] = 60
+say items[1]
 say sort([3, 1, 2])
-say join(["a", "b"], "-")
 each item in items {
   say item * 2
 }
@@ -39,6 +39,8 @@ person = record { name: "Om", age: 3 }
 say person.name
 
 grid M = [1, 2 | 3, 4]
+say M[1][0]
+M[1][0] = 7
 say M[1][0]
 
 n = 0
