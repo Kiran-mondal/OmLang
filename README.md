@@ -95,6 +95,37 @@ python3 -m omlang compile examples/hello.om
 See `compiler/README.md` for the instruction set, the limits and what is not
 implemented yet.
 
+### Run it anywhere
+
+Install the compiler once and the `omlang` command works from any editor, any
+terminal and any directory:
+
+```bash
+pip install ./compiler
+omlang run main.om
+omlang render chart.om -o chart.svg
+```
+
+**Termux (Android):**
+
+```bash
+pkg install python git
+git clone https://github.com/Kiran-mondal/OmLang.git
+cd OmLang && pip install ./compiler
+omlang run compiler/examples/hello.om
+```
+
+**VS Code:** install `omlang-0.1.0.vsix` (built from `vscode/`) for
+highlighting plus **OmLang: Run File** and **OmLang: Render Drawing to SVG**.
+
+**Any other editor** (Neovim, Sublime, JetBrains, Zed): point its "run" or
+"build" command at `omlang run $FILE`, or add a `.om` file-type entry so the
+editor treats the file as text.
+
+**The web IDE** loads the editor first and pulls the compiler in its own chunk
+a moment later; the terminal shows `loading compiler` until it is ready, and
+Run waits for it instead of failing.
+
 ---
 
 ## 🧪 Development

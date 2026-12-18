@@ -1,7 +1,6 @@
 'use client';
 
-import { useState } from 'react';
-import { runOmLang, loadModuleSource, createModuleLoader } from '../lib/omlang/Engine';
+import { useEffect, useRef, useState } from 'react';
 import Header from '../components/Header';
 import Editor from '../components/Editor';
 import Terminal from '../components/Terminal';
@@ -21,6 +20,33 @@ export default function Home() {
   
   const [output, setOutput] = useState('');
   const [scene, setScene] = useState(null);
+  // The editor paints first; the compiler arrives in its own chunk a moment later.
+  const [engineReady, setEngineReady] = useState(false);
+  const engineRef = useRef(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    import('../lib/omlang/Engine')
+      .then((engine) => {
+        if (cancelled) return;
+        engineRef.current = engine;
+        setEngineReady(true);
+      })
+      .catch(() => {
+        if (!cancelled) setEngineReady(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const loadEngine = async () => {
+    if (engineRef.current) return engineRef.current;
+    const engine = await import('../lib/omlang/Engine');
+    engineRef.current = engine;
+    setEngineReady(true);
+    return engine;
+  };
   const [isError, setIsError] = useState(false); // Track error state for Terminal styling
   const [isSaving, setIsSaving] = useState(false);
 
@@ -54,7 +80,7 @@ export default function Home() {
     return text;
   };
 
-  const handleRun = () => {
+  const handleRun = async () => {
     const safeName = activeFile?.name || 'main.om';
     
     if (!safeName.toLowerCase().endsWith('.om')) {
@@ -66,6 +92,12 @@ export default function Home() {
     
     // `use "name"` resolves to another open file with that name, or to a
     // built-in module when no tab matches.
+    if (!engineRef.current) {
+      setOutput(`Compiling ${safeName}...\n\nLoading the OmLang compiler, one moment...`);
+      setIsError(false);
+    }
+    const { runOmLang, loadModuleSource, createModuleLoader } = await loadEngine();
+
     const loader = createModuleLoader((path) => {
       const wanted = path.replace(/\.om$/, '').split('/').pop();
       const file = files.find((entry) => entry.name.replace(/\.om$/, '') === wanted);
@@ -137,7 +169,7 @@ export default function Home() {
       
       {scene && <Canvas scene={scene} />}
 
-      <Terminal fileName={activeFile?.name || 'main.om'} output={output} isError={isError} />
+      <Terminal fileName={activeFile?.name || 'main.om'} output={output} isError={isError} engineReady={engineReady} />
     </div>
   );
 }

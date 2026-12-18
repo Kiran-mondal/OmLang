@@ -12,6 +12,10 @@ print the same text in both.
 ## Usage
 
 ```bash
+pip install ./compiler          # gives you an `omlang` command anywhere
+omlang run examples/hello.om
+
+# or without installing:
 cd compiler
 python3 -m omlang run examples/hello.om
 python3 -m omlang compile examples/hello.om     # print the bytecode
