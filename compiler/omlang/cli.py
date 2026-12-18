@@ -3,7 +3,7 @@
 import argparse
 import sys
 
-from . import run_source
+from . import run_source, run_with_scene, scene as scene_module
 from .compiler import compile_program
 from .errors import OmLangError
 from .lexer import tokenize
@@ -33,6 +33,10 @@ def main(argv=None):
     compile_cmd.add_argument("file")
     compile_cmd.add_argument("-d", "--disassemble", action="store_true", help="print the bytecode")
 
+    render_cmd = sub.add_parser("render", help="run a program and write its drawing as SVG")
+    render_cmd.add_argument("file")
+    render_cmd.add_argument("-o", "--out", help="write the SVG here instead of stdout")
+
     sub.add_parser("version", help="print the version")
 
     args = parser.parse_args(argv)
@@ -48,6 +52,19 @@ def main(argv=None):
             code = compile_program(parse(tokenize(source)))
             print(code.disassemble())
             return 0
+        if args.command == "render":
+            printed, drawn = run_with_scene(source)
+            if printed:
+                print(printed, file=sys.stderr)
+            svg = scene_module.to_svg(drawn)
+            if args.out:
+                with open(args.out, "w", encoding="utf-8") as handle:
+                    handle.write(svg)
+                print(f"wrote {args.out}")
+            else:
+                print(svg)
+            return 0
+
         output = run_source(source)
         if output:
             print(output)

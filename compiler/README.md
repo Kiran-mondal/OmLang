@@ -15,6 +15,7 @@ print the same text in both.
 cd compiler
 python3 -m omlang run examples/hello.om
 python3 -m omlang compile examples/hello.om     # print the bytecode
+python3 -m omlang render examples/drawing.om -o chart.svg
 python3 -m omlang version
 ```
 
@@ -92,6 +93,38 @@ evens = filter(func (n) { return n % 2 == 0 }, nums)
 total = reduce(func (a, b) { return a + b }, nums, 0)
 ```
 
+## Drawing
+
+Drawing calls record commands instead of pixels, so the same program renders in
+the browser IDE's canvas and exports as SVG here. Nothing draws on its own; the
+scene is a list of operations the host can replay.
+
+| Call | Meaning |
+| --- | --- |
+| `size(w, h)` | Canvas size, 480 x 320 by default |
+| `clear(color)` | Fill the canvas and drop everything drawn so far |
+| `color(c)` | Ink for the shapes that follow (`"#58a6ff"`, `"red"`) |
+| `rect(x, y, w, h)` | Filled rectangle |
+| `circle(x, y, r)` | Filled circle |
+| `line(x1, y1, x2, y2)` | Stroked line, 2px |
+| `text(value, x, y)` | Text, 14px monospace |
+
+```omlang
+size(320, 200)
+clear("#0d1117")
+color("#58a6ff")
+rect(20, 120, 40, 60)
+rect(80, 80, 40, 100)
+color("#3fb950")
+line(10, 180, 300, 180)
+```
+
+```bash
+python3 -m omlang render examples/drawing.om -o chart.svg
+```
+
+From Python, `run_with_scene(source)` returns `(printed output, scene)`.
+
 ## Limits
 
 Deliberate, and enforced by the VM:
@@ -115,7 +148,7 @@ Deliberate, and enforced by the VM:
 
 ```bash
 cd compiler
-python3 -m unittest discover -s tests      # 56 tests
+python3 -m unittest discover -s tests      # 63 tests
 python3 tests/generate_expected.py         # refresh the cross-engine fixture
 ```
 

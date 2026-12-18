@@ -1,0 +1,15 @@
+// Draws a small bar chart and labels it.
+size(320, 200)
+clear("#0d1117")
+
+color("#58a6ff")
+rect(20, 120, 40, 60)
+rect(80, 80, 40, 100)
+rect(140, 40, 40, 140)
+rect(200, 100, 40, 80)
+
+color("#3fb950")
+line(10, 180, 300, 180)
+
+color("#e6edf3")
+text("OmLang", 20, 20)
