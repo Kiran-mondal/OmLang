@@ -17,7 +17,7 @@
   },
   "errors": {
     "ok": true,
-    "output": "5\ncaught: [OmLang Runtime Error] line 3, column 5: negative"
+    "output": "5\ncaught: negative"
   },
   "data": {
     "ok": true,

@@ -245,7 +245,7 @@ class VM:
             frame = self.frames[frame_index]
             frame.ip = target_ip
             del frame.stack[stack_len:]
-            frame.stack.append(str(err))
+            frame.stack.append(err.raw)
             return True
         return False
 

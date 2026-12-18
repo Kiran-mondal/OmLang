@@ -156,9 +156,9 @@ class TestTryThrow(unittest.TestCase):
     def test_catches_throw(self):
         self.assertEqual(run('try {\n  throw "boom"\n}\nexcept {\n  show "caught"\n}'), "caught")
 
-    def test_binds_message(self):
-        self.assertEqual(run('try {\n  throw "boom"\n}\nexcept e {\n  show e\n}'),
-                         "[OmLang Runtime Error] line 2, column 3: boom")
+    def test_binds_the_bare_message(self):
+        # `except e` gives the message, not the decorated line/column form.
+        self.assertEqual(run('try {\n  throw "boom"\n}\nexcept e {\n  show e\n}'), "boom")
 
     def test_catches_runtime_error(self):
         # Undefined names are caught before execution, so this uses an error
@@ -532,6 +532,31 @@ class TestCopyAndNumbers(unittest.TestCase):
         with self.assertRaises(OmLangError) as caught:
             run("data = 5")
         self.assertIn("reserved word", str(caught.exception))
+
+
+class TestErrorHandling(unittest.TestCase):
+    def test_runtime_error_gives_a_clean_message(self):
+        code = "x = [1]\ntry {\n  show x[5]\n} except e {\n  show e\n}"
+        self.assertEqual(run(code), "Index 5 is out of range for a list of length 1")
+
+    def test_rethrow_does_not_nest_the_decoration(self):
+        code = ("try {\n  try {\n    throw \"inner\"\n  } except e {\n"
+                "    throw \"again: \" + e\n  }\n} except e {\n  show e\n}")
+        self.assertEqual(run(code), "again: inner")
+
+    def test_return_inside_try_is_not_swallowed(self):
+        code = "func f() {\n  try {\n    return \"ok\"\n  } except {\n    return \"no\"\n  }\n}\nshow f()"
+        self.assertEqual(run(code), "ok")
+
+    def test_limit_error_is_catchable(self):
+        code = "func f(n) {\n  return f(n + 1)\n}\ntry {\n  show f(1)\n} except e {\n  show \"caught\"\n}"
+        self.assertEqual(run(code), "caught")
+
+    def test_error_in_the_except_block_propagates(self):
+        code = "x = [1]\ntry {\n  throw \"first\"\n} except {\n  show x[9]\n}"
+        with self.assertRaises(OmLangError) as caught:
+            run(code)
+        self.assertIn("out of range", str(caught.exception))
 
 
 if __name__ == "__main__":
