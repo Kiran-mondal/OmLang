@@ -1,4 +1,4 @@
-show "Hello World"
-for x = 1 to 3 {
-  show "OmLang " + x
+say "Hello World"
+repeat x = 1 to 3 {
+  say "OmLang " + x
 }

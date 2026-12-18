@@ -1,13 +1,13 @@
-func risky(n) {
-  if n < 0 {
-    throw "negative"
+craft risky(n) {
+  when n < 0 {
+    fling "negative"
   }
-  return n
+  give n
 }
-try {
-  show risky(5)
-  show risky(-1)
+guard {
+  say risky(5)
+  say risky(-1)
 }
-except e {
-  show "caught: " + e
+oops e {
+  say "caught: " + e
 }

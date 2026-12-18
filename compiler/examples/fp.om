@@ -1,7 +1,7 @@
 nums = [1, 2, 3, 4]
-doubled = map(func (n) { return n * 2 }, nums)
-show doubled
-evens = filter(func (n) { return n % 2 == 0 }, nums)
-show evens
-total = reduce(func (a, b) { return a + b }, nums, 0)
-show total
+doubled = map(craft (n) { give n * 2 }, nums)
+say doubled
+evens = filter(craft (n) { give n % 2 == 0 }, nums)
+say evens
+total = reduce(craft (a, b) { give a + b }, nums, 0)
+say total

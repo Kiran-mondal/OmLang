@@ -1,12 +1,12 @@
-use "math"
-use "string"
-use "list"
+bring "math"
+bring "string"
+bring "list"
 
-show math.sqrt(144)
-show math.round(2.5)
+say math.sqrt(144)
+say math.round(2.5)
 
-show string.upper("omlang")
-show string.split("a,b,c", ",")
+say string.upper("omlang")
+say string.split("a,b,c", ",")
 
-show list.range(1, 5)
-show list.sum([10, 20, 30])
+say list.range(1, 5)
+say list.sum([10, 20, 30])

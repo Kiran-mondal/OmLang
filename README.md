@@ -49,25 +49,25 @@ and a release is only published after both test suites and the build pass.
 ## 👀 What it looks like
 
 ```omlang
-use "math"
+bring "math"
 
-matrix A = [1, 2 | 3, 4]
-matrix B = [5, 6 | 7, 8]
+grid A = [1, 2 | 3, 4]
+grid B = [5, 6 | 7, 8]
 
-show A * B              // 19  22
+say A * B              // 19  22
                         // 43  50
-show determinant(A)     // -2
+say determinant(A)     // -2
 
-func area(w, h) {
-  return w * h
+craft area(w, h) {
+  give w * h
 }
 
-for side in [2, 3, 4] {
-  show "square of " + side + " is " + area(side, side)
+repeat side in [2, 3, 4] {
+  say "square of " + side + " is " + area(side, side)
 }
 
-if math.sqrt(16) > 3 {
-  show "math module works"
+when math.sqrt(16) > 3 {
+  say "math module works"
 }
 ```
 
@@ -195,12 +195,12 @@ Two things worth noticing in that table:
 ### Values and output
 
 ```omlang
-show "hello"                 // string
-show 42                      // number
-show true                    // boolean
-show null                    // null
-show [1, 2, 3]               // list
-show data { name: "Om" }     // record
+say "hello"                 // string
+say 42                      // number
+say yes                    // boolean
+say nothing                    // null
+say [1, 2, 3]               // list
+say record { name: "Om" }     // record
 ```
 
 ### Control flow
@@ -217,25 +217,25 @@ name[0] = "O"          // Omlang
 
 score = 88
 
-if score > 90 {
-  show "A"
-} else if score > 75 {
-  show "B"
+when score > 90 {
+  say "A"
+} else when score > 75 {
+  say "B"
 } else {
-  show "C"
+  say "C"
 }
 
-for i = 1 to 5 {           // counting
-  show i
+repeat i = 1 to 5 {           // counting
+  say i
 }
 
-for item in [10, 20] {     // walking a list or a string
-  show item
+repeat item in [10, 20] {     // walking a list or a string
+  say item
 }
 
 n = 3
-while n > 0 {
-  show n
+loop n > 0 {
+  say n
   n = n - 1
 }
 ```
@@ -248,12 +248,12 @@ Parentheses are optional: a definition and a call both read as plain words.
 The old `add(2, 3)` form still works, so existing programs keep running.
 
 ```omlang
-func add a, b {
-  return a + b
+craft add a, b {
+  give a + b
 }
 
-show add 2, 3          // 5
-show add(2, 3)         // 5, the same function
+say add 2, 3          // 5
+say add(2, 3)         // 5, the same function
 ```
 
 When an argument is an expression, the whole expression is the argument, so
@@ -267,30 +267,30 @@ A call with no arguments keeps its parentheses — `now()` — because a bare na
 is the function itself, not a call.
 
 ```omlang
-func add(a, b) {
-  return a + b
+craft add(a, b) {
+  give a + b
 }
 
-func makeAdder(n) {
-  func add(x) {           // closures, and functions are values
-    return x + n
+craft makeAdder(n) {
+  craft add(x) {           // closures, and functions are values
+    give x + n
   }
-  return add
+  give add
 }
 
-show makeAdder(5)(3)      // 8
+say makeAdder(5)(3)      // 8
 ```
 
 ### Matrices
 
 ```omlang
-matrix M = [1, 2 | 3, 4]
-show M                    // 1  2
+grid M = [1, 2 | 3, 4]
+say M                    // 1  2
                           // 3  4
-show M[1][0]              // 3
-show transpose(M)
-show identity(2)
-show determinant(M)       // -2
+say M[1][0]              // 3
+say transpose(M)
+say identity(2)
+say determinant(M)       // -2
 ```
 
 `+` and `-` are element-wise, `*` is the matrix product, `n * M` scales. A shape
@@ -299,11 +299,11 @@ mismatch is reported with both shapes instead of a silent wrong answer.
 ### Modules
 
 ```omlang
-use "math"
-show math.sqrt(144)       // 12
+bring "math"
+say math.sqrt(144)       // 12
 
 from "string" import upper
-show upper("omlang")      // OMLANG
+say upper("omlang")      // OMLANG
 ```
 
 | Module | Contents |
@@ -336,10 +336,10 @@ it on a canvas; `omlang render file.om -o chart.svg` writes an SVG.
 ### Errors
 
 ```omlang
-try {
-  throw "boom"
-} except e {
-  show "caught: " + e
+guard {
+  fling "boom"
+} oops e {
+  say "caught: " + e
 }
 ```
 

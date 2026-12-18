@@ -15,7 +15,7 @@ const REGEX_KEYWORD = /\b(show|matrix|for|to|while|if|else)\b/g;
 const REGEX_NUMBER = /\b(\d+)\b/g;
 
 export default function Home() {
-  const [files, setFiles] = useState([{ name: 'main.om', code: 'show "Hello World"\nfor x = 1 to 3 {\n  show "OmLang " + x\n}' }]);
+  const [files, setFiles] = useState([{ name: 'main.om', code: 'say "Hello World"\nrepeat x = 1 to 3 {\n  say "OmLang " + x\n}' }]);
   const [activeIndex, setActiveIndex] = useState(0);
   
   const [output, setOutput] = useState('');
