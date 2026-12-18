@@ -1,0 +1,62 @@
+{
+  "hello": {
+    "ok": true,
+    "output": "Hello World\nOmLang 1\nOmLang 2\nOmLang 3"
+  },
+  "matrix": {
+    "ok": true,
+    "output": "1  2\n3  4\n3\n2"
+  },
+  "matrixWide": {
+    "ok": true,
+    "output": "1   200\n30  4"
+  },
+  "closures": {
+    "ok": true,
+    "output": "8"
+  },
+  "errors": {
+    "ok": true,
+    "output": "5\ncaught: [OmLang Runtime Error] line 3, column 5: negative"
+  },
+  "data": {
+    "ok": true,
+    "output": "Om\n4"
+  },
+  "while": {
+    "ok": true,
+    "output": "0\n1\n2"
+  },
+  "recursion": {
+    "ok": true,
+    "output": "120"
+  },
+  "precedence": {
+    "ok": true,
+    "output": "14\n20\n3.5\n1"
+  },
+  "strings": {
+    "ok": true,
+    "output": "ab\n3\nABC\na-b"
+  },
+  "lists": {
+    "ok": true,
+    "output": "[1, 2, 3]\n2\n[9, 2]"
+  },
+  "bools": {
+    "ok": true,
+    "output": "true\nfalse\nfalse\nfalse"
+  },
+  "nestedData": {
+    "ok": true,
+    "output": "2\n2"
+  },
+  "nulls": {
+    "ok": true,
+    "output": "null"
+  },
+  "ifchain": {
+    "ok": true,
+    "output": "medium"
+  }
+}

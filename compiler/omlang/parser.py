@@ -1,0 +1,340 @@
+"""Parser: tokens -> AST. Recursive descent with precedence climbing."""
+
+from .errors import OmLangError
+
+
+def parse(tokens):
+    return _Parser(tokens).program()
+
+
+class _Parser:
+    def __init__(self, tokens):
+        self.tokens = tokens
+        self.pos = 0
+
+    # -- token helpers -------------------------------------------------
+    def peek(self, offset=0):
+        return self.tokens[min(self.pos + offset, len(self.tokens) - 1)]
+
+    def advance(self):
+        tok = self.tokens[self.pos]
+        if self.pos < len(self.tokens) - 1:
+            self.pos += 1
+        return tok
+
+    def is_(self, kind, value=None):
+        tok = self.peek()
+        return tok["type"] == kind and (value is None or tok["value"] == value)
+
+    def is_keyword(self, word):
+        return self.is_("KEYWORD", word)
+
+    def is_punct(self, value):
+        return self.is_("PUNCT", value)
+
+    def is_op(self, value):
+        return self.is_("OP", value)
+
+    def eat(self, kind, value=None):
+        if self.is_(kind, value):
+            return self.advance()
+        return None
+
+    def expect(self, kind, value, message):
+        if self.is_(kind, value):
+            return self.advance()
+        raise OmLangError(message, self.peek(), "Syntax")
+
+    def skip_newlines(self):
+        while self.is_("NEWLINE"):
+            self.advance()
+
+    # -- statements ----------------------------------------------------
+    def program(self):
+        body = []
+        self.skip_newlines()
+        while not self.is_("EOF"):
+            stmt = self.statement()
+            if stmt:
+                body.append(stmt)
+            self.skip_newlines()
+        return {"type": "Program", "body": body}
+
+    def statement(self):
+        tok = self.peek()
+        if tok["type"] == "NEWLINE":
+            self.advance()
+            return None
+        if tok["type"] == "KEYWORD":
+            handler = {
+                "show": self.show,
+                "if": self.if_stmt,
+                "while": self.while_stmt,
+                "for": self.for_stmt,
+                "func": self.func_decl,
+                "return": self.return_stmt,
+                "throw": self.throw_stmt,
+                "try": self.try_stmt,
+                "matrix": self.matrix_decl,
+            }.get(tok["value"])
+            if handler:
+                return handler()
+        return self.assignment_or_expression()
+
+    def show(self):
+        tok = self.advance()
+        return {"type": "Show", "expr": self.expression(), "token": tok}
+
+    def block(self):
+        self.expect("PUNCT", "{", "Expected '{' to open a block")
+        body = []
+        self.skip_newlines()
+        while not self.is_punct("}") and not self.is_("EOF"):
+            stmt = self.statement()
+            if stmt:
+                body.append(stmt)
+            self.skip_newlines()
+        self.expect("PUNCT", "}", "Expected '}' to close the block")
+        return body
+
+    def if_stmt(self):
+        tok = self.advance()
+        branches = [{"condition": self.expression(), "body": self.block()}]
+        self.skip_newlines()
+        while self.is_keyword("maybe"):
+            self.advance()
+            branches.append({"condition": self.expression(), "body": self.block()})
+            self.skip_newlines()
+        else_body = None
+        if self.is_keyword("otherwise"):
+            self.advance()
+            else_body = self.block()
+        return {"type": "If", "branches": branches, "elseBody": else_body, "token": tok}
+
+    def while_stmt(self):
+        tok = self.advance()
+        cond = self.expression()
+        return {"type": "While", "condition": cond, "body": self.block(), "token": tok}
+
+    def for_stmt(self):
+        tok = self.advance()
+        name = self.expect("IDENT", None, "Expected a variable name after 'for'")["value"]
+        self.expect("OP", "=", "Expected '=' after the loop variable")
+        start = self.expression()
+        self.expect("KEYWORD", "to", "Expected 'to' in the for loop")
+        end = self.expression()
+        return {"type": "For", "name": name, "from": start, "to": end, "body": self.block(), "token": tok}
+
+    def func_decl(self):
+        tok = self.advance()
+        name = self.expect("IDENT", None, "Expected a function name after 'func'")["value"]
+        self.expect("PUNCT", "(", "Expected '(' after the function name")
+        params = []
+        if not self.is_punct(")"):
+            while True:
+                params.append(self.expect("IDENT", None, "Expected a parameter name")["value"])
+                if not self.eat("PUNCT", ","):
+                    break
+        self.expect("PUNCT", ")", "Expected ')' after the parameters")
+        return {"type": "FuncDecl", "name": name, "params": params, "body": self.block(), "token": tok}
+
+    def return_stmt(self):
+        tok = self.advance()
+        if self.is_("NEWLINE") or self.is_punct("}") or self.is_("EOF"):
+            return {"type": "Return", "value": None, "token": tok}
+        return {"type": "Return", "value": self.expression(), "token": tok}
+
+    def throw_stmt(self):
+        tok = self.advance()
+        return {"type": "Throw", "value": self.expression(), "token": tok}
+
+    def try_stmt(self):
+        tok = self.advance()
+        body = self.block()
+        self.skip_newlines()
+        self.expect("KEYWORD", "except", "Expected 'except' after the try block")
+        error_name = None
+        if self.is_("IDENT"):
+            error_name = self.advance()["value"]
+        return {"type": "Try", "body": body, "errorName": error_name, "handler": self.block(), "token": tok}
+
+    def matrix_decl(self):
+        tok = self.advance()
+        name = self.expect("IDENT", None, "Expected a name after 'matrix'")["value"]
+        self.expect("OP", "=", "Expected '=' after the matrix name")
+        return {"type": "MatrixDecl", "name": name, "value": self.expression(), "token": tok}
+
+    def assignment_or_expression(self):
+        start = self.peek()
+        expr = self.expression()
+        if self.is_op("="):
+            eq = self.advance()
+            if expr["type"] not in ("Var", "Index", "Member"):
+                raise OmLangError("Invalid assignment target", eq, "Syntax")
+            return {"type": "Assign", "target": expr, "value": self.expression(), "token": eq}
+        return {"type": "ExprStatement", "expr": expr, "token": start}
+
+    # -- expressions ---------------------------------------------------
+    def expression(self):
+        return self.logical_or()
+
+    def _binary(self, sub, ops, keywords=None):
+        left = sub()
+        while True:
+            if self.peek()["type"] == "OP" and self.peek()["value"] in ops:
+                tok = self.advance()
+                op = tok["value"]
+            elif keywords and self.peek()["type"] == "KEYWORD" and self.peek()["value"] in keywords:
+                tok = self.advance()
+                op = keywords[tok["value"]]
+            else:
+                break
+            right = sub()
+            left = {"type": "Binary", "op": op, "left": left, "right": right, "token": tok}
+        return left
+
+    def logical_or(self):
+        return self._binary(self.logical_and, {"||"}, {"or": "||"})
+
+    def logical_and(self):
+        return self._binary(self.equality, {"&&"}, {"and": "&&"})
+
+    def equality(self):
+        return self._binary(self.comparison, {"==", "!="})
+
+    def comparison(self):
+        return self._binary(self.additive, {"<", ">", "<=", ">="})
+
+    def additive(self):
+        return self._binary(self.multiplicative, {"+", "-"})
+
+    def multiplicative(self):
+        return self._binary(self.unary, {"*", "/", "%"})
+
+    def unary(self):
+        if self.is_op("!") or self.is_op("-") or self.is_keyword("not"):
+            tok = self.advance()
+            op = "!" if tok["value"] == "not" else tok["value"]
+            return {"type": "Unary", "op": op, "operand": self.unary(), "token": tok}
+        return self.postfix()
+
+    def postfix(self):
+        expr = self.primary()
+        while True:
+            if self.is_punct("("):
+                tok = self.advance()
+                args = []
+                if not self.is_punct(")"):
+                    while True:
+                        args.append(self.expression())
+                        if not self.eat("PUNCT", ","):
+                            break
+                self.expect("PUNCT", ")", "Expected ')' after the arguments")
+                expr = {"type": "Call", "callee": expr, "args": args, "token": tok}
+                continue
+            if self.is_punct("["):
+                tok = self.advance()
+                index = self.expression()
+                self.expect("PUNCT", "]", "Expected ']' after the index")
+                expr = {"type": "Index", "object": expr, "index": index, "token": tok}
+                continue
+            if self.is_punct("."):
+                self.advance()
+                tok = self.peek()
+                if tok["type"] not in ("IDENT", "KEYWORD"):
+                    raise OmLangError("Expected a property name after '.'", tok, "Syntax")
+                self.advance()
+                expr = {"type": "Member", "object": expr, "name": str(tok["value"]), "token": tok}
+                continue
+            break
+        return expr
+
+    def primary(self):
+        tok = self.peek()
+
+        if tok["type"] == "NUMBER":
+            self.advance()
+            return {"type": "Number", "value": tok["value"], "token": tok}
+        if tok["type"] == "STRING":
+            self.advance()
+            return {"type": "String", "value": tok["value"], "token": tok}
+        if tok["type"] == "IDENT":
+            self.advance()
+            return {"type": "Var", "name": tok["value"], "token": tok}
+        if tok["type"] == "KEYWORD":
+            if tok["value"] in ("true", "false"):
+                self.advance()
+                return {"type": "Boolean", "value": tok["value"] == "true", "token": tok}
+            if tok["value"] == "null":
+                self.advance()
+                return {"type": "Null", "token": tok}
+            if tok["value"] == "data":
+                return self.dict_literal()
+            if tok["value"] == "func":
+                return self.lambda_expr()
+        if self.is_punct("("):
+            self.advance()
+            inner = self.expression()
+            self.expect("PUNCT", ")", "Expected ')' after the expression")
+            return inner
+        if self.is_punct("["):
+            return self.list_literal()
+
+        shown = "end of line" if tok["type"] == "NEWLINE" else ("end of file" if tok["value"] == "" else tok["value"])
+        raise OmLangError(f"Unexpected token '{shown}'", tok, "Syntax")
+
+    def list_literal(self):
+        tok = self.expect("PUNCT", "[", "Expected '[' to open a list")
+        rows = [[]]
+        while not self.is_punct("]") and not self.is_("EOF"):
+            if self.is_punct("|"):
+                self.advance()
+                rows.append([])
+                continue
+            rows[-1].append(self.expression())
+            if self.eat("PUNCT", ","):
+                continue
+            if self.is_punct("|") or self.is_punct("]"):
+                continue
+            raise OmLangError("Expected ',' or ']' in the list", self.peek(), "Syntax")
+        self.expect("PUNCT", "]", "Expected ']' to close the list")
+        if len(rows) > 1:
+            if any(len(r) == 0 for r in rows):
+                raise OmLangError("Empty matrix row", tok, "Syntax")
+            return {"type": "Matrix", "rows": rows, "token": tok}
+        return {"type": "List", "items": rows[0], "token": tok}
+
+    def lambda_expr(self):
+        """An unnamed function used as a value: func (n) { return n * 2 }."""
+        tok = self.advance()  # 'func'
+        self.expect("PUNCT", "(", "Expected '(' after 'func'")
+        params = []
+        if not self.is_punct(")"):
+            while True:
+                params.append(self.expect("IDENT", None, "Expected a parameter name")["value"])
+                if not self.eat("PUNCT", ","):
+                    break
+        self.expect("PUNCT", ")", "Expected ')' after the parameters")
+        return {"type": "FuncExpr", "params": params, "body": self.block(), "token": tok}
+
+    def dict_literal(self):
+        tok = self.advance()  # 'data'
+        self.expect("PUNCT", "{", "Expected '{' after 'data'")
+        pairs = []
+        self.skip_newlines()
+        if not self.is_punct("}"):
+            while True:
+                self.skip_newlines()
+                key_tok = self.peek()
+                if key_tok["type"] not in ("IDENT", "STRING", "KEYWORD"):
+                    raise OmLangError("Expected a key name in the data literal", key_tok, "Syntax")
+                self.advance()
+                self.expect("PUNCT", ":", "Expected ':' after the key")
+                pairs.append({"key": str(key_tok["value"]), "value": self.expression()})
+                self.skip_newlines()
+                if self.eat("PUNCT", ","):
+                    continue
+                break
+        self.skip_newlines()
+        self.expect("PUNCT", "}", "Expected '}' to close the data literal")
+        return {"type": "Dict", "pairs": pairs, "token": tok}

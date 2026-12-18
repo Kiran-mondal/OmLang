@@ -1,0 +1,105 @@
+# OmLang compiler
+
+A real compiler for OmLang: source text is lexed, parsed, compiled to bytecode,
+and executed by a stack virtual machine. Nothing walks the AST at run time and
+nothing is handed to `eval`.
+
+The browser IDE in this repository still uses the JavaScript engine in
+`lib/omlang/`. This implementation is the compiler the language was supposed to
+have, and the two are kept honest by a cross-engine test: the same programs must
+print the same text in both.
+
+## Usage
+
+```bash
+cd compiler
+python3 -m omlang run examples/hello.om
+python3 -m omlang compile examples/hello.om     # print the bytecode
+python3 -m omlang version
+```
+
+From Python:
+
+```python
+from omlang import run_source
+
+print(run_source('show "Hello World"'))
+```
+
+## Pipeline
+
+```
+source text
+   -> lexer.py     tokens with line and column
+   -> parser.py    AST (recursive descent, precedence climbing)
+   -> compiler.py  bytecode: one Code object per function
+   -> vm.py        stack VM, closures, try/except
+```
+
+`bytecode.py` holds the instruction set and the disassembler. `builtins.py`
+holds the standard library.
+
+## Instruction set
+
+Stack machine. Values: numbers, strings, booleans, `null`, lists, matrices,
+`data` records, functions, builtins.
+
+| Group | Instructions |
+| --- | --- |
+| Stack | `CONST`, `LOAD`, `STORE`, `POP`, `TRUTHY` |
+| Arithmetic | `ADD`, `SUB`, `MUL`, `DIV`, `MOD`, `NEG`, `NOT` |
+| Comparison | `EQ`, `NE`, `LT`, `GT`, `LE`, `GE` |
+| Control | `JUMP`, `JUMP_IF_FALSE`, `JUMP_IF_TRUE`, `HALT` |
+| Calls | `MAKE_FUNC`, `CALL`, `RET` |
+| Data | `BUILD_LIST`, `BUILD_MATRIX`, `BUILD_DICT`, `INDEX`, `SET_INDEX`, `GET_MEMBER`, `SET_MEMBER` |
+| Errors | `PUSH_HANDLER`, `POP_HANDLER`, `THROW` |
+| Output | `SHOW` |
+
+`&&` and `||` compile to jumps, so the right-hand side is only evaluated when it
+has to be.
+
+## Language
+
+Everything the browser IDE accepts, plus:
+
+- **Anonymous functions** — `func (n) { return n * 2 }`, usable as a value.
+- **`map`, `filter`, `reduce`** — take a function and a list.
+
+```omlang
+nums = [1, 2, 3, 4]
+doubled = map(func (n) { return n * 2 }, nums)
+evens = filter(func (n) { return n % 2 == 0 }, nums)
+total = reduce(func (a, b) { return a + b }, nums, 0)
+```
+
+## Limits
+
+Deliberate, and enforced by the VM:
+
+| Limit | Value | Behaviour |
+| --- | --- | --- |
+| Executed instructions | 1,000,000 | `[OmLang Limit Error]` |
+| Call depth | 200 | `[OmLang Limit Error]` |
+| Printed lines | 5,000 | `[OmLang Limit Error]` |
+
+## Not implemented yet
+
+- Types. Everything is dynamic; there is no checker.
+- Tail-call optimisation, so deep recursion hits the depth limit.
+- `break` and `continue`.
+- Modules or imports.
+- String interpolation.
+- Iterating a list with `for`; the loop counts from one number to another.
+- A native or WebAssembly backend. The VM is the only target.
+
+## Tests
+
+```bash
+cd compiler
+python3 -m unittest discover -s tests      # 40 tests
+python3 tests/generate_expected.py         # refresh the cross-engine fixture
+```
+
+The cross-engine test lives in `lib/omlang/__parity__/`: it runs the same 15
+programs through the JavaScript engine and compares the output with
+`tests/expected_output.json`, which this VM produced.

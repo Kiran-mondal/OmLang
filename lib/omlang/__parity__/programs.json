@@ -1,0 +1,17 @@
+{
+  "hello": "show \"Hello World\"\nfor x = 1 to 3 {\n  show \"OmLang \" + x\n}",
+  "matrix": "matrix M = [1, 2 | 3, 4]\nshow M\nshow M[1][0]\nshow len(M)",
+  "matrixWide": "matrix M = [1, 200 | 30, 4]\nshow M",
+  "closures": "func makeAdder(n) {\n  func add(x) {\n    return x + n\n  }\n  return add\n}\nadd5 = makeAdder(5)\nshow add5(3)",
+  "errors": "func risky(n) {\n  if n < 0 {\n    throw \"negative\"\n  }\n  return n\n}\ntry {\n  show risky(5)\n  show risky(-1)\n}\nexcept e {\n  show \"caught: \" + e\n}",
+  "data": "p = data { name: \"Om\", age: 3 }\nshow p.name\nshow p.age + 1",
+  "while": "i = 0\nwhile i < 3 {\n  show i\n  i = i + 1\n}",
+  "recursion": "func fact(n) {\n  if n < 2 {\n    return 1\n  }\n  return n * fact(n - 1)\n}\nshow fact(5)",
+  "precedence": "show 2 + 3 * 4\nshow (2 + 3) * 4\nshow 7 / 2\nshow 7 % 2",
+  "strings": "show \"a\" + \"b\"\nshow len(\"abc\")\nshow upper(\"abc\")\nshow join([\"a\", \"b\"], \"-\")",
+  "lists": "x = [1, 2, 3]\nshow x\nshow x[1]\nlist = [1, 2]\nlist[0] = 9\nshow list",
+  "bools": "show 3 >= 3\nshow 1 == 2\nshow true and false\nshow not true",
+  "nestedData": "u = data { name: \"Kiran\", tags: [1, 2] }\nshow u.tags[1]\nshow len(u.tags)",
+  "nulls": "func noop() {\n  x = 1\n}\nshow noop()",
+  "ifchain": "x = 5\nif x > 10 {\n  show \"big\"\n}\nmaybe x > 3 {\n  show \"medium\"\n}\notherwise {\n  show \"small\"\n}"
+}
