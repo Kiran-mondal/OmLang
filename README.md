@@ -231,19 +231,6 @@ the output, so a change in one that the other misses fails CI.
 
 ---
 
-## 🧩 Limits
-
-Deliberate, and enforced:
-
-| Limit | Value |
-| --- | --- |
-| Executed instructions | 1,000,000 |
-| Call depth | 200 |
-| Printed lines | 5,000 |
-| Drawing operations | 10,000 |
-
----
-
 ## 📁 Project layout
 
 ```
