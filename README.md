@@ -12,6 +12,10 @@ and a bytecode compiler written in Python that runs anywhere.
 
 ---
 
+![The OmLang IDE: a bar chart drawn by an OmLang program, with its output below](docs/images/ide.png)
+
+---
+
 ## 🚀 Quick start
 
 **In the browser** — nothing to install:
@@ -29,8 +33,9 @@ The command line runs a program only when the official VS Code extension is
 installed (`omlang-0.2.0.vsix`); without it the command stops and tells you how
 to install it.
 
-**In VS Code** — install `omlang-0.1.0.vsix` (built from `vscode/`) for
-highlighting plus **OmLang: Run File**.
+**In VS Code** — download `omlang-0.3.1.vsix` from the
+[download page](https://omlang.quarry.dpdns.org/download) for highlighting, red
+squiggles, suggestions and **OmLang: Run File**.
 
 ---
 
@@ -163,6 +168,10 @@ show add(2, 3)         // 5, the same function
 
 When an argument is an expression, the whole expression is the argument, so
 `add 1, 2 * 3` is `add(1, 2 * 3)` — seven, not nine.
+
+When a program draws, the IDE hides the code and gives the picture the whole
+space, with the terminal still underneath; **Back to code** brings the editor
+back.
 
 A call with no arguments keeps its parentheses — `now()` — because a bare name
 is the function itself, not a call.

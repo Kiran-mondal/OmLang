@@ -21,6 +21,37 @@ def check(ast):
     _Checker().program(ast)
 
 
+def _distance(a, b):
+    """How many single-character edits turn a into b."""
+    if a == b:
+        return 0
+    previous = list(range(len(b) + 1))
+    for i, char_a in enumerate(a, 1):
+        current = [i]
+        for j, char_b in enumerate(b, 1):
+            current.append(min(
+                previous[j] + 1,          # delete
+                current[j - 1] + 1,       # insert
+                previous[j - 1] + (char_a != char_b),  # substitute
+            ))
+        previous = current
+    return previous[-1]
+
+
+def _suggestion(name, known):
+    """The nearest known name, when it is close enough to be a typo."""
+    best, best_score = None, 99
+    for candidate in known:
+        if candidate.startswith("__"):
+            continue
+        score = _distance(name, candidate)
+        if score < best_score:
+            best, best_score = candidate, score
+    limit = 1 if len(name) <= 3 else 2
+    return best if best_score <= limit else None
+
+
+
 class _Checker:
     def __init__(self):
         self.scopes = []
@@ -139,7 +170,14 @@ class _Checker:
         if kind == "Var":
             name = node["name"]
             if not self.is_defined(name) and name not in ALL_BUILTIN_NAMES:
-                raise OmLangError(f"Undefined variable '{name}'", node["token"], "Check")
+                known = set()
+                for scope in self.scopes:
+                    known |= set(scope)
+                hint = _suggestion(name, known | set(self.arities))
+                message = f"Undefined variable '{name}'"
+                if hint:
+                    message += f" — did you mean '{hint}'?"
+                raise OmLangError(message, node["token"], "Check")
         elif kind == "Call":
             self.expression(node["callee"])
             for arg in node["args"]:

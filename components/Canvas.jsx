@@ -6,25 +6,38 @@ const DEFAULT_INK = '#58a6ff';
 
 export default function Canvas({ scene, expanded = false }) {
   const ref = useRef(null);
+  const box = useRef(null);
 
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas || !scene) return;
 
-    const ctx = canvas.getContext('2d');
-    const ratio = window.devicePixelRatio || 1;
     const { width, height, ops } = scene;
 
-    canvas.width = width * ratio;
-    canvas.height = height * ratio;
-    canvas.style.width = `${width}px`;
+    const draw = () => {
+    const ctx = canvas.getContext('2d');
+    const ratio = window.devicePixelRatio || 1;
+
+    // In visual mode the drawing grows to fill the panel, and is redrawn at the
+    // larger size rather than stretched, so the lines stay sharp.
+    let scale = 1;
+    if (expanded && box.current) {
+      const availableWidth = box.current.clientWidth - 8;
+      const availableHeight = box.current.clientHeight - 8;
+      if (availableWidth > 0 && availableHeight > 0) {
+        scale = Math.min(availableWidth / width, availableHeight / height, 3);
+        scale = Math.max(scale, 1);
+      }
+    }
+
+    canvas.width = width * ratio * scale;
+    canvas.height = height * ratio * scale;
+    canvas.style.width = `${width * scale}px`;
     canvas.style.height = 'auto';        // keep the aspect ratio when it has to shrink
     canvas.style.maxWidth = '100%';
-    // In visual mode the canvas may grow past its own size, but never past the
-    // panel it sits in.
     canvas.style.maxHeight = expanded ? '100%' : 'none';
     canvas.style.objectFit = 'contain';
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.setTransform(ratio * scale, 0, 0, ratio * scale, 0, 0);
 
     ctx.clearRect(0, 0, width, height);
     ctx.fillStyle = '#0d1117';
@@ -72,7 +85,22 @@ export default function Canvas({ scene, expanded = false }) {
           break;
       }
     }
-  }, [scene]);
+    };
+
+    draw();
+    window.addEventListener('resize', draw);
+    // The panel has no height on the first paint after switching to visual
+    // mode, so watch the box rather than measuring once.
+    const observer =
+      typeof ResizeObserver !== 'undefined' && box.current
+        ? new ResizeObserver(() => draw())
+        : null;
+    if (observer && box.current) observer.observe(box.current);
+    return () => {
+      window.removeEventListener('resize', draw);
+      if (observer) observer.disconnect();
+    };
+  }, [scene, expanded]);
 
   if (!scene) return null;
 
@@ -90,9 +118,10 @@ export default function Canvas({ scene, expanded = false }) {
         </div>
       )}
       <div
+        ref={box}
         className={
           expanded
-            ? 'flex min-h-0 flex-1 items-center justify-center overflow-hidden'
+            ? 'flex min-h-0 flex-1 items-center justify-center overflow-hidden p-1'
             : 'no-scrollbar max-h-44 overflow-auto p-3 sm:max-h-72 sm:p-4'
         }
       >

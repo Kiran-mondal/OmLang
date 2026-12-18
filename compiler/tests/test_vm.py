@@ -703,5 +703,22 @@ class TestBreakAndContinue(unittest.TestCase):
         self.assertIn("only allowed inside a loop", str(caught.exception))
 
 
+class TestTypoSuggestions(unittest.TestCase):
+    def test_a_near_miss_suggests_the_real_name(self):
+        with self.assertRaises(OmLangError) as caught:
+            run("total = 1\nshow totl")
+        self.assertIn("did you mean 'total'?", str(caught.exception))
+
+    def test_a_short_typo_suggests_too(self):
+        with self.assertRaises(OmLangError) as caught:
+            run("x = 1\nshow y")
+        self.assertIn("did you mean 'x'?", str(caught.exception))
+
+    def test_a_word_far_from_anything_gets_no_suggestion(self):
+        with self.assertRaises(OmLangError) as caught:
+            run("show completelydifferent")
+        self.assertNotIn("did you mean", str(caught.exception))
+
+
 if __name__ == "__main__":
     unittest.main()
