@@ -5,6 +5,7 @@ const LINKS = [
   { href: '/', label: 'Home' },
   { href: '/download', label: 'Download' },
   { href: '/projects', label: 'My Projects' },
+  { href: '/vs', label: 'OmLang or OM Lang?' },
 ];
 
 export default function Navbar() {

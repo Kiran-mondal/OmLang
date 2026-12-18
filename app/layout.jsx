@@ -7,11 +7,11 @@ const SITE = 'https://omlang.quarry.dpdns.org';
 export const metadata = {
   metadataBase: new URL(SITE),
   title: {
-    default: 'OmLang | A small language with matrices built in',
+    default: 'OmLang — matrices, charts and turtle graphics built in',
     template: '%s | OmLang',
   },
   description:
-    'OmLang is a free programming language that runs in your browser and your terminal. English-like words of its own, matrices with built-in determinant and transpose, charts and turtle graphics with no library to install.',
+    'OmLang runs in a browser tab and in a terminal. Matrices with determinant and transpose, charts and turtle graphics with no library to install, and its own keywords. Free, open source, nothing to sign up for.',
   applicationName: 'OmLang',
   keywords: [
     'OmLang', 'programming language', 'learn to code', 'matrix language',
@@ -33,23 +33,23 @@ export const metadata = {
     siteName: 'OmLang',
     locale: 'en_IN',
     url: SITE,
-    title: 'OmLang | A small language with matrices built in',
+    title: 'OmLang — matrices, charts and turtle graphics built in',
     description:
-      'A free language that runs in your browser and your terminal. Matrices, charts and turtle graphics built in, no library needed.',
+      'Runs in a browser tab and a terminal. Matrices with determinant and transpose, charts and turtle drawing, no library to install. Free.',
     images: [
       {
         url: '/og.png',
         width: 1200,
         height: 630,
-        alt: 'OmLang: a small language with matrices built in',
+        alt: 'OmLang: matrices, charts and turtle graphics built in',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'OmLang | A small language with matrices built in',
+    title: 'OmLang — matrices, charts and turtle graphics built in',
     description:
-      'A free language that runs in your browser and your terminal. Matrices, charts and turtle graphics built in.',
+      'Runs in a browser tab and a terminal. Matrices, charts and turtle drawing, no library to install. Free.',
     images: ['/og.png'],
   },
   verification: {
