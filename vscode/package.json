@@ -1,8 +1,8 @@
 {
   "name": "omlang",
   "displayName": "OmLang",
-  "description": "Syntax highlighting and run commands for OmLang (.om)",
-  "version": "0.2.0",
+  "description": "OmLang: highlighting, red squiggles, suggestions and a Run command",
+  "version": "0.3.0",
   "publisher": "kiran-mondal",
   "license": "MIT",
   "engines": {
@@ -22,9 +22,7 @@
   },
   "main": "./extension.js",
   "activationEvents": [
-    "onLanguage:omlang",
-    "onCommand:omlang.runFile",
-    "onCommand:omlang.renderFile"
+    "onLanguage:omlang"
   ],
   "contributes": {
     "languages": [

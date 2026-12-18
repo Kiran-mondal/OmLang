@@ -12,6 +12,7 @@ class _Compiler:
     def __init__(self):
         self.scope = None
         self.temp_counter = 0
+        self.loops = []
 
     # -- helpers -------------------------------------------------------
     def temp_name(self):
@@ -84,6 +85,18 @@ class _Compiler:
                 self.emit("POP", None, node)
             return
 
+        if kind == "Break":
+            if not self.loops:
+                raise OmLangError("'break' is only allowed inside a loop", node["token"], "Syntax")
+            self.loops[-1]["breaks"].append(self.emit("JUMP", 0, node))
+            return
+
+        if kind == "Continue":
+            if not self.loops:
+                raise OmLangError("'continue' is only allowed inside a loop", node["token"], "Syntax")
+            self.loops[-1]["continues"].append(self.emit("JUMP", 0, node))
+            return
+
         if kind == "If":
             end_jumps = []
             for branch in node["branches"]:
@@ -105,10 +118,16 @@ class _Compiler:
             self.emit("STEP", None, node)
             self.expression(node["condition"])
             exit_jump = self.emit("JUMP_IF_FALSE", None, node)
+            self.loops.append({"breaks": [], "continues": []})
             for stmt in node["body"]:
                 self.statement(stmt)
+            context = self.loops.pop()
+            for jump in context["continues"]:
+                self.scope.patch(jump, top)
             self.emit("JUMP", top, node)
             self.patch_to_here(exit_jump)
+            for jump in context["breaks"]:
+                self.patch_to_here(jump)
             return
 
         if kind == "For":
@@ -123,14 +142,21 @@ class _Compiler:
             self.emit("LOAD", limit, node)
             self.emit("LE", None, node)
             exit_jump = self.emit("JUMP_IF_FALSE", None, node)
+            self.loops.append({"breaks": [], "continues": []})
             for stmt in node["body"]:
                 self.statement(stmt)
+            context = self.loops.pop()
+            increment = self.scope.here()
+            for jump in context["continues"]:
+                self.scope.patch(jump, increment)
             self.emit("LOAD", node["name"], node)
             self.emit("CONST", self.scope.const(1), node)
             self.emit("ADD", None, node)
             self.emit("STORE", node["name"], node)
             self.emit("JUMP", top, node)
             self.patch_to_here(exit_jump)
+            for jump in context["breaks"]:
+                self.patch_to_here(jump)
             return
 
         if kind == "ForIn":
@@ -151,14 +177,21 @@ class _Compiler:
             self.emit("LOAD", index, node)
             self.emit("INDEX", None, node)
             self.emit("STORE", node["name"], node)
+            self.loops.append({"breaks": [], "continues": []})
             for stmt in node["body"]:
                 self.statement(stmt)
+            context = self.loops.pop()
+            advance = self.scope.here()
+            for jump in context["continues"]:
+                self.scope.patch(jump, advance)
             self.emit("LOAD", index, node)
             self.emit("CONST", self.scope.const(1), node)
             self.emit("ADD", None, node)
             self.emit("STORE", index, node)
             self.emit("JUMP", top, node)
             self.patch_to_here(exit_jump)
+            for jump in context["breaks"]:
+                self.patch_to_here(jump)
             return
 
         if kind == "FuncDecl":

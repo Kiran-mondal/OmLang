@@ -3,6 +3,7 @@ const path = require('path');
 const fs = require('fs');
 
 const { toSvg } = require('./scene-svg');
+const intelligence = require('./intelligence');
 
 let channel = null;
 let engine = null;
@@ -115,10 +116,86 @@ async function renderFile() {
   }
 }
 
+// -- editor intelligence -------------------------------------------------
+
+function refreshDiagnostics(document, collection) {
+  if (document.languageId !== 'omlang') return;
+  let engine;
+  try {
+    engine = loadEngine();
+  } catch {
+    return;
+  }
+  const found = intelligence.diagnostics(engine, document.getText());
+  collection.set(
+    document.uri,
+    found.map((item) => {
+      const line = document.lineAt(Math.min(item.line, document.lineCount - 1));
+      const range = new vscode.Range(
+        item.line,
+        Math.min(item.startChar, line.text.length),
+        item.line,
+        Math.min(item.endChar, line.text.length),
+      );
+      const severity =
+        item.severity === 'warning'
+          ? vscode.DiagnosticSeverity.Warning
+          : vscode.DiagnosticSeverity.Error;
+      const diagnostic = new vscode.Diagnostic(range, item.message, severity);
+      diagnostic.source = 'omlang';
+      return diagnostic;
+    }),
+  );
+}
+
 function activate(context) {
+  const collection = vscode.languages.createDiagnosticCollection('omlang');
+  context.subscriptions.push(collection);
+
   context.subscriptions.push(
     vscode.commands.registerCommand('omlang.runFile', runFile),
     vscode.commands.registerCommand('omlang.renderFile', renderFile),
+  );
+
+  // Red squiggles as you type, and once for whatever is already open.
+  context.subscriptions.push(
+    vscode.workspace.onDidOpenTextDocument((doc) => refreshDiagnostics(doc, collection)),
+    vscode.workspace.onDidChangeTextDocument((event) => refreshDiagnostics(event.document, collection)),
+  );
+  vscode.workspace.textDocuments.forEach((doc) => refreshDiagnostics(doc, collection));
+
+  // Suggestions and hover help.
+  context.subscriptions.push(
+    vscode.languages.registerCompletionItemProvider(
+      { language: 'omlang' },
+      {
+        provideCompletionItems(document, position) {
+          const word = document.getText(
+            new vscode.Range(position.line, 0, position.line, position.character),
+          );
+          const typed = (word.match(/[A-Za-z_][A-Za-z0-9_]*$/) || [''])[0];
+          return intelligence.completions(document.getText(), typed).map((entry) => {
+            const item = new vscode.CompletionItem(entry.label, vscode.CompletionItemKind.Text);
+            item.detail = entry.detail;
+            item.documentation = entry.detail;
+            return item;
+          });
+        },
+      },
+      '',
+    ),
+    vscode.languages.registerHoverProvider(
+      { language: 'omlang' },
+      {
+        provideHover(document, position) {
+          const range = document.getWordRangeAtPosition(position, /[A-Za-z_][A-Za-z0-9_]*/);
+          if (!range) return null;
+          const help = intelligence.hover(document.getText(range));
+          if (!help) return null;
+          return new vscode.Hover(new vscode.MarkdownString(help), range);
+        },
+      },
+    ),
   );
 }
 

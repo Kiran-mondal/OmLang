@@ -73,6 +73,8 @@ class _Parser:
                 "for": self.for_stmt,
                 "func": self.func_decl,
                 "return": self.return_stmt,
+                "break": self.break_stmt,
+                "continue": self.continue_stmt,
                 "throw": self.throw_stmt,
                 "try": self.try_stmt,
                 "matrix": self.matrix_decl,
@@ -178,6 +180,14 @@ class _Parser:
                 if not self.eat("PUNCT", ","):
                     break
         return params
+
+    def break_stmt(self):
+        tok = self.advance()
+        return {"type": "Break", "token": tok}
+
+    def continue_stmt(self):
+        tok = self.advance()
+        return {"type": "Continue", "token": tok}
 
     def return_stmt(self):
         tok = self.advance()

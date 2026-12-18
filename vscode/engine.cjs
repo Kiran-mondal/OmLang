@@ -19,6 +19,7 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 // lib/omlang/Engine.js
 var Engine_exports = {};
 __export(Engine_exports, {
+  checkSource: () => checkSource,
   createModuleLoader: () => createModuleLoader,
   loadModuleSource: () => loadModuleSource,
   runOmLang: () => runOmLang
@@ -35,6 +36,7 @@ var OmlangError = class extends Error {
   constructor(message, token = null, kind = "Runtime") {
     const where = token && token.line ? `line ${token.line}, column ${token.col}: ` : "";
     super(`[OmLang ${kind} Error] ${where}${message}`);
+    this.raw = message;
     this.name = "OmlangError";
     this.kind = kind;
     this.line = token ? token.line : null;
@@ -68,7 +70,10 @@ var KEYWORDS = /* @__PURE__ */ new Set([
   "null",
   "and",
   "or",
-  "not"
+  "not",
+  ,
+  "break",
+  "continue"
 ]);
 var TWO_CHAR_OPS = /* @__PURE__ */ new Set(["==", "!=", "<=", ">=", "&&", "||"]);
 var ONE_CHAR_OPS = /* @__PURE__ */ new Set(["+", "-", "*", "/", "%", "<", ">", "=", "!"]);
@@ -81,7 +86,7 @@ function tokenize(source) {
   const tokens = [];
   const length = source.length;
   let i = 0;
-  let line = 1;
+  let line2 = 1;
   let col = 1;
   let bracketDepth = 0;
   const push = (type, value, l, c) => tokens.push({ type, value, line: l, col: c });
@@ -94,8 +99,8 @@ function tokenize(source) {
     }
     if (ch === "\n") {
       const last = tokens[tokens.length - 1];
-      if (bracketDepth === 0 && last && last.type !== "NEWLINE") push("NEWLINE", "\n", line, col);
-      line += 1;
+      if (bracketDepth === 0 && last && last.type !== "NEWLINE") push("NEWLINE", "\n", line2, col);
+      line2 += 1;
       col = 1;
       i += 1;
       continue;
@@ -108,7 +113,7 @@ function tokenize(source) {
       continue;
     }
     if (ch === '"' || ch === "'") {
-      const startLine = line;
+      const startLine = line2;
       const startCol = col;
       const quote = ch;
       let value = "";
@@ -143,7 +148,7 @@ function tokenize(source) {
       continue;
     }
     if (isDigit(ch)) {
-      const startLine = line;
+      const startLine = line2;
       const startCol = col;
       let raw = "";
       while (i < length && isDigit(source[i])) {
@@ -165,7 +170,7 @@ function tokenize(source) {
       continue;
     }
     if (isIdentStart(ch)) {
-      const startLine = line;
+      const startLine = line2;
       const startCol = col;
       let word = "";
       while (i < length && isIdentPart(source[i])) {
@@ -178,13 +183,13 @@ function tokenize(source) {
     }
     const two = source.substr(i, 2);
     if (TWO_CHAR_OPS.has(two)) {
-      push("OP", two, line, col);
+      push("OP", two, line2, col);
       i += 2;
       col += 2;
       continue;
     }
     if (ONE_CHAR_OPS.has(ch)) {
-      push("OP", ch, line, col);
+      push("OP", ch, line2, col);
       i += 1;
       col += 1;
       continue;
@@ -192,14 +197,14 @@ function tokenize(source) {
     if (PUNCTUATION.has(ch)) {
       if (ch === "(" || ch === "[") bracketDepth += 1;
       if ((ch === ")" || ch === "]") && bracketDepth > 0) bracketDepth -= 1;
-      push("PUNCT", ch, line, col);
+      push("PUNCT", ch, line2, col);
       i += 1;
       col += 1;
       continue;
     }
-    throw new OmlangError(`Unexpected character '${ch}'`, { line, col }, "Syntax");
+    throw new OmlangError(`Unexpected character '${ch}'`, { line: line2, col }, "Syntax");
   }
-  push("EOF", "", line, col);
+  push("EOF", "", line2, col);
   return tokens;
 }
 
@@ -275,6 +280,10 @@ var Parser = class {
           return this.parseFunc();
         case "return":
           return this.parseReturn();
+        case "break":
+          return { type: "Break", token: this.next() };
+        case "continue":
+          return { type: "Continue", token: this.next() };
         case "throw":
           return this.parseThrow();
         case "try":
@@ -363,6 +372,11 @@ var Parser = class {
   parseFunc() {
     const token = this.next();
     const nameToken = this.expect("IDENT", void 0, "Expected a function name after 'func'");
+    const params = this.isPunct("(") ? this.parenthesisedParams() : this.bareParams();
+    const body = this.parseBlock();
+    return { type: "FuncDecl", name: nameToken.value, params, body, token };
+  }
+  parenthesisedParams() {
     this.expect("PUNCT", "(", "Expected '(' after the function name");
     const params = [];
     if (!this.isPunct(")")) {
@@ -372,8 +386,28 @@ var Parser = class {
       } while (this.eat("PUNCT", ","));
     }
     this.expect("PUNCT", ")", "Expected ')' after the parameters");
-    const body = this.parseBlock();
-    return { type: "FuncDecl", name: nameToken.value, params, body, token };
+    return params;
+  }
+  bareParams() {
+    const params = [];
+    if (this.isPunct("{")) return params;
+    do {
+      const param = this.expect("IDENT", void 0, "Expected a parameter name");
+      params.push(param.value);
+    } while (this.eat("PUNCT", ","));
+    return params;
+  }
+  /** Can the next token begin a bare argument list? */
+  startsArgument() {
+    const token = this.peek();
+    if (token.type === "NUMBER" || token.type === "STRING" || token.type === "IDENT") return true;
+    if (token.type === "KEYWORD" && ["true", "false", "null", "data"].includes(token.value)) return true;
+    return false;
+  }
+  bareArguments() {
+    const args = [this.parseExpression()];
+    while (this.eat("PUNCT", ",")) args.push(this.parseExpression());
+    return args;
   }
   parseReturn() {
     const token = this.next();
@@ -423,6 +457,14 @@ var Parser = class {
   parseAssignmentOrExpression() {
     const start = this.peek();
     const expr = this.parseExpression();
+    if (this.isPunct(",") && expr.type === "Var") {
+      const targets = [expr];
+      while (this.eat("PUNCT", ",")) targets.push(this.parseExpression());
+      const eq = this.expect("OP", "=", "Expected '=' after the names");
+      const values = [this.parseExpression()];
+      while (this.eat("PUNCT", ",")) values.push(this.parseExpression());
+      return { type: "MultiAssign", targets, values, token: eq };
+    }
     if (this.isOp("=")) {
       const eq = this.next();
       if (expr.type !== "Var" && expr.type !== "Index" && expr.type !== "Member") {
@@ -441,8 +483,8 @@ var Parser = class {
     let left = this.parseAnd();
     while (this.isOp("||") || this.isKeyword("or")) {
       const token = this.next();
-      const right = this.parseAnd();
-      left = { type: "Binary", op: token.value === "or" ? "||" : token.value, left, right, token };
+      const right2 = this.parseAnd();
+      left = { type: "Binary", op: token.value === "or" ? "||" : token.value, left, right: right2, token };
     }
     return left;
   }
@@ -450,8 +492,8 @@ var Parser = class {
     let left = this.parseEquality();
     while (this.isOp("&&") || this.isKeyword("and")) {
       const token = this.next();
-      const right = this.parseEquality();
-      left = { type: "Binary", op: token.value === "and" ? "&&" : token.value, left, right, token };
+      const right2 = this.parseEquality();
+      left = { type: "Binary", op: token.value === "and" ? "&&" : token.value, left, right: right2, token };
     }
     return left;
   }
@@ -459,8 +501,8 @@ var Parser = class {
     let left = this.parseComparison();
     while (this.isOp("==") || this.isOp("!=")) {
       const token = this.next();
-      const right = this.parseComparison();
-      left = { type: "Binary", op: token.value, left, right, token };
+      const right2 = this.parseComparison();
+      left = { type: "Binary", op: token.value, left, right: right2, token };
     }
     return left;
   }
@@ -468,8 +510,8 @@ var Parser = class {
     let left = this.parseAdditive();
     while (this.isOp("<") || this.isOp(">") || this.isOp("<=") || this.isOp(">=")) {
       const token = this.next();
-      const right = this.parseAdditive();
-      left = { type: "Binary", op: token.value, left, right, token };
+      const right2 = this.parseAdditive();
+      left = { type: "Binary", op: token.value, left, right: right2, token };
     }
     return left;
   }
@@ -477,8 +519,8 @@ var Parser = class {
     let left = this.parseMultiplicative();
     while (this.isOp("+") || this.isOp("-")) {
       const token = this.next();
-      const right = this.parseMultiplicative();
-      left = { type: "Binary", op: token.value, left, right, token };
+      const right2 = this.parseMultiplicative();
+      left = { type: "Binary", op: token.value, left, right: right2, token };
     }
     return left;
   }
@@ -486,8 +528,8 @@ var Parser = class {
     let left = this.parseUnary();
     while (this.isOp("*") || this.isOp("/") || this.isOp("%")) {
       const token = this.next();
-      const right = this.parseUnary();
-      left = { type: "Binary", op: token.value, left, right, token };
+      const right2 = this.parseUnary();
+      left = { type: "Binary", op: token.value, left, right: right2, token };
     }
     return left;
   }
@@ -502,6 +544,9 @@ var Parser = class {
   }
   parsePostfix() {
     let expr = this.parsePrimary();
+    if (expr.type === "Var" && this.startsArgument()) {
+      expr = { type: "Call", callee: expr, args: this.bareArguments(), token: expr.token };
+    }
     for (; ; ) {
       if (this.isPunct("(")) {
         const token = this.next();
@@ -572,6 +617,13 @@ var Parser = class {
     if (this.isPunct("[")) {
       return this.parseList();
     }
+    if (token.type === "KEYWORD") {
+      throw new OmlangError(
+        `'${token.value}' is a reserved word and cannot be used as a name here`,
+        token,
+        "Syntax"
+      );
+    }
     const shown = token.type === "NEWLINE" ? "end of line" : token.value === "" ? "end of file" : token.value;
     throw new OmlangError(`Unexpected token '${shown}'`, token, "Syntax");
   }
@@ -601,6 +653,13 @@ var Parser = class {
   }
   parseDict() {
     const token = this.next();
+    if (!this.isPunct("{")) {
+      throw new OmlangError(
+        "'data' is a reserved word and cannot be used as a variable name",
+        token,
+        "Syntax"
+      );
+    }
     this.expect("PUNCT", "{", "Expected '{' after 'data'");
     const pairs = [];
     this.skipNewlines();
@@ -868,9 +927,9 @@ var std = {
     }
     return null;
   },
-  clear: (color) => {
+  clear: (color2) => {
     const scene = resetScene();
-    scene.ops.push({ op: "clear", args: [typeof color === "string" ? color : null] });
+    scene.ops.push({ op: "clear", args: [typeof color2 === "string" ? color2 : null] });
     return null;
   },
   color: (value) => {
@@ -893,41 +952,286 @@ var std = {
     pushOp("text", [String(value), Number(x) || 0, Number(y) || 0]);
     return null;
   },
+  fixed: (value, places = 2) => {
+    const count = Math.max(0, Math.min(20, Math.trunc(places ?? 2)));
+    return Number(value).toFixed(count);
+  },
+  copy: (value) => {
+    if (Array.isArray(value)) return value.slice();
+    if (value && typeof value === "object") return { ...value };
+    return value;
+  },
   now: () => Date.now(),
   sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 };
 
-// lib/omlang/Modules.js
+// lib/omlang/Charts.js
+var DEFAULT_INK = "#58a6ff";
+var AXIS_INK = "#8b949e";
+var MARGIN_LEFT = 44;
+var MARGIN_BOTTOM = 30;
+var MARGIN_TOP = 18;
+var MARGIN_RIGHT = 16;
 var fn = (name, call) => ({ [BUILTIN]: true, name, fn: call });
+var round2 = (value) => Math.round(value * 100) / 100;
+var numbers = (values) => Array.isArray(values) ? values.filter((v) => typeof v === "number" && Number.isFinite(v)) : [];
+function plotBox(scene) {
+  return [
+    MARGIN_LEFT,
+    MARGIN_TOP,
+    Math.max(1, scene.width - MARGIN_LEFT - MARGIN_RIGHT),
+    Math.max(1, scene.height - MARGIN_TOP - MARGIN_BOTTOM)
+  ];
+}
+function scale(value, lo, hi, start, length) {
+  if (hi === lo) return start;
+  return start + (value - lo) / (hi - lo) * length;
+}
+function niceStep(span, targetTicks = 4) {
+  if (span <= 0) return 1;
+  const rough = span / Math.max(1, targetTicks);
+  const magnitude = 10 ** Math.floor(Math.log10(rough));
+  for (const factor of [1, 2, 5, 10]) {
+    if (factor * magnitude >= rough) return factor * magnitude;
+  }
+  return 10 * magnitude;
+}
+function ticks(lo, hi, target = 4) {
+  const step = niceStep(hi - lo, target);
+  if (step <= 0) return [lo];
+  let start = step * Math.trunc(lo / step);
+  if (start > lo) start -= step;
+  const out = [];
+  let value = start;
+  let guard = 0;
+  while (value <= hi + step * 0.5 && guard < 200) {
+    if (value >= lo - step * 0.5) out.push(Number(value.toFixed(10)));
+    value += step;
+    guard += 1;
+  }
+  return out;
+}
+var trim = (value) => Number.isInteger(value) ? String(value) : String(value);
+function frame(values, ink) {
+  const scene = currentScene();
+  const [left, top, width, height] = plotBox(scene);
+  const lo = values.length ? Math.min(...values) : 0;
+  let hi = values.length ? Math.max(...values) : 1;
+  if (hi === lo) hi = lo + 1;
+  pushOp("color", [AXIS_INK]);
+  pushOp("line", [left, top, left, top + height]);
+  pushOp("line", [left, top + height, left + width, top + height]);
+  for (const tick of ticks(lo, hi)) {
+    const y = scale(tick, lo, hi, top + height, -height);
+    pushOp("line", [left - 4, y, left, y]);
+    pushOp("text", [trim(tick), left - 8, y - 7, "right"]);
+  }
+  pushOp("color", [ink]);
+  return { left, top, width, height, lo, hi };
+}
+function bar(values, ink = DEFAULT_INK) {
+  const data = numbers(values);
+  if (!data.length) return null;
+  const { left, top, width, height, lo, hi } = frame(data, ink);
+  const slot = width / data.length;
+  const barWidth = Math.max(1, slot * 0.7);
+  const baseline = top + height;
+  data.forEach((value, index) => {
+    const x = left + slot * index + (slot - barWidth) / 2;
+    const y = scale(value, lo, hi, baseline, -height);
+    pushOp("rect", [round2(x), round2(y), round2(barWidth), round2(baseline - y)]);
+  });
+  return null;
+}
+function line(values, ink = DEFAULT_INK) {
+  const data = numbers(values);
+  if (data.length < 2) return null;
+  const { left, top, width, height, lo, hi } = frame(data, ink);
+  const step = width / (data.length - 1);
+  const points = data.map((value, index) => [
+    left + step * index,
+    scale(value, lo, hi, top + height, -height)
+  ]);
+  for (let i = 0; i < points.length - 1; i += 1) {
+    const [x1, y1] = points[i];
+    const [x2, y2] = points[i + 1];
+    pushOp("line", [round2(x1), round2(y1), round2(x2), round2(y2)]);
+  }
+  return null;
+}
+function scatter(xs, ys, ink = DEFAULT_INK, radius = 4) {
+  let dataX = numbers(xs);
+  let dataY = numbers(ys);
+  const count = Math.min(dataX.length, dataY.length);
+  if (!count) return null;
+  dataX = dataX.slice(0, count);
+  dataY = dataY.slice(0, count);
+  const { left, top, width, height, lo, hi } = frame(dataY, ink);
+  const lowX = Math.min(...dataX);
+  let highX = Math.max(...dataX);
+  if (lowX === highX) highX = lowX + 1;
+  for (let i = 0; i < count; i += 1) {
+    const x = scale(dataX[i], lowX, highX, left, width);
+    const y = scale(dataY[i], lo, hi, top + height, -height);
+    pushOp("circle", [round2(x), round2(y), radius]);
+  }
+  return null;
+}
+var CHART = {
+  bar: fn("chart.bar", bar),
+  line: fn("chart.line", line),
+  scatter: fn("chart.scatter", scatter)
+};
+
+// lib/omlang/Turtle.js
+var DEFAULT_INK2 = "#58a6ff";
+var START_OFFSET = 24;
+var state = {
+  scene: null,
+  x: 0,
+  y: 0,
+  heading: 0,
+  pen: true,
+  ink: DEFAULT_INK2
+};
+var fn2 = (name, call) => ({ [BUILTIN]: true, name, fn: call });
+var round22 = (value) => Math.round(value * 100) / 100;
 var isNum = (value) => typeof value === "number" && Number.isFinite(value);
-var roundHalfUp = (value) => value >= 0 ? Math.floor(value + 0.5) : Math.ceil(value - 0.5);
+function home() {
+  const scene = currentScene();
+  if (state.scene === scene) return scene;
+  state.scene = scene;
+  state.x = START_OFFSET;
+  state.y = scene.height - START_OFFSET;
+  state.heading = 0;
+  state.pen = true;
+  state.ink = DEFAULT_INK2;
+  return scene;
+}
+function forward(distance) {
+  home();
+  if (!isNum(distance)) return null;
+  const radians = state.heading * Math.PI / 180;
+  const x0 = state.x;
+  const y0 = state.y;
+  const x1 = x0 + Math.cos(radians) * distance;
+  const y1 = y0 - Math.sin(radians) * distance;
+  if (state.pen) {
+    pushOp("color", [state.ink]);
+    pushOp("line", [round22(x0), round22(y0), round22(x1), round22(y1)]);
+  }
+  state.x = x1;
+  state.y = y1;
+  return null;
+}
+function back(distance) {
+  return forward(isNum(distance) ? -distance : 0);
+}
+function turn(degrees) {
+  home();
+  if (isNum(degrees)) state.heading = ((state.heading + degrees) % 360 + 360) % 360;
+  return null;
+}
+function right(degrees) {
+  return turn(isNum(degrees) ? -degrees : 0);
+}
+function penUp() {
+  home();
+  state.pen = false;
+  return null;
+}
+function penDown() {
+  home();
+  state.pen = true;
+  return null;
+}
+function color(value) {
+  home();
+  if (typeof value === "string") state.ink = value;
+  return null;
+}
+function go(x, y) {
+  home();
+  if (isNum(x) && isNum(y)) {
+    state.x = x;
+    state.y = y;
+  }
+  return null;
+}
+function lineTo(x, y) {
+  home();
+  if (!isNum(x) || !isNum(y)) return null;
+  const x0 = state.x;
+  const y0 = state.y;
+  if (state.pen) {
+    pushOp("color", [state.ink]);
+    pushOp("line", [round22(x0), round22(y0), round22(x), round22(y)]);
+  }
+  state.x = x;
+  state.y = y;
+  return null;
+}
+function position() {
+  home();
+  return [state.x, state.y];
+}
+function heading() {
+  home();
+  return state.heading;
+}
+var TURTLE = {
+  forward: fn2("turtle.forward", forward),
+  back: fn2("turtle.back", back),
+  turn: fn2("turtle.turn", turn),
+  right: fn2("turtle.right", right),
+  pen_up: fn2("turtle.pen_up", penUp),
+  pen_down: fn2("turtle.pen_down", penDown),
+  color: fn2("turtle.color", color),
+  go: fn2("turtle.go", go),
+  line_to: fn2("turtle.line_to", lineTo),
+  position: fn2("turtle.position", position),
+  heading: fn2("turtle.heading", heading)
+};
+
+// lib/omlang/Modules.js
+var fn3 = (name, call) => ({ [BUILTIN]: true, name, fn: call });
+var isNum2 = (value) => typeof value === "number" && Number.isFinite(value);
+var roundHalfUp = (value, places = null) => {
+  if (places === null || places === void 0) {
+    return value >= 0 ? Math.floor(value + 0.5) : Math.ceil(value - 0.5);
+  }
+  const factor = 10 ** Math.max(0, Math.min(20, Math.trunc(places)));
+  return Math.round(value * factor) / factor;
+};
+var percentOf = (part, whole) => whole ? part / whole * 100 : 0;
 var compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 var MATH = {
   pi: Math.PI,
   e: Math.E,
-  sqrt: fn("math.sqrt", (n) => Math.sqrt(n)),
-  abs: fn("math.abs", (n) => isNum(n) ? Math.abs(n) : n),
-  floor: fn("math.floor", (n) => Math.floor(n)),
-  ceil: fn("math.ceil", (n) => Math.ceil(n)),
-  round: fn("math.round", roundHalfUp),
-  sin: fn("math.sin", (n) => Math.sin(n)),
-  cos: fn("math.cos", (n) => Math.cos(n)),
-  tan: fn("math.tan", (n) => Math.tan(n)),
-  log: fn("math.log", (n) => Math.log(n)),
-  exp: fn("math.exp", (n) => Math.exp(n)),
-  pow: fn("math.pow", (a, b) => a ** b),
-  min: fn("math.min", (...args) => args.length ? Math.min(...args) : 0),
-  max: fn("math.max", (...args) => args.length ? Math.max(...args) : 0)
+  sqrt: fn3("math.sqrt", (n) => Math.sqrt(n)),
+  abs: fn3("math.abs", (n) => isNum2(n) ? Math.abs(n) : n),
+  floor: fn3("math.floor", (n) => Math.floor(n)),
+  ceil: fn3("math.ceil", (n) => Math.ceil(n)),
+  round: fn3("math.round", roundHalfUp),
+  percent: fn3("math.percent", percentOf),
+  sin: fn3("math.sin", (n) => Math.sin(n)),
+  cos: fn3("math.cos", (n) => Math.cos(n)),
+  tan: fn3("math.tan", (n) => Math.tan(n)),
+  log: fn3("math.log", (n) => Math.log(n)),
+  exp: fn3("math.exp", (n) => Math.exp(n)),
+  pow: fn3("math.pow", (a, b) => a ** b),
+  min: fn3("math.min", (...args) => args.length ? Math.min(...args) : 0),
+  max: fn3("math.max", (...args) => args.length ? Math.max(...args) : 0)
 };
 var RANDOM = {
-  random: fn("random.random", () => Math.random()),
-  int: fn("random.int", (a, b) => {
+  random: fn3("random.random", () => Math.random()),
+  int: fn3("random.int", (a, b) => {
     const low = Math.ceil(a);
     const high = Math.floor(b);
     return low + Math.floor(Math.random() * (high - low + 1));
   }),
-  choice: fn("random.choice", (items) => Array.isArray(items) && items.length ? items[Math.floor(Math.random() * items.length)] : null),
-  shuffle: fn("random.shuffle", (items) => {
+  choice: fn3("random.choice", (items) => Array.isArray(items) && items.length ? items[Math.floor(Math.random() * items.length)] : null),
+  shuffle: fn3("random.shuffle", (items) => {
     if (!Array.isArray(items)) return items;
     const copy = items.slice();
     for (let i = copy.length - 1; i > 0; i -= 1) {
@@ -938,16 +1242,16 @@ var RANDOM = {
   })
 };
 var STRING = {
-  upper: fn("string.upper", (text) => typeof text === "string" ? text.toUpperCase() : text),
-  lower: fn("string.lower", (text) => typeof text === "string" ? text.toLowerCase() : text),
-  trim: fn("string.trim", (text) => typeof text === "string" ? text.trim() : text),
-  split: fn("string.split", (text, sep = " ") => typeof text === "string" ? text.split(sep) : [text]),
-  join: fn("string.join", (items, sep = "") => Array.isArray(items) ? items.map(String).join(sep) : items),
-  replace: fn("string.replace", (text, old, next) => typeof text === "string" && old ? text.split(old).join(String(next)) : text),
-  contains: fn("string.contains", (text, part) => typeof text === "string" ? text.includes(part) : false),
-  startsWith: fn("string.startsWith", (text, part) => typeof text === "string" ? text.startsWith(part) : false),
-  endsWith: fn("string.endsWith", (text, part) => typeof text === "string" ? text.endsWith(part) : false),
-  chars: fn("string.chars", (text) => typeof text === "string" ? [...text] : [])
+  upper: fn3("string.upper", (text) => typeof text === "string" ? text.toUpperCase() : text),
+  lower: fn3("string.lower", (text) => typeof text === "string" ? text.toLowerCase() : text),
+  trim: fn3("string.trim", (text) => typeof text === "string" ? text.trim() : text),
+  split: fn3("string.split", (text, sep = " ") => typeof text === "string" ? text.split(sep) : [text]),
+  join: fn3("string.join", (items, sep = "") => Array.isArray(items) ? items.map(String).join(sep) : items),
+  replace: fn3("string.replace", (text, old, next) => typeof text === "string" && old ? text.split(old).join(String(next)) : text),
+  contains: fn3("string.contains", (text, part) => typeof text === "string" ? text.includes(part) : false),
+  startsWith: fn3("string.startsWith", (text, part) => typeof text === "string" ? text.startsWith(part) : false),
+  endsWith: fn3("string.endsWith", (text, part) => typeof text === "string" ? text.endsWith(part) : false),
+  chars: fn3("string.chars", (text) => typeof text === "string" ? [...text] : [])
 };
 var range = (...args) => {
   let start = 0;
@@ -971,20 +1275,29 @@ var range = (...args) => {
   return out;
 };
 var LIST = {
-  len: fn("list.len", (items) => Array.isArray(items) || typeof items === "string" ? items.length : 0),
-  push: fn("list.push", (items, value) => Array.isArray(items) ? [...items, value] : [value]),
-  pop: fn("list.pop", (items) => Array.isArray(items) && items.length ? items.slice(0, -1) : items),
-  sort: fn("list.sort", (items) => Array.isArray(items) ? items.slice().sort(compare) : items),
-  reverse: fn("list.reverse", (items) => Array.isArray(items) ? items.slice().reverse() : items),
-  sum: fn("list.sum", (items) => {
+  len: fn3("list.len", (items) => Array.isArray(items) || typeof items === "string" ? items.length : 0),
+  push: fn3("list.push", (items, value) => Array.isArray(items) ? [...items, value] : [value]),
+  pop: fn3("list.pop", (items) => Array.isArray(items) && items.length ? items.slice(0, -1) : items),
+  sort: fn3("list.sort", (items) => Array.isArray(items) ? items.slice().sort(compare) : items),
+  reverse: fn3("list.reverse", (items) => Array.isArray(items) ? items.slice().reverse() : items),
+  sum: fn3("list.sum", (items) => {
     if (!Array.isArray(items)) return 0;
-    return items.every(isNum) ? items.reduce((total, n) => total + n, 0) : 0;
+    return items.every(isNum2) ? items.reduce((total, n) => total + n, 0) : 0;
   }),
-  range: fn("list.range", range),
-  index: fn("list.index", (items, value) => Array.isArray(items) ? items.indexOf(value) : -1),
-  contains: fn("list.contains", (items, value) => Array.isArray(items) ? items.includes(value) : false)
+  range: fn3("list.range", range),
+  index: fn3("list.index", (items, value) => Array.isArray(items) ? items.indexOf(value) : -1),
+  contains: fn3("list.contains", (items, value) => Array.isArray(items) ? items.includes(value) : false)
 };
-var MODULES = { math: MATH, random: RANDOM, string: STRING, list: LIST };
+var MODULES = {
+  math: MATH,
+  random: RANDOM,
+  string: STRING,
+  list: LIST,
+  chitra: CHART,
+  lekha: TURTLE,
+  chart: CHART,
+  turtle: TURTLE
+};
 function resolveModule(path) {
   const base = String(path).replace(/\\/g, "/").split("/").pop();
   const name = base.endsWith(".om") ? base.slice(0, -3) : base;
@@ -1141,6 +1454,14 @@ var Interpreter = class {
         this.assignTo(node.target, value, env);
         return;
       }
+      case "MultiAssign": {
+        const values = node.values.map((value) => this.evalExpr(value, env));
+        while (values.length < node.targets.length) values.push(null);
+        for (let i = node.targets.length - 1; i >= 0; i -= 1) {
+          this.assignTo(node.targets[i], values[i], env);
+        }
+        return;
+      }
       case "ExprStatement": {
         this.evalExpr(node.expr, env);
         return;
@@ -1155,10 +1476,32 @@ var Interpreter = class {
         if (node.elseBody) this.execBlock(node.elseBody, env);
         return;
       }
+      case "Break": {
+        if (!this.loopDepth) {
+          throw new OmlangError("'break' is only allowed inside a loop", node.token, "Syntax");
+        }
+        throw { __loop: "break" };
+      }
+      case "Continue": {
+        if (!this.loopDepth) {
+          throw new OmlangError("'continue' is only allowed inside a loop", node.token, "Syntax");
+        }
+        throw { __loop: "continue" };
+      }
       case "While": {
-        while (isTruthy(this.evalExpr(node.condition, env))) {
-          this.tick(node.token);
-          this.execBlock(node.body, env);
+        this.loopDepth = (this.loopDepth || 0) + 1;
+        try {
+          while (isTruthy(this.evalExpr(node.condition, env))) {
+            this.tick(node.token);
+            try {
+              this.execBlock(node.body, env);
+            } catch (signal) {
+              if (signal && signal.__loop === "break") break;
+              if (!(signal && signal.__loop === "continue")) throw signal;
+            }
+          }
+        } finally {
+          this.loopDepth -= 1;
         }
         return;
       }
@@ -1168,10 +1511,20 @@ var Interpreter = class {
         if (typeof from !== "number" || typeof to !== "number") {
           throw new OmlangError("The for loop needs a start and an end number", node.token, "Runtime");
         }
-        for (let i = from; i <= to; i += 1) {
-          this.tick(node.token);
-          if (!env.assign(node.name, i)) env.define(node.name, i);
-          this.execBlock(node.body, env);
+        this.loopDepth = (this.loopDepth || 0) + 1;
+        try {
+          for (let i = from; i <= to; i += 1) {
+            this.tick(node.token);
+            if (!env.assign(node.name, i)) env.define(node.name, i);
+            try {
+              this.execBlock(node.body, env);
+            } catch (signal) {
+              if (signal && signal.__loop === "break") break;
+              if (!(signal && signal.__loop === "continue")) throw signal;
+            }
+          }
+        } finally {
+          this.loopDepth -= 1;
         }
         return;
       }
@@ -1192,7 +1545,7 @@ var Interpreter = class {
         } catch (error) {
           if (error instanceof ReturnSignal) throw error;
           if (!(error instanceof OmlangError)) throw error;
-          if (node.errorName) env.define(node.errorName, error.message);
+          if (node.errorName) env.define(node.errorName, error.raw ?? error.message);
           this.execBlock(node.handler, env);
         }
         return;
@@ -1206,10 +1559,20 @@ var Interpreter = class {
             "Runtime"
           );
         }
-        for (const item of source) {
-          this.tick(node.token);
-          if (!env.assign(node.name, item)) env.define(node.name, item);
-          this.execBlock(node.body, env);
+        this.loopDepth = (this.loopDepth || 0) + 1;
+        try {
+          for (const item of source) {
+            this.tick(node.token);
+            if (!env.assign(node.name, item)) env.define(node.name, item);
+            try {
+              this.execBlock(node.body, env);
+            } catch (signal) {
+              if (signal && signal.__loop === "break") break;
+              if (!(signal && signal.__loop === "continue")) throw signal;
+            }
+          }
+        } finally {
+          this.loopDepth -= 1;
         }
         return;
       }
@@ -1248,6 +1611,18 @@ var Interpreter = class {
     if (target.type === "Index") {
       const container = this.evalExpr(target.object, env);
       const index = this.evalExpr(target.index, env);
+      if (typeof container === "string" && target.object.type === "Var") {
+        if (typeof index !== "number" || !Number.isInteger(index)) {
+          throw new OmlangError("String index must be a whole number", target.token, "Runtime");
+        }
+        if (index < 0 || index >= container.length) {
+          throw new OmlangError(`Index ${index} is out of range for a string of length ${container.length}`, target.token, "Runtime");
+        }
+        const updated = container.slice(0, index) + String(value) + container.slice(index + 1);
+        const name = target.object.name;
+        if (!env.assign(name, updated)) env.define(name, updated);
+        return;
+      }
       if (Array.isArray(container)) {
         if (typeof index !== "number" || !Number.isInteger(index)) {
           throw new OmlangError("List index must be a whole number", target.token, "Runtime");
@@ -1397,45 +1772,45 @@ var Interpreter = class {
       return isTruthy(this.evalExpr(node.right, env));
     }
     const left = this.evalExpr(node.left, env);
-    const right = this.evalExpr(node.right, env);
-    if (isMatrix(left) || isMatrix(right)) {
-      return this.matrixArithmetic(node.op, left, right, node);
+    const right2 = this.evalExpr(node.right, env);
+    if (isMatrix(left) || isMatrix(right2)) {
+      return this.matrixArithmetic(node.op, left, right2, node);
     }
     switch (node.op) {
       case "+":
-        if (typeof left === "string" || typeof right === "string") {
-          return formatValue(left, 0) + formatValue(right, 0);
+        if (typeof left === "string" || typeof right2 === "string") {
+          return formatValue(left, 0) + formatValue(right2, 0);
         }
-        if (typeof left === "number" && typeof right === "number") return left + right;
-        throw new OmlangError(`Cannot add ${typeName(left)} and ${typeName(right)}`, node.token, "Runtime");
+        if (typeof left === "number" && typeof right2 === "number") return left + right2;
+        throw new OmlangError(`Cannot add ${typeName(left)} and ${typeName(right2)}`, node.token, "Runtime");
       case "-":
-        this.requireNumbers(left, right, node);
-        return left - right;
+        this.requireNumbers(left, right2, node);
+        return left - right2;
       case "*":
-        this.requireNumbers(left, right, node);
-        return left * right;
+        this.requireNumbers(left, right2, node);
+        return left * right2;
       case "/":
-        this.requireNumbers(left, right, node);
-        return left / right;
+        this.requireNumbers(left, right2, node);
+        return left / right2;
       case "%":
-        this.requireNumbers(left, right, node);
-        return left % right;
+        this.requireNumbers(left, right2, node);
+        return left % right2;
       case "==":
-        return this.equals(left, right);
+        return this.equals(left, right2);
       case "!=":
-        return !this.equals(left, right);
+        return !this.equals(left, right2);
       case "<":
       case ">":
       case "<=":
       case ">=": {
-        const comparable = typeof left === "number" && typeof right === "number" || typeof left === "string" && typeof right === "string";
+        const comparable = typeof left === "number" && typeof right2 === "number" || typeof left === "string" && typeof right2 === "string";
         if (!comparable) {
-          throw new OmlangError(`Cannot compare ${typeName(left)} with ${typeName(right)}`, node.token, "Runtime");
+          throw new OmlangError(`Cannot compare ${typeName(left)} with ${typeName(right2)}`, node.token, "Runtime");
         }
-        if (node.op === "<") return left < right;
-        if (node.op === ">") return left > right;
-        if (node.op === "<=") return left <= right;
-        return left >= right;
+        if (node.op === "<") return left < right2;
+        if (node.op === ">") return left > right2;
+        if (node.op === "<=") return left <= right2;
+        return left >= right2;
       }
       default:
         throw new OmlangError(`Unknown operator '${node.op}'`, node.token, "Runtime");
@@ -1446,35 +1821,35 @@ var Interpreter = class {
     if (Array.isArray(value)) return makeMatrix([value.slice()]);
     throw new OmlangError(`Cannot make a matrix from ${typeName(value)}`, token, "Runtime");
   }
-  matrixArithmetic(op, left, right, node) {
+  matrixArithmetic(op, left, right2, node) {
     if (op === "+" || op === "-") {
-      if (!isMatrix(left) || !isMatrix(right)) {
+      if (!isMatrix(left) || !isMatrix(right2)) {
         throw new OmlangError(
-          `Operator '${op}' needs two matrices, got ${typeName(left)} and ${typeName(right)}`,
+          `Operator '${op}' needs two matrices, got ${typeName(left)} and ${typeName(right2)}`,
           node.token,
           "Runtime"
         );
       }
-      if (!sameShape(left, right)) {
+      if (!sameShape(left, right2)) {
         throw new OmlangError(
-          `Matrix shapes do not match: ${shape(left).join("x")} and ${shape(right).join("x")}`,
+          `Matrix shapes do not match: ${shape(left).join("x")} and ${shape(right2).join("x")}`,
           node.token,
           "Runtime"
         );
       }
       const sign = op === "+" ? 1 : -1;
-      return makeMatrix(left.map((row, r) => row.map((cell, c) => cell + sign * right[r][c])));
+      return makeMatrix(left.map((row, r) => row.map((cell, c) => cell + sign * right2[r][c])));
     }
     if (op === "*") {
-      if (typeof left === "number" && isMatrix(right)) {
-        return makeMatrix(right.map((row) => row.map((cell) => left * cell)));
+      if (typeof left === "number" && isMatrix(right2)) {
+        return makeMatrix(right2.map((row) => row.map((cell) => left * cell)));
       }
-      if (isMatrix(left) && typeof right === "number") {
-        return makeMatrix(left.map((row) => row.map((cell) => cell * right)));
+      if (isMatrix(left) && typeof right2 === "number") {
+        return makeMatrix(left.map((row) => row.map((cell) => cell * right2)));
       }
-      if (isMatrix(left) && isMatrix(right)) {
+      if (isMatrix(left) && isMatrix(right2)) {
         const [rows, cols] = shape(left);
-        const [rightRows, rightCols] = shape(right);
+        const [rightRows, rightCols] = shape(right2);
         if (cols !== rightRows) {
           throw new OmlangError(
             `Cannot multiply a ${rows}x${cols} matrix by a ${rightRows}x${rightCols} matrix`,
@@ -1487,7 +1862,7 @@ var Interpreter = class {
           const outRow = [];
           for (let c = 0; c < rightCols; c += 1) {
             let total = 0;
-            for (let k = 0; k < cols; k += 1) total += left[r][k] * right[k][c];
+            for (let k = 0; k < cols; k += 1) total += left[r][k] * right2[k][c];
             outRow.push(total);
           }
           product.push(outRow);
@@ -1495,31 +1870,31 @@ var Interpreter = class {
         return makeMatrix(product);
       }
       throw new OmlangError(
-        `Operator '*' needs numbers or matrices, got ${typeName(left)} and ${typeName(right)}`,
+        `Operator '*' needs numbers or matrices, got ${typeName(left)} and ${typeName(right2)}`,
         node.token,
         "Runtime"
       );
     }
     throw new OmlangError(
-      `Operator '${op}' is not defined for ${typeName(left)} and ${typeName(right)}`,
+      `Operator '${op}' is not defined for ${typeName(left)} and ${typeName(right2)}`,
       node.token,
       "Runtime"
     );
   }
-  requireNumbers(left, right, node) {
-    if (typeof left !== "number" || typeof right !== "number") {
+  requireNumbers(left, right2, node) {
+    if (typeof left !== "number" || typeof right2 !== "number") {
       throw new OmlangError(
-        `Operator '${node.op}' needs numbers, got ${typeName(left)} and ${typeName(right)}`,
+        `Operator '${node.op}' needs numbers, got ${typeName(left)} and ${typeName(right2)}`,
         node.token,
         "Runtime"
       );
     }
   }
-  equals(left, right) {
-    if (left === right) return true;
-    if (left === null || right === null) return false;
-    if (typeof left !== typeof right) return false;
-    if (typeof left === "number" || typeof left === "string" || typeof left === "boolean") return left === right;
+  equals(left, right2) {
+    if (left === right2) return true;
+    if (left === null || right2 === null) return false;
+    if (typeof left !== typeof right2) return false;
+    if (typeof left === "number" || typeof left === "string" || typeof left === "boolean") return left === right2;
     return false;
   }
 };
@@ -1544,6 +1919,11 @@ var Checker = class {
         case "Assign":
           if (node.target.type === "Var") scope.add(node.target.name);
           break;
+        case "MultiAssign":
+          for (const target of node.targets) {
+            if (target.type === "Var") scope.add(target.name);
+          }
+          break;
         case "FuncDecl":
           scope.add(node.name);
           this.arities.set(node.name, node.params.length);
@@ -1551,6 +1931,7 @@ var Checker = class {
         case "For":
         case "ForIn":
           scope.add(node.name);
+          this.collect(node.body, scope);
           break;
         case "MatrixDecl":
           scope.add(node.name);
@@ -1764,6 +2145,28 @@ function runOmLang(code, options = {}) {
     };
   }
 }
+function checkSource(code) {
+  try {
+    check(parse(tokenize(code)));
+    return { ok: true };
+  } catch (error) {
+    if (error instanceof OmlangError) {
+      return {
+        ok: false,
+        error: {
+          message: error.raw ?? error.message,
+          line: error.line || 1,
+          col: error.col || 1,
+          kind: error.kind
+        }
+      };
+    }
+    if (error instanceof RangeError) {
+      return { ok: false, error: { message: "Program is nested too deeply to parse.", line: 1, col: 1, kind: "Limit" } };
+    }
+    throw error;
+  }
+}
 function loadModuleSource(source, options = {}) {
   const loader = options.loadModule || createModuleLoader(options.resolveModule);
   const ast = parse(tokenize(source));
@@ -1772,6 +2175,7 @@ function loadModuleSource(source, options = {}) {
 }
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
+  checkSource,
   createModuleLoader,
   loadModuleSource,
   runOmLang

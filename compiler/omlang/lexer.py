@@ -5,7 +5,7 @@ from .errors import OmLangError
 KEYWORDS = {
     "show", "if", "maybe", "otherwise", "while", "for", "to",
     "func", "return", "throw", "try", "except", "data", "matrix", "else", "in", "use", "from", "import",
-    "true", "false", "null", "and", "or", "not",
+    "true", "false", "null", "and", "or", "not", "break", "continue",
 }
 
 TWO_CHAR_OPS = {"==", "!=", "<=", ">=", "&&", "||"}
