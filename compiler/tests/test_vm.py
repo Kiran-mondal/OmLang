@@ -675,5 +675,33 @@ class TestTupleSwapAndStrings(unittest.TestCase):
         self.assertEqual(run("x = [1, 2]\nx[0] = 99\nshow x"), "[99, 2]")
 
 
+class TestBreakAndContinue(unittest.TestCase):
+    def test_break_leaves_the_loop(self):
+        code = "for i = 1 to 10 {\n  if i == 3 {\n    break\n  }\n  show i\n}"
+        self.assertEqual(run(code), "1\n2")
+
+    def test_continue_skips_one_turn(self):
+        code = "for i = 1 to 4 {\n  if i == 2 {\n    continue\n  }\n  show i\n}"
+        self.assertEqual(run(code), "1\n3\n4")
+
+    def test_break_in_a_while(self):
+        code = "n = 0\nwhile n < 10 {\n  n = n + 1\n  if n == 3 {\n    break\n  }\n}\nshow n"
+        self.assertEqual(run(code), "3")
+
+    def test_break_in_a_for_in(self):
+        code = "for item in [1, 2, 3, 4] {\n  if item == 3 {\n    break\n  }\n  show item\n}"
+        self.assertEqual(run(code), "1\n2")
+
+    def test_nested_loops_break_only_the_inner_one(self):
+        code = ("for i = 1 to 2 {\n  for j = 1 to 5 {\n    if j == 2 {\n      break\n"
+                "    }\n    show i * 10 + j\n  }\n}")
+        self.assertEqual(run(code), "11\n21")
+
+    def test_break_outside_a_loop_is_a_syntax_error(self):
+        with self.assertRaises(OmLangError) as caught:
+            run("break")
+        self.assertIn("only allowed inside a loop", str(caught.exception))
+
+
 if __name__ == "__main__":
     unittest.main()
