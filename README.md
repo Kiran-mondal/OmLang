@@ -154,6 +154,44 @@ say nothing               // null
 | `craft` | `func` | | `take` | `from` |
 | `give` | `return` | | `yes` / `no` / `nothing` | `true` / `false` / `null` |
 
+### Where these words come from
+
+None of OmLang's words is new to programming — each one already means the same
+thing in a language you know. This table is the honest comparison, so you can
+see what a word does here and what it does elsewhere.
+
+| OmLang | Python | JavaScript | What it does |
+| --- | --- | --- | --- |
+| `say` | `print()` | `console.log()` | print a value |
+| `when` | `if` | `if` | a condition |
+| `elsewhen` | `elif` | `else if` | another condition |
+| `otherwise` | `else` | `else` | the fallback |
+| `loop` | `while` | `while` | repeat while true |
+| `repeat i = 1 to 5` | `for i in range(1, 6)` | `for (let i = 1; i <= 5; i++)` | counting loop |
+| `each x in list` | `for x in list` | `for (const x of list)` | walk a list |
+| `craft` | `def` | `function` | define a function |
+| `give` | `return` | `return` | return a value |
+| `halt` | `break` | `break` | leave the loop |
+| `skip` | `continue` | `continue` | next turn |
+| `fling` | `raise` | `throw` | raise an error |
+| `guard` / `oops` | `try` / `except` | `try` / `catch` | handle an error |
+| `record` | `dict` | object literal | a record |
+| `grid` | a NumPy array | an array of arrays | a matrix |
+| `bring "math"` | `import math` | `import * as math` | load a module |
+| `take x from "math"` | `from math import x` | `import { x } from` | one name from a module |
+| `yes` / `no` | `True` / `False` | `true` / `false` | booleans |
+| `nothing` | `None` | `null` | the empty value |
+| `and` `or` `not` | `and` `or` `not` | `&&`, `\|\|`, `!` | logic |
+
+Two things worth noticing in that table:
+
+- **`and`, `or`, `not` are the same words as Python's.** They are the only
+  keywords left that read identically to another language, because no better
+  short word exists for them.
+- **`grid` has no direct equivalent** in either comparison language. A matrix
+  with `|` between rows and built-in `determinant` is the one thing OmLang does
+  that neither of them does without a library.
+
 ### Values and output
 
 ```omlang
