@@ -22,9 +22,31 @@ implementations disagree with it, the implementations are wrong.
   `9007199254740992`.
 - **Strings** are double-quoted, with `\"`, `\\`, `\n` and `\t` escapes.
 - **Names** start with a letter or `_` and continue with letters, digits or `_`.
-- **Keywords** (reserved, cannot be names):
-  `show if maybe otherwise else while for to in func return break continue
-  throw try except data matrix use from import true false null and or not`
+- **Keywords** (reserved, cannot be names). OmLang's own words come first; the
+  familiar word after the slash still works, so older programs keep running:
+
+  | OmLang | also accepted | meaning |
+  | --- | --- | --- |
+  | `say` | `show` | print |
+  | `when` | `if` | condition |
+  | `elsewhen` | `maybe` | else if |
+  | `otherwise` | `else` | else |
+  | `loop` | `while` | loop while true |
+  | `repeat` | `for` | counting loop |
+  | `each` | `for` | loop over a list |
+  | `craft` | `func` | define a function |
+  | `give` | `return` | return |
+  | `halt` | `break` | leave the loop |
+  | `skip` | `continue` | next turn |
+  | `fling` | `throw` | raise an error |
+  | `guard` / `oops` | `try` / `except` | handle an error |
+  | `record` | `data` | a record |
+  | `grid` | `matrix` | a matrix |
+  | `bring` | `use` | load a module |
+  | `take` | `from` | named import |
+  | `yes` / `no` | `true` / `false` | booleans |
+  | `nothing` | `null` | the empty value |
+  | `and` `or` `not` `to` `in` | — | unchanged |
 - **Operators:** `+ - * / %` `== != < <= > >=` `and or not` `=` `[ ] ( ) { } , .`
 
 ## 3. Values

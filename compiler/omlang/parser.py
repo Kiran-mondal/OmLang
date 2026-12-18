@@ -68,18 +68,32 @@ class _Parser:
         if tok["type"] == "KEYWORD":
             handler = {
                 "show": self.show,
+                "say": self.show,
                 "if": self.if_stmt,
+                "when": self.if_stmt,
                 "while": self.while_stmt,
+                "loop": self.while_stmt,
                 "for": self.for_stmt,
+                "each": self.for_stmt,
+                "repeat": self.for_stmt,
                 "func": self.func_decl,
+                "craft": self.func_decl,
                 "return": self.return_stmt,
+                "give": self.return_stmt,
                 "break": self.break_stmt,
+                "halt": self.break_stmt,
                 "continue": self.continue_stmt,
+                "skip": self.continue_stmt,
                 "throw": self.throw_stmt,
+                "fling": self.throw_stmt,
                 "try": self.try_stmt,
+                "guard": self.try_stmt,
                 "matrix": self.matrix_decl,
+                "grid": self.matrix_decl,
                 "use": self.use_stmt,
+                "bring": self.use_stmt,
                 "from": self.from_import,
+                "take": self.from_import,
             }.get(tok["value"])
             if handler:
                 return handler()
@@ -109,7 +123,7 @@ class _Parser:
         # is accepted so newcomers are not punished for typing what they know.
         while True:
             self.skip_newlines()
-            if self.is_keyword("maybe"):
+            if self.is_keyword("maybe") or self.is_keyword("elsewhen"):
                 self.advance()
             elif self.is_keyword("else") and not self._next_is_brace():
                 self.advance()
@@ -203,7 +217,10 @@ class _Parser:
         tok = self.advance()
         body = self.block()
         self.skip_newlines()
-        self.expect("KEYWORD", "except", "Expected 'except' after the try block")
+        if self.is_keyword("oops"):
+            self.advance()
+        else:
+            self.expect("KEYWORD", "except", "Expected 'except' or 'oops' after the try block")
         error_name = None
         if self.is_("IDENT"):
             error_name = self.advance()["value"]
@@ -298,7 +315,9 @@ class _Parser:
         tok = self.peek()
         if tok["type"] in ("NUMBER", "STRING", "IDENT"):
             return True
-        if tok["type"] == "KEYWORD" and tok["value"] in ("true", "false", "null", "data"):
+        if tok["type"] == "KEYWORD" and tok["value"] in (
+            "true", "false", "null", "data", "yes", "no", "nothing", "record"
+        ):
             return True
         return False
 
@@ -354,13 +373,13 @@ class _Parser:
             self.advance()
             return {"type": "Var", "name": tok["value"], "token": tok}
         if tok["type"] == "KEYWORD":
-            if tok["value"] in ("true", "false"):
+            if tok["value"] in ("true", "false", "yes", "no"):
                 self.advance()
-                return {"type": "Boolean", "value": tok["value"] == "true", "token": tok}
-            if tok["value"] == "null":
+                return {"type": "Boolean", "value": tok["value"] in ("true", "yes"), "token": tok}
+            if tok["value"] in ("null", "nothing"):
                 self.advance()
                 return {"type": "Null", "token": tok}
-            if tok["value"] == "data":
+            if tok["value"] in ("data", "record"):
                 return self.dict_literal()
             if tok["value"] == "func":
                 return self.lambda_expr()

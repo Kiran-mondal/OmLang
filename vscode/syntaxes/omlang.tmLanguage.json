@@ -70,11 +70,11 @@
       "patterns": [
         {
           "name": "keyword.control.omlang",
-          "match": "\\b(if|maybe|otherwise|else|while|for|to|in|return|throw|try|except)\\b"
+          "match": "\\b(if|maybe|otherwise|else|elsewhen|when|while|loop|for|repeat|each|to|in|return|give|throw|fling|try|guard|except|oops|break|halt|continue|skip)\\b"
         },
         {
           "name": "keyword.other.omlang",
-          "match": "\\b(show|func|data|matrix|use|from|import)\\b"
+          "match": "\\b(show|say|func|craft|data|record|matrix|grid|use|bring|from|take|import)\\b"
         }
       ]
     },

@@ -751,5 +751,41 @@ class TestFileInputAndOutput(unittest.TestCase):
         self.assertIn("no such file", str(caught.exception))
 
 
+class TestOmLangKeywords(unittest.TestCase):
+    """OmLang's own words, and the familiar ones that still work beside them."""
+
+    def test_craft_and_give(self):
+        self.assertEqual(run("craft add a, b {\n  give a + b\n}\nsay add 2, 3"), "5")
+
+    def test_when_elsewhen_otherwise(self):
+        code = ("when 1 == 2 {\n  say \"one\"\n} elsewhen 1 == 1 {\n  say \"two\"\n"
+                "} otherwise {\n  say \"other\"\n}")
+        self.assertEqual(run(code), "two")
+
+    def test_loop_count_each(self):
+        code = ("n = 0\nloop n < 3 {\n  n = n + 1\n}\neach x in [7, 8] {\n  say x\n}"
+                "repeat i = 1 to 2 {\n  say i\n}")
+        self.assertEqual(run(code), "7\n8\n1\n2")
+
+    def test_halt_and_skip(self):
+        code = "repeat i = 1 to 5 {\n  when i == 2 {\n    skip\n  }\n  when i == 4 {\n    halt\n  }\n  say i\n}"
+        self.assertEqual(run(code), "1\n3")
+
+    def test_guard_fling_oops(self):
+        code = 'guard {\n  fling "boom"\n} oops e {\n  say "caught " + e\n}'
+        self.assertEqual(run(code), "caught boom")
+
+    def test_record_and_grid(self):
+        code = "p = record { name: \"Om\" }\ngrid M = [1, 2 | 3, 4]\nsay p.name\nsay determinant(M)"
+        self.assertEqual(run(code), "Om\n-2")
+
+    def test_yes_no_nothing(self):
+        self.assertEqual(run("say yes\nsay no\nsay nothing"), "true\nfalse\nnull")
+
+    def test_the_old_words_still_work(self):
+        code = "func add(a, b) {\n  return a + b\n}\nshow add(2, 3)"
+        self.assertEqual(run(code), "5")
+
+
 if __name__ == "__main__":
     unittest.main()
