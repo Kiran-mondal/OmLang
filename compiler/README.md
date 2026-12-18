@@ -147,8 +147,8 @@ show helpers.greeting     # hello
 | `random` | `random`, `int`, `choice`, `shuffle` |
 | `string` | `upper`, `lower`, `trim`, `split`, `join`, `replace`, `contains`, `startsWith`, `endsWith`, `chars` |
 | `list` | `len`, `push`, `pop`, `sort`, `reverse`, `sum`, `range`, `index`, `contains` |
-| `chart` | `bar`, `line`, `scatter` — draw axes, ticks and labels, then the data |
-| `turtle` | `forward`, `back`, `turn`, `right`, `pen_up`, `pen_down`, `color`, `go`, `position`, `heading` |
+| `chitra` | `bar`, `line`, `scatter` — draw axes, ticks and labels, then the data |
+| `lekha` | `forward`, `back`, `turn`, `right`, `pen_up`, `pen_down`, `color`, `go`, `position`, `heading` |
 
 In the browser IDE, `use "name"` resolves to another open tab with that name,
 so a program and its modules can live side by side in the editor.
@@ -162,19 +162,20 @@ its top-level names are exposed.
 ## Charts and turtle
 
 Both are built from the scene primitives, not wrapped around a plotting
-library. A chart measures the data, maps it onto a plot area with a linear
+library. Their names are OmLang's own: **chitra** (চিত্র, a picture) and
+**lekha** (লেখা, writing). `chart` and `turtle` still work as aliases. A chart measures the data, maps it onto a plot area with a linear
 scale, picks ticks at round values and draws rectangles, lines or dots; the
 turtle keeps a position and a heading and draws a line per step.
 
 ```omlang
-use "chart"
+use "chitra"
 size(360, 240)
 clear("#0d1117")
-chart.bar([3, 7, 2, 9])
+chitra.bar([3, 7, 2, 9])
 ```
 
 ```omlang
-use "turtle"
+use "lekha"
 size(300, 300)
 turtle.forward(120)
 turtle.turn(90)

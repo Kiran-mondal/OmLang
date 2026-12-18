@@ -119,6 +119,10 @@ LIST = {
 
 MODULES = {
     "math": MATH,
+    # OmLang's own names; "chart" and "turtle" stay as aliases so older
+    # programs keep running.
+    "chitra": CHART,
+    "lekha": TURTLE,
     "chart": CHART,
     "turtle": TURTLE,
     "random": RANDOM,

@@ -204,8 +204,8 @@ show upper("omlang")      // OMLANG
 | `random` | `random`, `int`, `choice`, `shuffle` |
 | `string` | `upper`, `lower`, `trim`, `split`, `join`, `replace`, `contains`, `startsWith`, `endsWith`, `chars` |
 | `list` | `len`, `push`, `pop`, `sort`, `reverse`, `sum`, `range`, `index`, `contains` |
-| `chart` | `bar`, `line`, `scatter` — axes, ticks and labels included |
-| `turtle` | `forward`, `turn`, `pen_up`, `pen_down`, `color`, `go` |
+| `chitra` | `bar`, `line`, `scatter` — axes, ticks and labels included |
+| `lekha` | `forward`, `turn`, `pen_up`, `pen_down`, `color`, `go` |
 
 `use "helpers"` also loads `helpers.om` next to the file, or another open tab in
 the browser IDE.
