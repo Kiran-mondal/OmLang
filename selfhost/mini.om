@@ -33,6 +33,14 @@ craft tokenize text {
         word = word + text[i]
         i = i + 1
       }
+      when i < len(text) and text[i] == "." {
+        word = word + "."
+        i = i + 1
+        loop i < len(text) and isDigit(text[i]) {
+          word = word + text[i]
+          i = i + 1
+        }
+      }
       tokens = append(tokens, record { kind: "number", text: word })
     } elsewhen isLetter(ch) {
       word = ""
@@ -256,17 +264,38 @@ craft parseStatements tokens, pos, stopAtBrace {
       expectSign(tokens, pos, "{")
       body = parseStatements(tokens, pos, true)
       expectSign(tokens, pos, "}")
+      pairs = [record { cond: condition, body: body }]
       other = []
-      after = peek(tokens, pos)
-      when after.kind == "name" and after.text == "otherwise" {
-        pos[0] = pos[0] + 1
-        expectSign(tokens, pos, "{")
-        other = parseStatements(tokens, pos, true)
-        expectSign(tokens, pos, "}")
+      loop true {
+        after = peek(tokens, pos)
+        when after.kind == "name" and after.text == "elsewhen" {
+          pos[0] = pos[0] + 1
+          nextCondition = parseExpression(tokens, pos)
+          expectSign(tokens, pos, "{")
+          nextBody = parseStatements(tokens, pos, true)
+          expectSign(tokens, pos, "}")
+          pairs = append(pairs, record { cond: nextCondition, body: nextBody })
+        } elsewhen after.kind == "name" and after.text == "otherwise" {
+          pos[0] = pos[0] + 1
+          expectSign(tokens, pos, "{")
+          other = parseStatements(tokens, pos, true)
+          expectSign(tokens, pos, "}")
+          halt
+        } otherwise {
+          halt
+        }
       }
-      statements = append(statements, record {
-        kind: "when", cond: condition, body: body, otherwise: other
-      })
+      // Fold the chain from the end: each elsewhen becomes a nested when.
+      last = pairs[len(pairs) - 1]
+      node = record { kind: "when", cond: last.cond, body: last.body, otherwise: other }
+      k = len(pairs) - 2
+      loop k >= 0 {
+        node = record {
+          kind: "when", cond: pairs[k].cond, body: pairs[k].body, otherwise: [node]
+        }
+        k = k - 1
+      }
+      statements = append(statements, node)
     } elsewhen token.kind == "name" and token.text == "repeat" {
       pos[0] = pos[0] + 1
       nameToken = peek(tokens, pos)
@@ -307,6 +336,13 @@ craft parseStatements tokens, pos, stopAtBrace {
       statements = append(statements, record {
         kind: "craft", name: nameToken.text, params: params, body: body
       })
+    } elsewhen token.kind == "name" and token.text == "loop" {
+      pos[0] = pos[0] + 1
+      condition = parseExpression(tokens, pos)
+      expectSign(tokens, pos, "{")
+      body = parseStatements(tokens, pos, true)
+      expectSign(tokens, pos, "}")
+      statements = append(statements, record { kind: "loop", cond: condition, body: body })
     } elsewhen token.kind == "name" and token.text == "fling" {
       pos[0] = pos[0] + 1
       statements = append(statements, record { kind: "fling", expr: parseExpression(tokens, pos) })
@@ -375,13 +411,25 @@ craft digitValue ch {
 }
 
 craft toNumber text {
-  value = 0
+  whole = 0
   i = 0
-  while i < len(text) {
-    value = value * 10 + digitValue(text[i])
+  while i < len(text) and text[i] != "." {
+    whole = whole * 10 + digitValue(text[i])
     i = i + 1
   }
-  give value
+  when i >= len(text) {
+    give whole
+  }
+  // past the point: each digit is worth a tenth of the one before
+  i = i + 1
+  part = 0
+  scale = 1
+  while i < len(text) {
+    part = part * 10 + digitValue(text[i])
+    scale = scale * 10
+    i = i + 1
+  }
+  give whole + part / scale
 }
 
 craft lookup vars, name {
@@ -498,6 +546,40 @@ craft applyBuiltin name, args {
   when name == "append" {
     give append(args[0], args[1])
   }
+  when name == "sort" {
+    give sort(args[0])
+  }
+  when name == "reverse" {
+    give reverse(args[0])
+  }
+  when name == "join" {
+    give join(args[0], args[1])
+  }
+  when name == "split" {
+    give split(args[0], args[1])
+  }
+  when name == "replace" {
+    give replace(args[0], args[1], args[2])
+  }
+  when name == "max" {
+    give max(args[0], args[1])
+  }
+  when name == "min" {
+    give min(args[0], args[1])
+  }
+  when name == "sqrt" {
+    give sqrt(args[0])
+  }
+  when name == "ceil" {
+    give ceil(args[0])
+  }
+  when name == "round" {
+    // no module here: round half up, the same rule the compiler uses
+    give floor(args[0] + 0.5)
+  }
+  when name == "fixed" {
+    give fixed(args[0], args[1])
+  }
   fling "unknown function '" + name + "'"
 }
 
@@ -601,6 +683,14 @@ craft run statements, vars, signal {
         vars = outcome.vars
         signal = outcome.signal
       }
+    } elsewhen node.kind == "loop" {
+      keep = isTrue(evaluateExpr(node.cond, vars))
+      while keep and not signal.returned {
+        outcome = run(node.body, vars, signal)
+        vars = outcome.vars
+        signal = outcome.signal
+        keep = isTrue(evaluateExpr(node.cond, vars))
+      }
     } elsewhen node.kind == "each" {
       items = evaluateExpr(node.list, vars)
       index = 0
@@ -676,6 +766,8 @@ craft collect statements, scope {
     } elsewhen node.kind == "when" {
       collect(node.body, scope)
       collect(node.otherwise, scope)
+    } elsewhen node.kind == "loop" {
+      collect(node.body, scope)
     }
     i = i + 1
   }
@@ -772,6 +864,9 @@ craft check statements, scope {
       checkExpr(node.cond, scope)
       check(node.body, collect(node.body, scope))
       check(node.otherwise, collect(node.otherwise, scope))
+    } elsewhen node.kind == "loop" {
+      checkExpr(node.cond, scope)
+      check(node.body, collect(node.body, scope))
     } elsewhen node.kind == "guard" {
       check(node.body, collect(node.body, scope))
       inner = declare(scope, node.error, -1)
@@ -790,6 +885,17 @@ craft builtinScope {
   scope = declare(scope, "abs", 1)
   scope = declare(scope, "floor", 1)
   scope = declare(scope, "append", 2)
+  scope = declare(scope, "sort", 1)
+  scope = declare(scope, "reverse", 1)
+  scope = declare(scope, "join", 2)
+  scope = declare(scope, "split", 2)
+  scope = declare(scope, "replace", 3)
+  scope = declare(scope, "max", 2)
+  scope = declare(scope, "min", 2)
+  scope = declare(scope, "sqrt", 1)
+  scope = declare(scope, "ceil", 1)
+  scope = declare(scope, "round", 1)
+  scope = declare(scope, "fixed", 2)
   give scope
 }
 
