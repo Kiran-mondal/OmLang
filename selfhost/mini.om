@@ -142,9 +142,76 @@ craft parseAtom tokens, pos {
     pos[0] = pos[0] + 1
     give record { kind: "string", text: token.text }
   }
+  when token.kind == "sign" and token.text == "[" {
+    pos[0] = pos[0] + 1
+    items = []
+    when not isSign(tokens, pos, "]") {
+      loop true {
+        items = append(items, parseExpression(tokens, pos))
+        when not isSign(tokens, pos, ",") {
+          halt
+        }
+        pos[0] = pos[0] + 1
+      }
+    }
+    expectSign(tokens, pos, "]")
+    give record { kind: "list", items: items }
+  }
+  when token.kind == "name" and token.text == "record" {
+    pos[0] = pos[0] + 1
+    expectSign(tokens, pos, "{")
+    keys = []
+    values = []
+    when not isSign(tokens, pos, "}") {
+      loop true {
+        keyToken = peek(tokens, pos)
+        pos[0] = pos[0] + 1
+        expectSign(tokens, pos, ":")
+        keys = append(keys, keyToken.text)
+        values = append(values, parseExpression(tokens, pos))
+        when not isSign(tokens, pos, ",") {
+          halt
+        }
+        pos[0] = pos[0] + 1
+      }
+    }
+    expectSign(tokens, pos, "}")
+    give record { kind: "record", keys: keys, values: values }
+  }
   when token.kind == "name" {
     pos[0] = pos[0] + 1
-    give record { kind: "var", name: token.text }
+    node = record { kind: "var", name: token.text }
+    // a call, an index or a member may follow the name
+    loop true {
+      when isSign(tokens, pos, "(") {
+        pos[0] = pos[0] + 1
+        args = []
+        when not isSign(tokens, pos, ")") {
+          loop true {
+            args = append(args, parseExpression(tokens, pos))
+            when not isSign(tokens, pos, ",") {
+              halt
+            }
+            pos[0] = pos[0] + 1
+          }
+        }
+        expectSign(tokens, pos, ")")
+        node = record { kind: "call", callee: node, args: args }
+      } elsewhen isSign(tokens, pos, "[") {
+        pos[0] = pos[0] + 1
+        index = parseExpression(tokens, pos)
+        expectSign(tokens, pos, "]")
+        node = record { kind: "index", object: node, index: index }
+      } elsewhen isSign(tokens, pos, ".") {
+        pos[0] = pos[0] + 1
+        fieldToken = peek(tokens, pos)
+        pos[0] = pos[0] + 1
+        node = record { kind: "member", object: node, field: fieldToken.text }
+      } otherwise {
+        halt
+      }
+    }
+    give node
   }
   when token.kind == "sign" and token.text == "(" {
     pos[0] = pos[0] + 1
@@ -201,6 +268,47 @@ craft parseStatements tokens, pos, stopAtBrace {
       expectSign(tokens, pos, "}")
       statements = append(statements, record {
         kind: "repeat", name: nameToken.text, from: start, to: finish, body: body
+      })
+    } elsewhen token.kind == "name" and token.text == "craft" {
+      pos[0] = pos[0] + 1
+      nameToken = peek(tokens, pos)
+      pos[0] = pos[0] + 1
+      params = []
+      when not isSign(tokens, pos, "{") {
+        loop true {
+          paramToken = peek(tokens, pos)
+          pos[0] = pos[0] + 1
+          params = append(params, paramToken.text)
+          when not isSign(tokens, pos, ",") {
+            halt
+          }
+          pos[0] = pos[0] + 1
+        }
+      }
+      expectSign(tokens, pos, "{")
+      body = parseStatements(tokens, pos, true)
+      expectSign(tokens, pos, "}")
+      statements = append(statements, record {
+        kind: "craft", name: nameToken.text, params: params, body: body
+      })
+    } elsewhen token.kind == "name" and token.text == "give" {
+      pos[0] = pos[0] + 1
+      statements = append(statements, record { kind: "give", expr: parseExpression(tokens, pos) })
+    } elsewhen token.kind == "name" and token.text == "each" {
+      pos[0] = pos[0] + 1
+      nameToken = peek(tokens, pos)
+      pos[0] = pos[0] + 1
+      inToken = peek(tokens, pos)
+      when not (inToken.kind == "name" and inToken.text == "in") {
+        fling "expected 'in' after the loop name"
+      }
+      pos[0] = pos[0] + 1
+      source = parseExpression(tokens, pos)
+      expectSign(tokens, pos, "{")
+      body = parseStatements(tokens, pos, true)
+      expectSign(tokens, pos, "}")
+      statements = append(statements, record {
+        kind: "each", name: nameToken.text, list: source, body: body
       })
     } elsewhen token.kind == "name" {
       pos[0] = pos[0] + 1
@@ -278,6 +386,36 @@ craft evaluateExpr node, vars {
   when node.kind == "var" {
     give lookup(vars, node.name)
   }
+  when node.kind == "list" {
+    items = []
+    i = 0
+    while i < len(node.items) {
+      items = append(items, evaluateExpr(node.items[i], vars))
+      i = i + 1
+    }
+    give items
+  }
+  when node.kind == "record" {
+    built = record { }
+    i = 0
+    while i < len(node.keys) {
+      built[node.keys[i]] = evaluateExpr(node.values[i], vars)
+      i = i + 1
+    }
+    give built
+  }
+  when node.kind == "index" {
+    target = evaluateExpr(node.object, vars)
+    where = evaluateExpr(node.index, vars)
+    give target[where]
+  }
+  when node.kind == "member" {
+    target = evaluateExpr(node.object, vars)
+    give target[node.field]
+  }
+  when node.kind == "call" {
+    give callFunction(node, vars)
+  }
   when node.kind == "bin" {
     left = evaluateExpr(node.left, vars)
     right = evaluateExpr(node.right, vars)
@@ -304,6 +442,68 @@ craft evaluateExpr node, vars {
   fling "cannot evaluate " + node.kind
 }
 
+craft applyBuiltin name, args {
+  when name == "len" {
+    give len(args[0])
+  }
+  when name == "upper" {
+    give upper(args[0])
+  }
+  when name == "lower" {
+    give lower(args[0])
+  }
+  when name == "abs" {
+    give abs(args[0])
+  }
+  when name == "floor" {
+    give floor(args[0])
+  }
+  when name == "append" {
+    give append(args[0], args[1])
+  }
+  fling "unknown function '" + name + "'"
+}
+
+craft callFunction node, vars {
+  values = []
+  i = 0
+  while i < len(node.args) {
+    values = append(values, evaluateExpr(node.args[i], vars))
+    i = i + 1
+  }
+
+  when node.callee.kind == "var" {
+    target = nothing
+    found = false
+    j = len(vars) - 1
+    while j >= 0 {
+      entry = vars[j]
+      when entry.name == node.callee.name {
+        target = entry.value
+        found = true
+        j = -1
+      } otherwise {
+        j = j - 1
+      }
+    }
+    when not found {
+      give applyBuiltin(node.callee.name, values)
+    }
+    when target.kind == "function" {
+      inner = []
+      k = 0
+      while k < len(target.params) {
+        inner = remember(inner, target.params[k], values[k])
+        k = k + 1
+      }
+      outcome = run(target.body, inner, record { returned: false, value: nothing })
+      give outcome.signal.value
+    }
+    fling "'" + node.callee.name + "' is not a function"
+  }
+  fling "can only call a name"
+}
+
 craft isTrue value {
   when value == false {
     give false
@@ -320,32 +520,55 @@ craft isTrue value {
   give true
 }
 
-craft run statements, vars {
+craft run statements, vars, signal {
   i = 0
-  while i < len(statements) {
+  while i < len(statements) and not signal.returned {
     node = statements[i]
     when node.kind == "say" {
       say evaluateExpr(node.expr, vars)
     } elsewhen node.kind == "assign" {
       vars = remember(vars, node.name, evaluateExpr(node.expr, vars))
+    } elsewhen node.kind == "craft" {
+      vars = remember(vars, node.name, record {
+        kind: "function", params: node.params, body: node.body
+      })
+    } elsewhen node.kind == "give" {
+      signal.returned = true
+      signal.value = evaluateExpr(node.expr, vars)
     } elsewhen node.kind == "when" {
       when isTrue(evaluateExpr(node.cond, vars)) {
-        vars = run(node.body, vars)
+        outcome = run(node.body, vars, signal)
+        vars = outcome.vars
+        signal = outcome.signal
       } otherwise {
-        vars = run(node.otherwise, vars)
+        outcome = run(node.otherwise, vars, signal)
+        vars = outcome.vars
+        signal = outcome.signal
+      }
+    } elsewhen node.kind == "each" {
+      items = evaluateExpr(node.list, vars)
+      index = 0
+      while index < len(items) {
+        vars = remember(vars, node.name, items[index])
+        outcome = run(node.body, vars, signal)
+        vars = outcome.vars
+        signal = outcome.signal
+        index = index + 1
       }
     } elsewhen node.kind == "repeat" {
       counter = evaluateExpr(node.from, vars)
       limit = evaluateExpr(node.to, vars)
       loop counter <= limit {
         vars = remember(vars, node.name, counter)
-        vars = run(node.body, vars)
+        outcome = run(node.body, vars, signal)
+        vars = outcome.vars
+        signal = outcome.signal
         counter = counter + 1
       }
     }
     i = i + 1
   }
-  give vars
+  give record { vars: vars, signal: signal }
 }
 
 // ------------------------------------------------------------------ main
@@ -353,7 +576,7 @@ craft run statements, vars {
 craft interpret source {
   tokens = tokenize(source)
   statements = parseStatements(tokens, [0], false)
-  run(statements, [])
+  run(statements, [], record { returned: false, value: nothing })
 }
 
 interpret(read("selfhost/program.om"))

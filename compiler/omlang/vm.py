@@ -419,6 +419,10 @@ class VM:
             value = stack.pop()
             index = stack.pop()
             current = frame.env.get(arg)
+            # A record takes any key; only a list or a string needs a number.
+            if isinstance(current, dict):
+                current[str(index)] = value
+                return False
             position = self._as_index(index, token)
             if isinstance(current, str):
                 if position < 0 or position >= len(current):

@@ -11,4 +11,22 @@ when x > 10 {
 repeat i = 1 to 3 {
   say i * i
 }
+items = [5, 6, 7]
+say items[1]
+say len(items)
+each item in items {
+  say item * 2
+}
+person = record { name: "Om", age: 3 }
+say person.name
+say person.age + 1
+craft double n {
+  give n * 2
+}
+say double(21)
+
+craft add a, b {
+  give a + b
+}
+say add(2, 3)
 say "done"
