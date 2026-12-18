@@ -1,0 +1,14 @@
+// A program for the self-hosted interpreter to run.
+x = 2 + 3 * 4
+say x
+say (1 + 2) * 3
+say 10 % 4
+when x > 10 {
+  say "big"
+} otherwise {
+  say "small"
+}
+repeat i = 1 to 3 {
+  say i * i
+}
+say "done"

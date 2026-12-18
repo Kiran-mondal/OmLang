@@ -443,6 +443,13 @@ var Parser = class {
       const param = this.expect("IDENT", void 0, "Expected a parameter name");
       params.push(param.value);
     } while (this.eat("PUNCT", ","));
+    if (!this.isPunct("{")) {
+      throw new OmlangError(
+        "Expected ',' between parameter names, or '{' to open the body",
+        this.peek(),
+        "Syntax"
+      );
+    }
     return params;
   }
   /** Can the next token begin a bare argument list? */
