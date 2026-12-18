@@ -23,14 +23,19 @@ def _is_num(value):
     return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
-def _round(value):
-    """Half away from zero, the way JavaScript rounds, so both engines agree."""
-    if not _is_num(value):
-        return value
-    return int(_math.floor(value + 0.5)) if value >= 0 else int(_math.ceil(value - 0.5))
+def _round(number, places=None):
+    if places is None:
+        return float(_math.floor(number + 0.5))
+    return round(float(number), int(places))
 
 
-# -- math --------------------------------------------------------------
+def _percent(part, whole):
+    """The share of `whole` that `part` is, as a percentage."""
+    if not whole:
+        return 0.0
+    return float(part) / float(whole) * 100.0
+
+
 MATH = {
     "pi": _math.pi,
     "e": _math.e,
@@ -45,6 +50,7 @@ MATH = {
     "log": _fn("math.log", lambda n: _math.log(n)),
     "exp": _fn("math.exp", lambda n: _math.exp(n)),
     "pow": _fn("math.pow", lambda a, b: a ** b),
+    "percent": _fn("math.percent", _percent),
     "min": _fn("math.min", lambda *args: min(args) if args else 0),
     "max": _fn("math.max", lambda *args: max(args) if args else 0),
 }

@@ -623,5 +623,31 @@ class TestNumberModel(unittest.TestCase):
         self.assertEqual(run("show 9007199254740993"), "9007199254740992")
 
 
+class TestDecimalsAndArithmetic(unittest.TestCase):
+    def test_fixed_gives_exactly_that_many_places(self):
+        self.assertEqual(run("show fixed(3.14159, 2)"), "3.14")
+
+    def test_fixed_pads_with_zeros(self):
+        self.assertEqual(run("show fixed(7, 3)"), "7.000")
+
+    def test_round_takes_a_place_count(self):
+        self.assertEqual(run('use "math"\nshow math.round(3.14159, 2)'), "3.14")
+
+    def test_round_without_places_is_whole(self):
+        self.assertEqual(run('use "math"\nshow math.round(7 / 2)'), "4")
+
+    def test_percent(self):
+        self.assertEqual(run('use "math"\nshow math.percent(45, 200)'), "22.5")
+
+    def test_the_four_operations_and_modulo(self):
+        self.assertEqual(run("show 2 + 3 * 4 - 6 / 2\nshow 10 % 4"), "11\n2")
+
+    def test_line_to_draws_a_line(self):
+        _, drawn = run_with_scene('use "lekha"\nlekha.go(10, 10)\nlekha.line_to(60, 40)')
+        lines = [op for op in drawn["ops"] if op["op"] == "line"]
+        self.assertEqual(len(lines), 1)
+        self.assertEqual(lines[0]["args"], [10.0, 10.0, 60, 40])
+
+
 if __name__ == "__main__":
     unittest.main()
