@@ -168,10 +168,10 @@ craft parseAtom tokens, pos {
   }
   when token.kind == "sign" and token.text == "[" {
     pos[0] = pos[0] + 1
-    items = []
+    elements = []
     when not isSign(tokens, pos, "]") {
       loop true {
-        items = append(items, parseExpression(tokens, pos))
+        elements = append(elements, parseExpression(tokens, pos))
         when not isSign(tokens, pos, ",") {
           halt
         }
@@ -179,7 +179,7 @@ craft parseAtom tokens, pos {
       }
     }
     expectSign(tokens, pos, "]")
-    give record { kind: "list", items: items }
+    give record { kind: "list", items: elements }
   }
   when token.kind == "name" and token.text == "record" {
     pos[0] = pos[0] + 1
@@ -336,6 +336,36 @@ craft parseStatements tokens, pos, stopAtBrace {
       statements = append(statements, record {
         kind: "craft", name: nameToken.text, params: params, body: body
       })
+    } elsewhen token.kind == "name" and token.text == "grid" {
+      pos[0] = pos[0] + 1
+      nameToken = peek(tokens, pos)
+      pos[0] = pos[0] + 1
+      expectSign(tokens, pos, "=")
+      expectSign(tokens, pos, "[")
+      rows = []
+      row = []
+      loop true {
+        row = append(row, parseExpression(tokens, pos))
+        when isSign(tokens, pos, ",") {
+          pos[0] = pos[0] + 1
+        } elsewhen isSign(tokens, pos, "|") {
+          pos[0] = pos[0] + 1
+          rows = append(rows, row)
+          row = []
+        } otherwise {
+          halt
+        }
+      }
+      expectSign(tokens, pos, "]")
+      rows = append(rows, row)
+      statements = append(statements, record {
+        kind: "matrix", name: nameToken.text, rows: rows
+      })
+    } elsewhen token.kind == "name" and token.text == "bring" {
+      pos[0] = pos[0] + 1
+      pathToken = peek(tokens, pos)
+      pos[0] = pos[0] + 1
+      statements = append(statements, record { kind: "bring", path: pathToken.text })
     } elsewhen token.kind == "name" and token.text == "loop" {
       pos[0] = pos[0] + 1
       condition = parseExpression(tokens, pos)
@@ -472,13 +502,13 @@ craft evaluateExpr node, vars {
     give lookup(vars, node.name)
   }
   when node.kind == "list" {
-    items = []
-    i = 0
-    while i < len(node.items) {
-      items = append(items, evaluateExpr(node.items[i], vars))
-      i = i + 1
+    elements = []
+    k = 0
+    while k < len(node.items) {
+      elements = append(elements, evaluateExpr(node.items[k], vars))
+      k = k + 1
     }
-    give items
+    give elements
   }
   when node.kind == "record" {
     built = record { }
@@ -683,6 +713,38 @@ craft run statements, vars, signal {
         vars = outcome.vars
         signal = outcome.signal
       }
+    } elsewhen node.kind == "set" {
+      target = lookup(vars, node.name)
+      newValue = evaluateExpr(node.expr, vars)
+      i = 0
+      while i < len(node.indexes) - 1 {
+        target = target[evaluateExpr(node.indexes[i], vars)]
+        i = i + 1
+      }
+      target[evaluateExpr(node.indexes[len(node.indexes) - 1], vars)] = newValue
+    } elsewhen node.kind == "matrix" {
+      built = []
+      r = 0
+      while r < len(node.rows) {
+        line = []
+        c = 0
+        while c < len(node.rows[r]) {
+          line = append(line, evaluateExpr(node.rows[r][c], vars))
+          c = c + 1
+        }
+        built = append(built, line)
+        r = r + 1
+      }
+      vars = remember(vars, node.name, built)
+    } elsewhen node.kind == "bring" {
+      // A module is another file, run in this scope. The maths names are
+      // already builtins, so bring "math" needs no file.
+      when node.path != "math" {
+        loaded = parseStatements(tokenize(read(node.path + ".om")), [0], false)
+        outcome = run(loaded, vars, signal)
+        vars = outcome.vars
+        signal = outcome.signal
+      }
     } elsewhen node.kind == "loop" {
       keep = isTrue(evaluateExpr(node.cond, vars))
       while keep and not signal.returned {
@@ -692,14 +754,14 @@ craft run statements, vars, signal {
         keep = isTrue(evaluateExpr(node.cond, vars))
       }
     } elsewhen node.kind == "each" {
-      items = evaluateExpr(node.list, vars)
-      index = 0
-      while index < len(items) {
-        vars = remember(vars, node.name, items[index])
+      walked = evaluateExpr(node.list, vars)
+      slot = 0
+      while slot < len(walked) {
+        vars = remember(vars, node.name, walked[slot])
         outcome = run(node.body, vars, signal)
         vars = outcome.vars
         signal = outcome.signal
-        index = index + 1
+        slot = slot + 1
       }
     } elsewhen node.kind == "repeat" {
       counter = evaluateExpr(node.from, vars)
@@ -768,6 +830,10 @@ craft collect statements, scope {
       collect(node.otherwise, scope)
     } elsewhen node.kind == "loop" {
       collect(node.body, scope)
+    } elsewhen node.kind == "matrix" {
+      scope = declare(scope, node.name, -1)
+    } elsewhen node.kind == "set" {
+      scope = declare(scope, node.name, -1)
     }
     i = i + 1
   }
@@ -864,6 +930,18 @@ craft check statements, scope {
       checkExpr(node.cond, scope)
       check(node.body, collect(node.body, scope))
       check(node.otherwise, collect(node.otherwise, scope))
+    } elsewhen node.kind == "set" {
+      checkExpr(node.expr, scope)
+    } elsewhen node.kind == "matrix" {
+      r = 0
+      while r < len(node.rows) {
+        c = 0
+        while c < len(node.rows[r]) {
+          checkExpr(node.rows[r][c], scope)
+          c = c + 1
+        }
+        r = r + 1
+      }
     } elsewhen node.kind == "loop" {
       checkExpr(node.cond, scope)
       check(node.body, collect(node.body, scope))
