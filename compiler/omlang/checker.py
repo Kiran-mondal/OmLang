@@ -56,6 +56,10 @@ class _Checker:
     def __init__(self):
         self.scopes = []
         self.arities = [{}]
+        # A program that loads a module may use names the checker cannot see:
+        # the module is read at run time. Skip undefined-name reports there
+        # rather than reject a correct program.
+        self.loads_module = False
 
     # -- scopes ---------------------------------------------------------
     def arity_of(self, name):
@@ -109,6 +113,7 @@ class _Checker:
                     self.collect(node["handler"], scope)
 
     def program(self, ast):
+        self.loads_module = any(node["type"] == "Use" for node in ast["body"])
         top = set()
         self.scopes = [top]
         self.collect(ast["body"], top)
@@ -186,7 +191,8 @@ class _Checker:
 
         if kind == "Var":
             name = node["name"]
-            if not self.is_defined(name) and name not in ALL_BUILTIN_NAMES:
+            if (not self.is_defined(name) and name not in ALL_BUILTIN_NAMES
+                    and not self.loads_module):
                 known = set()
                 for scope in self.scopes:
                     known |= set(scope)
