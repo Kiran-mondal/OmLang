@@ -1,0 +1,52 @@
+// Two sorts, both written here: bubble sort in place, quicksort by recursion.
+
+func copy(items) {
+  result = []
+  for i = 0 to len(items) - 1 {
+    result = append(result, items[i])
+  }
+  return result
+}
+
+func bubbleSort(items) {
+  working = copy(items)
+  n = len(working)
+  for i = 0 to n - 2 {
+    for j = 0 to n - 2 - i {
+      if working[j] > working[j + 1] {
+        swap = working[j]
+        working[j] = working[j + 1]
+        working[j + 1] = swap
+      }
+    }
+  }
+  return working
+}
+
+func quickSort(items) {
+  if len(items) < 2 {
+    return copy(items)
+  }
+  pivot = items[0]
+  smaller = []
+  larger = []
+  for i = 1 to len(items) - 1 {
+    if items[i] < pivot {
+      smaller = append(smaller, items[i])
+    } else {
+      larger = append(larger, items[i])
+    }
+  }
+  result = quickSort(smaller)
+  result = append(result, pivot)
+  rest = quickSort(larger)
+  for i = 0 to len(rest) - 1 {
+    result = append(result, rest[i])
+  }
+  return result
+}
+
+numbers = [38, 7, 91, 12, 5, 63, 24, 5, 88, 1]
+show "bubble: " + bubbleSort(numbers)
+show "quick:  " + quickSort(numbers)
+show "input:  " + numbers

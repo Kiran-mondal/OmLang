@@ -1,0 +1,40 @@
+// The N-queens problem: how many ways can N queens sit on an N x N board
+// without attacking each other?
+
+func safe(placed, row, col) {
+  i = 0
+  while i < len(placed) {
+    other = placed[i]
+    if other == col {
+      return false
+    }
+    if abs(other - col) == abs(i - row) {
+      return false
+    }
+    i = i + 1
+  }
+  return true
+}
+
+func solve(placed, size) {
+  row = len(placed)
+  if row == size {
+    return 1
+  }
+  total = 0
+  for col = 0 to size - 1 {
+    if safe(placed, row, col) {
+      next = []
+      for i = 0 to len(placed) - 1 {
+        next = append(next, placed[i])
+      }
+      next = append(next, col)
+      total = total + solve(next, size)
+    }
+  }
+  return total
+}
+
+for n = 4 to 7 {
+  show "N=" + n + " -> " + solve([], n) + " solutions"
+}

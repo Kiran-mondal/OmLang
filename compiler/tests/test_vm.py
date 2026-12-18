@@ -474,5 +474,35 @@ class TestExtensionGate(unittest.TestCase):
             self.assertTrue(str(found).endswith("kiran-mondal.omlang-0.2.0"))
 
 
+class TestScopeInLoops(unittest.TestCase):
+    def test_name_declared_inside_a_loop_body(self):
+        code = (
+            "func build(n) {\n"
+            "  total = []\n"
+            "  for i = 1 to n {\n"
+            "    row = [i, i]\n"
+            "    total = append(total, row)\n"
+            "  }\n"
+            "  return len(total)\n"
+            "}\n"
+            "show build(3)"
+        )
+        self.assertEqual(run(code), "3")
+
+    def test_name_declared_inside_a_while_body(self):
+        code = (
+            "func count() {\n"
+            "  i = 0\n"
+            "  while i < 3 {\n"
+            "    step = i * 2\n"
+            "    i = i + 1\n"
+            "  }\n"
+            "  return i\n"
+            "}\n"
+            "show count()"
+        )
+        self.assertEqual(run(code), "3")
+
+
 if __name__ == "__main__":
     unittest.main()
