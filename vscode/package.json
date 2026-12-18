@@ -2,7 +2,7 @@
   "name": "omlang",
   "displayName": "OmLang",
   "description": "OmLang: highlighting, red squiggles, suggestions and a Run command",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "publisher": "kiran-mondal",
   "license": "MIT",
   "engines": {
@@ -14,7 +14,10 @@
   "keywords": [
     "omlang",
     "language",
-    "matrix"
+    "matrix",
+    "charts",
+    "turtle",
+    "education"
   ],
   "repository": {
     "type": "git",
@@ -98,5 +101,10 @@
   "scripts": {
     "bundle-engine": "esbuild ../lib/omlang/Engine.js --bundle --format=cjs --platform=node --target=node18 --outfile=engine.cjs",
     "package": "npm run bundle-engine && vsce package"
+  },
+  "icon": "icon.png",
+  "galleryBanner": {
+    "color": "#0d1117",
+    "theme": "dark"
   }
 }
