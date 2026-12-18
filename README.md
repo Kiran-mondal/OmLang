@@ -277,6 +277,17 @@ vscode/              the VS Code extension source
 
 ---
 
+## 🐕 The site uses the language
+
+The chart on the download page is drawn by OmLang, not by a graphics program:
+
+```
+tools/omlang/glance.om   ->  omland render  ->  public/omlang-glance.svg
+```
+
+`bash tools/render-assets.sh` rebuilds it. It is a small thing, but it means the
+project runs its own language for a real task rather than only for examples.
+
 ## 🧪 Development
 
 ```bash

@@ -91,6 +91,30 @@ export default function DownloadPage() {
         </p>
       </section>
 
+      <section className="mt-10 rounded-xl border border-[#30363d] bg-[#0d1117] p-6">
+        <h2 className="text-xl font-semibold text-[#e6edf3]">
+          This picture was drawn by OmLang
+        </h2>
+        <p className="mt-2 text-[#8b949e]">
+          The chart below is not a screenshot and not an image file someone made in
+          another program. It is generated from{' '}
+          <span className="font-mono text-[#a5d6ff]">tools/omlang/glance.om</span> by{' '}
+          <span className="font-mono text-[#a5d6ff]">omlang render</span> while the site
+          is built, and served as an SVG. The language draws its own advertisement.
+        </p>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/omlang-glance.svg"
+          alt="A bar chart drawn by an OmLang program, with values 12, 9, 14, 6, 11 and 8"
+          width={520}
+          height={260}
+          className="mt-4 w-full max-w-[520px] rounded-lg border border-[#30363d]"
+        />
+        <p className="mt-3 text-sm text-[#8b949e]">
+          Rebuild it with <span className="font-mono text-[#a5d6ff]">bash tools/render-assets.sh</span>.
+        </p>
+      </section>
+
       <p className="mt-8 text-sm text-[#8b949e]">
         Not on the Marketplace yet — that needs a Microsoft publisher account and an Azure
         DevOps token. The extension here is the same build, installed from a file.
