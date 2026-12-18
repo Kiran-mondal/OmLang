@@ -24,3 +24,6 @@ server.log
 compiler/build/
 compiler/dist/
 *.egg-info/
+
+# trainer reports
+compiler/reports/

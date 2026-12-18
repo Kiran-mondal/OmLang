@@ -229,6 +229,14 @@ def copy(value):
     return value
 
 
+def fixed(value, places=2):
+    """A number written with exactly this many decimal places."""
+    if not isinstance(value, (int, float)) or isinstance(value, bool):
+        return str(value)
+    count = 0 if places is None else max(0, min(20, int(places)))
+    return f"{value:.{count}f}"
+
+
 BUILTINS = {
     "len": _len,
     "upper": upper,
@@ -250,6 +258,7 @@ BUILTINS = {
     "sqrt": sqrt,
     "now": now,
     "copy": copy,
+    "fixed": fixed,
     "transpose": transpose,
     "identity": identity,
     "determinant": determinant,

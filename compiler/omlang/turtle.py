@@ -91,6 +91,23 @@ def go(x, y):
     return None
 
 
+def line_to(x, y):
+    """Draw a straight line from here to (x, y) and stay there.
+
+    `go` jumps without drawing; this is the one that leaves a mark, which is
+    what a parametric curve needs.
+    """
+    _home()
+    if not isinstance(x, (int, float)) or not isinstance(y, (int, float)):
+        return None
+    x0, y0 = _state["x"], _state["y"]
+    if _state["pen"]:
+        _scene.push_op("color", [_state["ink"]])
+        _scene.push_op("line", [round(x0, 2), round(y0, 2), round(x, 2), round(y, 2)])
+    _state["x"], _state["y"] = float(x), float(y)
+    return None
+
+
 def position():
     _home()
     return [_state["x"], _state["y"]]
@@ -110,6 +127,7 @@ TURTLE = {
     "pen_down": BuiltinRef("turtle.pen_down", pen_down),
     "color": BuiltinRef("turtle.color", color),
     "go": BuiltinRef("turtle.go", go),
+    "line_to": BuiltinRef("turtle.line_to", line_to),
     "position": BuiltinRef("turtle.position", position),
     "heading": BuiltinRef("turtle.heading", heading),
 }
