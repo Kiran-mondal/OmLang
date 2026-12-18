@@ -53,6 +53,12 @@ jobs:
           mv ./*.vsix ./omlang.vsix
           ls -la omlang.vsix
 
+      - name: Upload the extension as a build artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: vsix
+          path: vscode/omlang.vsix
+
       - name: Publish the release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -70,3 +76,52 @@ jobs:
 
               https://github.com/Kiran-mondal/OmLang/releases/latest/download/omlang.vsix" \
             --latest
+
+  binaries:
+    name: Standalone binary on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            asset: omlang-linux
+          - os: windows-latest
+            asset: omlang-windows.exe
+          - os: macos-latest
+            asset: omlang-macos
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install PyInstaller
+        run: pip install pyinstaller
+
+      - name: Build one file
+        run: python -m PyInstaller --onefile --name omlang --paths compiler --distpath dist --workpath build/pyi --specpath build/pyi compiler/omlang_entry.py
+
+      - name: Rename for the release
+        shell: bash
+        run: |
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            mv dist/omlang.exe "dist/${{ matrix.asset }}"
+          else
+            mv dist/omlang "dist/${{ matrix.asset }}"
+          fi
+
+      - name: Check the binary runs
+        shell: bash
+        run: |
+          mkdir -p "$HOME/.vscode/extensions/kiran-mondal.omlang-0.4.0"
+          ./"dist/${{ matrix.asset }}" version
+
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          sleep 20   # give the release job a moment to create the release
+          gh release upload "${GITHUB_REF_NAME}" "dist/${{ matrix.asset }}" --clobber

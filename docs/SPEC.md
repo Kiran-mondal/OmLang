@@ -1,0 +1,197 @@
+# The OmLang Language Specification
+
+Version 0.4.0. This document is the definition of the language. Where the two
+implementations disagree with it, the implementations are wrong.
+
+## 1. Design rules
+
+1. **One number type.** Every number is a double. There is no separate integer
+   type, so `7 / 2` is always `3.5`.
+2. **Two engines, one behaviour.** A program produces the same output in the
+   browser engine and in the compiler. A difference is a bug in one of them.
+3. **Parentheses are optional.** Calls and definitions read without them; the
+   parenthesised form is also accepted.
+4. **Nothing is silent.** A mistake is reported with a line and a column, except
+   the drawing cap (section 8), which drops extra shapes without complaint.
+
+## 2. Lexical structure
+
+- **Comments** run from `//` to the end of the line.
+- **Numbers** are decimal: `12`, `3.5`. A leading `-` is an operator, not part
+  of the literal. A literal is read as a double, so `9007199254740993` becomes
+  `9007199254740992`.
+- **Strings** are double-quoted, with `\"`, `\\`, `\n` and `\t` escapes.
+- **Names** start with a letter or `_` and continue with letters, digits or `_`.
+- **Keywords** (reserved, cannot be names):
+  `show if maybe otherwise else while for to in func return break continue
+  throw try except data matrix use from import true false null and or not`
+- **Operators:** `+ - * / %` `== != < <= > >=` `and or not` `=` `[ ] ( ) { } , .`
+
+## 3. Values
+
+| Kind | Written as | Notes |
+| --- | --- | --- |
+| number | `42`, `3.5` | a double; prints without `.0` when whole |
+| string | `"text"` | immutable, except `s[i] = "x"` on a named variable |
+| boolean | `true`, `false` | |
+| null | `null` | |
+| list | `[1, 2, 3]` | shared on assignment; `copy(x)` makes an independent one |
+| matrix | `matrix M = [1, 2 | 3, 4]` | rows separated by `|` |
+| record | `data { name: "Om" }` | keys are names, values any value |
+| function | `func ... { }` | a value; can be passed and returned |
+
+**Equality.** Numbers compare by value (`1 == 1.0` is `true`). Strings compare by
+content. Lists, matrices and records compare by identity, so `[1, 2] == [1, 2]`
+is `false`. `null == null` is `true`.
+
+**Truthiness.** `false`, `null`, `0` and `""` are false. **Every other value is
+true, including `[]` and an empty record.**
+
+**Ordering.** Numbers compare numerically. Strings compare by character code,
+so `"a" < "b"` is `true`. Mixed types are not ordered.
+
+## 4. Variables and scope
+
+- `name = value` assigns. A name that does not exist yet is created.
+- There is **no block scope**: a name created inside an `if`, `for` or `while`
+  body is visible after it.
+- A function body has its own scope, which can read the enclosing names and can
+  assign to them.
+- Assigning a list does not copy it: `b = a` makes both names point at one list.
+  Use `copy(a)` for an independent one.
+- Multiple assignment evaluates every right-hand side first, then stores from
+  right to left: `a, b = b, a` swaps. Fewer values than names fills with `null`.
+
+## 5. Expressions
+
+Precedence, tightest first:
+
+```
+unary -  not
+*  /  %
++  -
+<  <=  >  >=
+==  !=
+and
+or
+```
+
+- `and` and `or` short-circuit: the right side is not evaluated when the left
+  decides the answer.
+- `+` adds numbers, joins strings, and adds matrices element-wise. Mixing a
+  number with a string is an error; use `fixed` or `+` on two strings.
+- `*` multiplies numbers; on matrices it is the matrix product; a number times a
+  matrix scales it.
+- `/` is always fractional. Division by zero gives `Infinity`, not an error.
+- Indexing `x[i]` is zero-based and works on lists, strings and matrices.
+  Out of range is an error, never `null`.
+- Member access `r.key` reads a record field.
+
+## 6. Statements
+
+```
+show expr                       // print one value
+name = expr
+a, b = expr1, expr2
+matrix M = [...]                // a grid, not a list
+if cond { } else if cond { } else { }     // "maybe" = else if, "otherwise" = else
+while cond { }
+for i = from to last { }        // inclusive of both ends
+for item in list_or_string { }
+break                           // only inside a loop
+continue                        // only inside a loop
+func name a, b { return expr }  // parens optional; also func name(a, b)
+return expr
+throw expr
+try { } except e { }            // e is the message without the line and column
+use "module"                    // math random string list chitra lekha
+from "module" import name
+```
+
+A `return` outside a function, a `break` outside a loop, or an `except` without
+a `try` is a syntax error.
+
+## 7. Functions
+
+- A function is a value: it can be stored, passed and returned.
+- Closures capture the scope where they were defined.
+- Recursion is limited by the call-depth cap (section 8).
+- There is no tail-call optimisation.
+- Calling with the wrong number of arguments is a check error, reported before
+  the program runs.
+
+## 8. Limits
+
+| Limit | Value | Behaviour when reached |
+| --- | --- | --- |
+| Statements executed | 1,000,000 | `[OmLang Limit Error] ... Maximum execution limit exceeded` |
+| Call depth | 200 | `Maximum call depth exceeded` |
+| Printed lines | 5,000 | `Output limit of 5000 lines reached` |
+| Drawing operations | 10,000 | **extra shapes are dropped silently** |
+
+## 9. Errors
+
+Four kinds, each with a line and a column:
+
+| Kind | When |
+| --- | --- |
+| `[OmLang Syntax Error]` | the text does not parse |
+| `[OmLang Check Error]` | it parses but cannot work: undefined name, wrong argument count |
+| `[OmLang Runtime Error]` | it failed while running: index out of range, wrong type |
+| `[OmLang Limit Error]` | a cap in section 8 was reached |
+
+Check errors happen **before** anything runs, so `try` cannot catch them. The
+message for an undefined name suggests the nearest known name when it is close.
+
+## 10. Standard library
+
+Global functions:
+`len append pop sort reverse join split upper lower replace sqrt floor ceil abs
+max min pow random now copy fixed size clear color rect circle line text
+transpose identity determinant`
+
+Modules:
+
+| Module | Contents |
+| --- | --- |
+| `math` | `pi e sqrt abs floor ceil round sin cos tan log exp pow min max percent` |
+| `random` | `random int choice shuffle` |
+| `string` | `upper lower trim split join replace contains startsWith endsWith chars` |
+| `list` | `len push pop sort reverse sum range index contains` |
+| `chitra` | `bar line scatter` — a chart with axes, ticks and labels |
+| `lekha` | `forward back turn right pen_up pen_down color go line_to position heading` |
+
+`chart` and `turtle` are accepted as aliases of `chitra` and `lekha`.
+
+## 11. Drawing
+
+Drawing calls record operations rather than painting pixels. A scene has a
+width and a height set by `size(w, h)`, a background set by `clear(colour)`, and
+a list of operations: `rect`, `circle`, `line`, `text` (with an optional
+alignment of `left`, `right` or `center`) and `color`.
+
+The same scene is painted on a canvas in the browser and written as SVG by
+`omlang render`. Both engines produce identical operation lists.
+
+## 12. The command line
+
+```
+omlang run file.om            run a program
+omlang render file.om -o x.svg   write its drawing as SVG
+omlang compile file.om        print the bytecode
+omlang version
+```
+
+The command refuses to run unless the official VS Code extension is installed.
+That is a product decision, not a technical limit.
+
+## 13. What this specification does not yet cover
+
+Honest gaps, tracked in `ROADMAP.md`:
+
+- no file input or output in the language itself
+- no standard way for a program to declare the input it needs
+- no separate integer type, and therefore no exact large integers
+- no `break` out of nested loops, no labels
+- no user-defined types
+- no written grammar in machine-readable form (the parser is the reference)

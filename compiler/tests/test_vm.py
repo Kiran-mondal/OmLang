@@ -720,5 +720,36 @@ class TestTypoSuggestions(unittest.TestCase):
         self.assertNotIn("did you mean", str(caught.exception))
 
 
+class TestFileInputAndOutput(unittest.TestCase):
+    def test_write_then_read(self):
+        import os
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as folder:
+            here = os.getcwd()
+            os.chdir(folder)
+            try:
+                code = 'write("note.txt", "hello file")\nshow read("note.txt")'
+                self.assertEqual(run(code), "hello file")
+                self.assertTrue(os.path.exists(os.path.join(folder, "note.txt")))
+            finally:
+                os.chdir(here)
+
+    def test_a_path_outside_the_folder_is_refused(self):
+        with self.assertRaises(OmLangError) as caught:
+            run('read("../secret.txt")')
+        self.assertIn("outside the current folder", str(caught.exception))
+
+    def test_an_absolute_path_is_refused(self):
+        with self.assertRaises(OmLangError) as caught:
+            run('read("/etc/passwd")')
+        self.assertIn("inside the current folder", str(caught.exception))
+
+    def test_a_missing_file_says_so(self):
+        with self.assertRaises(OmLangError) as caught:
+            run('read("nothing-here.txt")')
+        self.assertIn("no such file", str(caught.exception))
+
+
 if __name__ == "__main__":
     unittest.main()
