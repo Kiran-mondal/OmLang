@@ -6,7 +6,9 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from omlang import run_source, run_with_scene  # noqa: E402
+import tempfile  # noqa: E402
+
+from omlang import run_source, run_with_scene, make_loader  # noqa: E402
 from omlang import scene as scene_module  # noqa: E402
 from omlang.errors import OmLangError  # noqa: E402
 from omlang.compiler import compile_program  # noqa: E402
@@ -295,6 +297,42 @@ class TestDrawing(unittest.TestCase):
 
     def test_run_source_still_returns_text(self):
         self.assertEqual(run_source('rect(0, 0, 1, 1)\nshow "ok"'), "ok")
+
+
+class TestModules(unittest.TestCase):
+    def test_math_module(self):
+        code = 'use "math"\nshow math.sqrt(16)\nshow math.round(2.5)\nshow math.floor(2.9)'
+        self.assertEqual(run(code), "4\n3\n2")
+
+    def test_string_module(self):
+        code = ('use "string"\nshow string.upper("om")\nshow string.split("a,b", ",")\n'
+                'show string.contains("omlang", "lang")')
+        self.assertEqual(run(code), 'OM\n["a", "b"]\ntrue')
+
+    def test_list_module(self):
+        code = 'use "list"\nshow list.range(0, 4)\nshow list.sum([1, 2, 3])\nshow list.sort([3, 1, 2])'
+        self.assertEqual(run(code), "[0, 1, 2, 3]\n6\n[1, 2, 3]")
+
+    def test_unknown_module(self):
+        with self.assertRaises(OmLangError) as caught:
+            run('use "nope"')
+        self.assertIn("Unknown module 'nope'", str(caught.exception))
+
+    def test_module_name_is_defined_for_the_checker(self):
+        self.assertEqual(run('use "math"\nshow math.pi > 3'), "true")
+
+    def test_user_module_from_disk(self):
+        with tempfile.TemporaryDirectory() as folder:
+            with open(os.path.join(folder, "helpers.om"), "w", encoding="utf-8") as handle:
+                handle.write("func double(n) {\n  return n * 2\n}\ngreeting = \"hi\"\n")
+            code = 'use "helpers"\nshow helpers.double(21)\nshow helpers.greeting'
+            self.assertEqual(run_source(code, make_loader(folder)), "42\nhi")
+
+    def test_missing_user_module(self):
+        with tempfile.TemporaryDirectory() as folder:
+            with self.assertRaises(OmLangError) as caught:
+                run_source('use "gone"', make_loader(folder))
+            self.assertIn("Unknown module", str(caught.exception))
 
 
 if __name__ == "__main__":

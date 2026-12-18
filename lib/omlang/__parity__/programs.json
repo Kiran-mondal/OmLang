@@ -22,5 +22,8 @@
   "matrixScale": "matrix A = [1, 2 | 3, 4]\nshow 2 * A",
   "matrixTranspose": "matrix A = [1, 2 | 3, 4]\nshow transpose(A)",
   "matrixIdentity": "show identity(2)",
-  "matrixDet": "matrix A = [1, 2 | 3, 4]\nshow determinant(A)"
+  "matrixDet": "matrix A = [1, 2 | 3, 4]\nshow determinant(A)",
+  "mathModule": "use \"math\"\nshow math.sqrt(16)\nshow math.round(2.5)\nshow math.floor(2.9)\nshow math.max(1, 5, 3)",
+  "stringModule": "use \"string\"\nshow string.upper(\"om\")\nshow string.split(\"a,b\", \",\")\nshow string.contains(\"omlang\", \"lang\")\nshow string.chars(\"ab\")",
+  "listModule": "use \"list\"\nshow list.range(0, 4)\nshow list.sum([1, 2, 3])\nshow list.sort([3, 1, 2])\nshow list.index([5, 6], 6)"
 }

@@ -94,5 +94,17 @@
   "matrixDet": {
     "ok": true,
     "output": "-2"
+  },
+  "mathModule": {
+    "ok": true,
+    "output": "4\n3\n2\n5"
+  },
+  "stringModule": {
+    "ok": true,
+    "output": "OM\n[\"a\", \"b\"]\ntrue\n[\"a\", \"b\"]"
+  },
+  "listModule": {
+    "ok": true,
+    "output": "[0, 1, 2, 3]\n6\n[1, 2, 3]\n1"
   }
 }

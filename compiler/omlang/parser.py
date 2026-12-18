@@ -76,6 +76,7 @@ class _Parser:
                 "throw": self.throw_stmt,
                 "try": self.try_stmt,
                 "matrix": self.matrix_decl,
+                "use": self.use_stmt,
             }.get(tok["value"])
             if handler:
                 return handler()
@@ -179,6 +180,11 @@ class _Parser:
         if self.is_("IDENT"):
             error_name = self.advance()["value"]
         return {"type": "Try", "body": body, "errorName": error_name, "handler": self.block(), "token": tok}
+
+    def use_stmt(self):
+        tok = self.advance()  # 'use'
+        path = self.expect("STRING", None, "Expected a module name in quotes after 'use'")["value"]
+        return {"type": "Use", "path": path, "token": tok}
 
     def matrix_decl(self):
         tok = self.advance()

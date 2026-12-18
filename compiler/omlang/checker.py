@@ -11,6 +11,12 @@ from .errors import OmLangError
 from .builtins import ALL_BUILTIN_NAMES
 
 
+def module_name(path):
+    """'math' -> math, './helpers.om' -> helpers."""
+    base = path.replace("\\", "/").split("/")[-1]
+    return base[:-3] if base.endswith(".om") else base
+
+
 def check(ast):
     _Checker().program(ast)
 
@@ -37,6 +43,8 @@ class _Checker:
                 scope.add(node["name"])
             elif kind == "MatrixDecl":
                 scope.add(node["name"])
+            elif kind == "Use":
+                scope.add(module_name(node["path"]))
             elif kind == "If":
                 for branch in node["branches"]:
                     self.collect(branch["body"], scope)
@@ -114,6 +122,8 @@ class _Checker:
             self.block(node["handler"], in_function)
         elif kind == "MatrixDecl":
             self.expression(node["value"])
+        elif kind == "Use":
+            pass
 
     # -- expressions -----------------------------------------------------
     def expression(self, node):
