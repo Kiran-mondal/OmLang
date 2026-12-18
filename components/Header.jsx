@@ -5,9 +5,10 @@ export default function Header({ handleSave, isSaving, handleRun }) {
       {/* Title. STUDIO is dropped below 640px so the row never crowds. */}
       <div className="flex min-w-0 items-center gap-2">
         <span className="h-2 w-2 shrink-0 rounded-full bg-[#58a6ff] shadow-[0_0_8px_#58a6ff]" aria-hidden="true" />
-        <h1 className="truncate text-sm font-extrabold tracking-wide text-[#58a6ff] md:text-xl md:tracking-wider">
+        {/* The brand is not the page heading: the page has its own h1. */}
+        <span className="truncate text-sm font-extrabold tracking-wide text-[#58a6ff] md:text-xl md:tracking-wider">
           OM LANG <span className="hidden sm:inline">STUDIO</span>
-        </h1>
+        </span>
       </div>
 
       <div className="flex shrink-0 items-center gap-2 md:gap-3">

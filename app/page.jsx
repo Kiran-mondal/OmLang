@@ -157,6 +157,9 @@ export default function Home() {
 
   return (
     <div className="flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-[#0d1117] font-sans text-[#c9d1d9]">
+      {/* The page is an editor, so the heading is for screen readers and
+          search engines rather than something to look at. */}
+      <h1 className="sr-only">OmLang — write and run an OmLang program in your browser</h1>
       <Header handleSave={handleSave} isSaving={isSaving} handleRun={handleRun} />
       
       {showVisual && scene ? (
