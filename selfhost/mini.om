@@ -45,8 +45,24 @@ craft tokenize text {
       word = ""
       i = i + 1
       loop i < len(text) and text[i] != "\"" {
-        word = word + text[i]
-        i = i + 1
+        when text[i] == "\\" and i + 1 < len(text) {
+          next = text[i + 1]
+          when next == "n" {
+            word = word + "\n"
+          } elsewhen next == "t" {
+            word = word + "\t"
+          } elsewhen next == "\"" {
+            word = word + "\""
+          } elsewhen next == "\\" {
+            word = word + "\\"
+          } otherwise {
+            word = word + next
+          }
+          i = i + 2
+        } otherwise {
+          word = word + text[i]
+          i = i + 1
+        }
       }
       i = i + 1
       tokens = append(tokens, record { kind: "string", text: word })
