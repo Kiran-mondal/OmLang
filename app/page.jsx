@@ -104,7 +104,7 @@ export default function Home() {
   };
 
   return (
-    <div className="flex h-[calc(100dvh-76px)] w-full flex-col bg-[#0d1117] text-[#c9d1d9] font-sans overflow-hidden">
+    <div className="flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-[#0d1117] font-sans text-[#c9d1d9]">
       <Header handleSave={handleSave} isSaving={isSaving} handleRun={handleRun} />
       
       <div className="flex flex-1 overflow-hidden">
