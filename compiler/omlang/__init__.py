@@ -11,7 +11,7 @@ from . import scene
 from .modules import MODULES
 
 __all__ = ["OmLangError", "tokenize", "parse", "compile_program", "VM", "run_source",
-           "run_with_scene", "run_module", "make_loader", "scene", "MODULES"]
+           "run_with_scene", "run_module", "compile_source", "make_loader", "scene", "MODULES"]
 
 
 def make_loader(base_dir=None):
@@ -49,30 +49,35 @@ def make_loader(base_dir=None):
     return load
 
 
+def compile_source(source):
+    """Parse, check and compile. Deep nesting is reported, not crashed on."""
+    try:
+        ast = parse(tokenize(source))
+        check(ast)
+        return compile_program(ast)
+    except RecursionError:
+        raise OmLangError(
+            "Program is nested too deeply (around 350 levels of blocks)", None, "Limit"
+        )
+
+
 def run_module(source, loader=None):
     """Run a module's source and return its top-level names."""
-    ast = parse(tokenize(source))
-    check(ast)
-    return VM(module_loader=loader).run(compile_program(ast), capture=True)
+    return VM(module_loader=loader).run(compile_source(source), capture=True)
 
 
 def run_source(source: str, module_loader=None):
     """Compile and run OmLang source, returning the printed output as a string."""
     if not source or not source.strip():
         return ""
-    ast = parse(tokenize(source))
-    check(ast)
-    code = compile_program(ast)
-    return VM(module_loader=module_loader or make_loader()).run(code)
+    return VM(module_loader=module_loader or make_loader()).run(compile_source(source))
 
 
 def run_with_scene(source, module_loader=None):
     """Compile and run, returning (printed output, scene of drawing commands)."""
     if not source or not source.strip():
         return "", scene.begin_scene()
-    ast = parse(tokenize(source))
-    check(ast)
-    code = compile_program(ast)
+    code = compile_source(source)
     scene.begin_scene()
     output = VM(module_loader=module_loader or make_loader()).run(code)
     return output, scene.current_scene()

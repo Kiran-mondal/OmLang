@@ -382,5 +382,22 @@ class TestModuleLoading(unittest.TestCase):
             self.assertIn("a -> b -> a", message)
 
 
+class TestLargePrograms(unittest.TestCase):
+    def test_two_thousand_lines(self):
+        code = "\n".join(f'show "line {i}"' for i in range(2000))
+        output = run(code)
+        self.assertEqual(output.count("\n") + 1, 2000)
+        self.assertTrue(output.endswith('"line 1999"'.replace('"', '')))
+
+    def test_deep_nesting_is_reported_not_crashed(self):
+        depth = 400
+        code = "".join("  " * i + "if true {\n" for i in range(depth))
+        code += "  " * depth + 'show "deep"\n'
+        code += "}\n" * depth
+        with self.assertRaises(OmLangError) as caught:
+            run(code)
+        self.assertIn("nested too deeply", str(caught.exception))
+
+
 if __name__ == "__main__":
     unittest.main()
