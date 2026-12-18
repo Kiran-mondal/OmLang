@@ -2,21 +2,41 @@
   "name": "omlang",
   "displayName": "OmLang",
   "description": "Syntax highlighting and run commands for OmLang (.om)",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "kiran-mondal",
   "license": "MIT",
-  "engines": { "vscode": "^1.75.0" },
-  "categories": ["Programming Languages"],
-  "keywords": ["omlang", "language", "matrix"],
-  "repository": { "type": "git", "url": "https://github.com/Kiran-mondal/OmLang.git" },
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "keywords": [
+    "omlang",
+    "language",
+    "matrix"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Kiran-mondal/OmLang.git"
+  },
   "main": "./extension.js",
-  "activationEvents": ["onLanguage:omlang", "onCommand:omlang.runFile", "onCommand:omlang.renderFile"],
+  "activationEvents": [
+    "onLanguage:omlang",
+    "onCommand:omlang.runFile",
+    "onCommand:omlang.renderFile"
+  ],
   "contributes": {
     "languages": [
       {
         "id": "omlang",
-        "aliases": ["OmLang", "omlang"],
-        "extensions": [".om"],
+        "aliases": [
+          "OmLang",
+          "omlang"
+        ],
+        "extensions": [
+          ".om"
+        ],
         "configuration": "./language-configuration.json"
       }
     ],
@@ -28,12 +48,24 @@
       }
     ],
     "commands": [
-      { "command": "omlang.runFile", "title": "OmLang: Run File", "icon": "$(play)" },
-      { "command": "omlang.renderFile", "title": "OmLang: Render Drawing to SVG", "icon": "$(file-media)" }
+      {
+        "command": "omlang.runFile",
+        "title": "OmLang: Run File",
+        "icon": "$(play)"
+      },
+      {
+        "command": "omlang.renderFile",
+        "title": "OmLang: Render Drawing to SVG",
+        "icon": "$(file-media)"
+      }
     ],
     "menus": {
       "editor/title": [
-        { "command": "omlang.runFile", "when": "resourceLangId == omLang || editorLangId == omLang", "group": "navigation" }
+        {
+          "command": "omlang.runFile",
+          "when": "resourceLangId == omLang || editorLangId == omLang",
+          "group": "navigation"
+        }
       ]
     },
     "configuration": {
@@ -42,14 +74,31 @@
         "omlang.pythonPath": {
           "type": "string",
           "default": "python3",
-          "description": "Python interpreter used to run the OmLang compiler."
+          "description": "Python interpreter, used only when om-lang.runner is \"python\"."
         },
         "omlang.compilerPath": {
           "type": "string",
           "default": "",
-          "description": "Folder that contains the `omlang` package (the `compiler` directory in the OmLang repo). Leave empty if it is installed on the Python path."
+          "description": "Folder containing the omlang package, used only when om-lang.runner is \"python\"."
+        },
+        "omlang.runner": {
+          "type": "string",
+          "enum": [
+            "bundled",
+            "python"
+          ],
+          "default": "bundled",
+          "enumDescriptions": [
+            "Run inside the extension with the bundled engine. No Python needed.",
+            "Run the Python compiler in a terminal."
+          ],
+          "description": "How the Run command executes your program."
         }
       }
     }
+  },
+  "scripts": {
+    "bundle-engine": "esbuild ../lib/omlang/Engine.js --bundle --format=cjs --platform=node --target=node18 --outfile=engine.cjs",
+    "package": "npm run bundle-engine && vsce package"
   }
 }
