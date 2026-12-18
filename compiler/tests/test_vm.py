@@ -862,5 +862,25 @@ class TestSelfHostedChecker(unittest.TestCase):
         self.assertIn("takes 2 arguments but got 1", str(caught.exception))
 
 
+class TestSelfHostedBytecode(unittest.TestCase):
+    """The self-hosted bytecode compiler and VM agree with the compiler."""
+
+    def test_bytecode_vm_matches_the_compiler(self):
+        import os
+        from pathlib import Path
+
+        root = Path(__file__).resolve().parents[2]
+        here = os.getcwd()
+        os.chdir(root)
+        try:
+            program = (root / "selfhost" / "bytecode_program.om").read_text(encoding="utf-8")
+            bytecode = (root / "selfhost" / "bytecode.om").read_text(encoding="utf-8")
+            expected = run_source(program)
+            actual = run_source(bytecode)
+        finally:
+            os.chdir(here)
+        self.assertEqual(actual.strip(), expected.strip())
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,1061 @@
+// A bytecode compiler and virtual machine, written in OmLang.
+//
+// The tree-walking interpreter in mini.om reads the program and runs it
+// directly. This one does what the real compiler does instead: it turns the
+// program into a flat list of instructions, then a small machine walks that
+// list with a stack. Same input, same output, different shape underneath.
+//
+// The front half - tokenizer and parser - is the same code as front.om, copied
+// in so the file stands alone: the compiler's own module loader reads
+// namespaces, not shared globals.
+
+// An OmLang interpreter, written in OmLang.
+//
+// This is the bootstrap step: the language reading and running the language.
+// It handles a real subset - numbers, strings, variables, arithmetic with
+// precedence and brackets, comparisons, say, assignment, when/otherwise and
+// repeat loops. It is not the whole language yet; the roadmap lists what is
+// missing.
+
+// ---------------------------------------------------------------- lexer
+
+craft isDigit ch {
+  give ch >= "0" and ch <= "9"
+}
+
+craft isLetter ch {
+  give (ch >= "a" and ch <= "z") or (ch >= "A" and ch <= "Z") or ch == "_"
+}
+
+craft tokenize text {
+  tokens = []
+  i = 0
+  while i < len(text) {
+    ch = text[i]
+    when ch == " " or ch == "\t" or ch == "\n" {
+      i = i + 1
+    } elsewhen ch == "/" and i + 1 < len(text) and text[i + 1] == "/" {
+      loop i < len(text) and text[i] != "\n" {
+        i = i + 1
+      }
+    } elsewhen isDigit(ch) {
+      word = ""
+      loop i < len(text) and isDigit(text[i]) {
+        word = word + text[i]
+        i = i + 1
+      }
+      when i < len(text) and text[i] == "." {
+        word = word + "."
+        i = i + 1
+        loop i < len(text) and isDigit(text[i]) {
+          word = word + text[i]
+          i = i + 1
+        }
+      }
+      tokens = append(tokens, record { kind: "number", text: word })
+    } elsewhen isLetter(ch) {
+      word = ""
+      loop i < len(text) and (isLetter(text[i]) or isDigit(text[i])) {
+        word = word + text[i]
+        i = i + 1
+      }
+      tokens = append(tokens, record { kind: "name", text: word })
+    } elsewhen ch == "\"" {
+      word = ""
+      i = i + 1
+      loop i < len(text) and text[i] != "\"" {
+        when text[i] == "\\" and i + 1 < len(text) {
+          next = text[i + 1]
+          when next == "n" {
+            word = word + "\n"
+          } elsewhen next == "t" {
+            word = word + "\t"
+          } elsewhen next == "\"" {
+            word = word + "\""
+          } elsewhen next == "\\" {
+            word = word + "\\"
+          } otherwise {
+            word = word + next
+          }
+          i = i + 2
+        } otherwise {
+          word = word + text[i]
+          i = i + 1
+        }
+      }
+      i = i + 1
+      tokens = append(tokens, record { kind: "string", text: word })
+    } else {
+      tokens = append(tokens, record { kind: "sign", text: ch })
+      i = i + 1
+    }
+  }
+  give tokens
+}
+
+// --------------------------------------------------------------- parser
+
+craft peek tokens, pos {
+  when pos[0] >= len(tokens) {
+    give record { kind: "end", text: "" }
+  }
+  give tokens[pos[0]]
+}
+
+craft isSign tokens, pos, value {
+  token = peek(tokens, pos)
+  give token.kind == "sign" and token.text == value
+}
+
+craft expectSign tokens, pos, value {
+  token = peek(tokens, pos)
+  when not (token.kind == "sign" and token.text == value) {
+    fling "expected " + value + " but found '" + token.text + "'"
+  }
+  pos[0] = pos[0] + 1
+}
+
+craft parseExpression tokens, pos {
+  give parseComparison(tokens, pos)
+}
+
+craft parseComparison tokens, pos {
+  left = parseSum(tokens, pos)
+  done = false
+  while not done {
+    token = peek(tokens, pos)
+    when token.kind == "sign" and (token.text == "<" or token.text == ">") {
+      pos[0] = pos[0] + 1
+      right = parseSum(tokens, pos)
+      left = record { kind: "bin", op: token.text, left: left, right: right }
+    } else {
+      done = true
+    }
+  }
+  give left
+}
+
+craft parseSum tokens, pos {
+  left = parseProduct(tokens, pos)
+  done = false
+  while not done {
+    token = peek(tokens, pos)
+    when token.kind == "sign" and (token.text == "+" or token.text == "-") {
+      pos[0] = pos[0] + 1
+      right = parseProduct(tokens, pos)
+      left = record { kind: "bin", op: token.text, left: left, right: right }
+    } else {
+      done = true
+    }
+  }
+  give left
+}
+
+craft parseProduct tokens, pos {
+  left = parseAtom(tokens, pos)
+  done = false
+  while not done {
+    token = peek(tokens, pos)
+    when token.kind == "sign" and (token.text == "*" or token.text == "/" or token.text == "%") {
+      pos[0] = pos[0] + 1
+      right = parseAtom(tokens, pos)
+      left = record { kind: "bin", op: token.text, left: left, right: right }
+    } else {
+      done = true
+    }
+  }
+  give left
+}
+
+craft parseAtom tokens, pos {
+  token = peek(tokens, pos)
+  when token.kind == "number" {
+    pos[0] = pos[0] + 1
+    give record { kind: "number", text: token.text }
+  }
+  when token.kind == "string" {
+    pos[0] = pos[0] + 1
+    give record { kind: "string", text: token.text }
+  }
+  when token.kind == "sign" and token.text == "[" {
+    pos[0] = pos[0] + 1
+    elements = []
+    when not isSign(tokens, pos, "]") {
+      loop true {
+        elements = append(elements, parseExpression(tokens, pos))
+        when not isSign(tokens, pos, ",") {
+          halt
+        }
+        pos[0] = pos[0] + 1
+      }
+    }
+    expectSign(tokens, pos, "]")
+    give record { kind: "list", items: elements }
+  }
+  when token.kind == "name" and token.text == "record" {
+    pos[0] = pos[0] + 1
+    expectSign(tokens, pos, "{")
+    keys = []
+    values = []
+    when not isSign(tokens, pos, "}") {
+      loop true {
+        keyToken = peek(tokens, pos)
+        pos[0] = pos[0] + 1
+        expectSign(tokens, pos, ":")
+        keys = append(keys, keyToken.text)
+        values = append(values, parseExpression(tokens, pos))
+        when not isSign(tokens, pos, ",") {
+          halt
+        }
+        pos[0] = pos[0] + 1
+      }
+    }
+    expectSign(tokens, pos, "}")
+    give record { kind: "record", keys: keys, values: values }
+  }
+  when token.kind == "name" {
+    pos[0] = pos[0] + 1
+    node = record { kind: "var", name: token.text }
+    // a call, an index or a member may follow the name
+    loop true {
+      when isSign(tokens, pos, "(") {
+        pos[0] = pos[0] + 1
+        args = []
+        when not isSign(tokens, pos, ")") {
+          loop true {
+            args = append(args, parseExpression(tokens, pos))
+            when not isSign(tokens, pos, ",") {
+              halt
+            }
+            pos[0] = pos[0] + 1
+          }
+        }
+        expectSign(tokens, pos, ")")
+        node = record { kind: "call", callee: node, args: args }
+      } elsewhen isSign(tokens, pos, "[") {
+        pos[0] = pos[0] + 1
+        index = parseExpression(tokens, pos)
+        expectSign(tokens, pos, "]")
+        node = record { kind: "index", object: node, index: index }
+      } elsewhen isSign(tokens, pos, ".") {
+        pos[0] = pos[0] + 1
+        fieldToken = peek(tokens, pos)
+        pos[0] = pos[0] + 1
+        node = record { kind: "member", object: node, field: fieldToken.text }
+      } otherwise {
+        halt
+      }
+    }
+    give node
+  }
+  when token.kind == "sign" and token.text == "(" {
+    pos[0] = pos[0] + 1
+    inner = parseExpression(tokens, pos)
+    expectSign(tokens, pos, ")")
+    give inner
+  }
+  fling "unexpected '" + token.text + "' in an expression"
+}
+
+craft parseStatements tokens, pos, stopAtBrace {
+  statements = []
+  done = false
+  while not done {
+    token = peek(tokens, pos)
+    when token.kind == "end" {
+      done = true
+    } elsewhen stopAtBrace and token.kind == "sign" and token.text == "}" {
+      done = true
+    } elsewhen token.kind == "name" and token.text == "say" {
+      pos[0] = pos[0] + 1
+      statements = append(statements, record { kind: "say", expr: parseExpression(tokens, pos) })
+    } elsewhen token.kind == "name" and token.text == "when" {
+      pos[0] = pos[0] + 1
+      condition = parseExpression(tokens, pos)
+      expectSign(tokens, pos, "{")
+      body = parseStatements(tokens, pos, true)
+      expectSign(tokens, pos, "}")
+      pairs = [record { cond: condition, body: body }]
+      other = []
+      loop true {
+        after = peek(tokens, pos)
+        when after.kind == "name" and after.text == "elsewhen" {
+          pos[0] = pos[0] + 1
+          nextCondition = parseExpression(tokens, pos)
+          expectSign(tokens, pos, "{")
+          nextBody = parseStatements(tokens, pos, true)
+          expectSign(tokens, pos, "}")
+          pairs = append(pairs, record { cond: nextCondition, body: nextBody })
+        } elsewhen after.kind == "name" and after.text == "otherwise" {
+          pos[0] = pos[0] + 1
+          expectSign(tokens, pos, "{")
+          other = parseStatements(tokens, pos, true)
+          expectSign(tokens, pos, "}")
+          halt
+        } otherwise {
+          halt
+        }
+      }
+      // Fold the chain from the end: each elsewhen becomes a nested when.
+      last = pairs[len(pairs) - 1]
+      node = record { kind: "when", cond: last.cond, body: last.body, otherwise: other }
+      k = len(pairs) - 2
+      loop k >= 0 {
+        node = record {
+          kind: "when", cond: pairs[k].cond, body: pairs[k].body, otherwise: [node]
+        }
+        k = k - 1
+      }
+      statements = append(statements, node)
+    } elsewhen token.kind == "name" and token.text == "repeat" {
+      pos[0] = pos[0] + 1
+      nameToken = peek(tokens, pos)
+      pos[0] = pos[0] + 1
+      expectSign(tokens, pos, "=")
+      start = parseExpression(tokens, pos)
+      limitToken = peek(tokens, pos)
+      when not (limitToken.kind == "name" and limitToken.text == "to") {
+        fling "expected 'to' in a repeat loop"
+      }
+      pos[0] = pos[0] + 1
+      finish = parseExpression(tokens, pos)
+      expectSign(tokens, pos, "{")
+      body = parseStatements(tokens, pos, true)
+      expectSign(tokens, pos, "}")
+      statements = append(statements, record {
+        kind: "repeat", name: nameToken.text, from: start, to: finish, body: body
+      })
+    } elsewhen token.kind == "name" and token.text == "craft" {
+      pos[0] = pos[0] + 1
+      nameToken = peek(tokens, pos)
+      pos[0] = pos[0] + 1
+      params = []
+      when not isSign(tokens, pos, "{") {
+        loop true {
+          paramToken = peek(tokens, pos)
+          pos[0] = pos[0] + 1
+          params = append(params, paramToken.text)
+          when not isSign(tokens, pos, ",") {
+            halt
+          }
+          pos[0] = pos[0] + 1
+        }
+      }
+      expectSign(tokens, pos, "{")
+      body = parseStatements(tokens, pos, true)
+      expectSign(tokens, pos, "}")
+      statements = append(statements, record {
+        kind: "craft", name: nameToken.text, params: params, body: body
+      })
+    } elsewhen token.kind == "name" and token.text == "grid" {
+      pos[0] = pos[0] + 1
+      nameToken = peek(tokens, pos)
+      pos[0] = pos[0] + 1
+      expectSign(tokens, pos, "=")
+      expectSign(tokens, pos, "[")
+      rows = []
+      row = []
+      loop true {
+        row = append(row, parseExpression(tokens, pos))
+        when isSign(tokens, pos, ",") {
+          pos[0] = pos[0] + 1
+        } elsewhen isSign(tokens, pos, "|") {
+          pos[0] = pos[0] + 1
+          rows = append(rows, row)
+          row = []
+        } otherwise {
+          halt
+        }
+      }
+      expectSign(tokens, pos, "]")
+      rows = append(rows, row)
+      statements = append(statements, record {
+        kind: "matrix", name: nameToken.text, rows: rows
+      })
+    } elsewhen token.kind == "name" and token.text == "bring" {
+      pos[0] = pos[0] + 1
+      pathToken = peek(tokens, pos)
+      pos[0] = pos[0] + 1
+      statements = append(statements, record { kind: "bring", path: pathToken.text })
+    } elsewhen token.kind == "name" and token.text == "loop" {
+      pos[0] = pos[0] + 1
+      condition = parseExpression(tokens, pos)
+      expectSign(tokens, pos, "{")
+      body = parseStatements(tokens, pos, true)
+      expectSign(tokens, pos, "}")
+      statements = append(statements, record { kind: "loop", cond: condition, body: body })
+    } elsewhen token.kind == "name" and token.text == "fling" {
+      pos[0] = pos[0] + 1
+      statements = append(statements, record { kind: "fling", expr: parseExpression(tokens, pos) })
+    } elsewhen token.kind == "name" and token.text == "guard" {
+      pos[0] = pos[0] + 1
+      expectSign(tokens, pos, "{")
+      body = parseStatements(tokens, pos, true)
+      expectSign(tokens, pos, "}")
+      oopsToken = peek(tokens, pos)
+      when not (oopsToken.kind == "name" and oopsToken.text == "oops") {
+        fling "expected 'oops' after the guard block"
+      }
+      pos[0] = pos[0] + 1
+      errorToken = peek(tokens, pos)
+      pos[0] = pos[0] + 1
+      expectSign(tokens, pos, "{")
+      handler = parseStatements(tokens, pos, true)
+      expectSign(tokens, pos, "}")
+      statements = append(statements, record {
+        kind: "guard", body: body, error: errorToken.text, handler: handler
+      })
+    } elsewhen token.kind == "name" and token.text == "give" {
+      pos[0] = pos[0] + 1
+      statements = append(statements, record { kind: "give", expr: parseExpression(tokens, pos) })
+    } elsewhen token.kind == "name" and token.text == "each" {
+      pos[0] = pos[0] + 1
+      nameToken = peek(tokens, pos)
+      pos[0] = pos[0] + 1
+      inToken = peek(tokens, pos)
+      when not (inToken.kind == "name" and inToken.text == "in") {
+        fling "expected 'in' after the loop name"
+      }
+      pos[0] = pos[0] + 1
+      source = parseExpression(tokens, pos)
+      expectSign(tokens, pos, "{")
+      body = parseStatements(tokens, pos, true)
+      expectSign(tokens, pos, "}")
+      statements = append(statements, record {
+        kind: "each", name: nameToken.text, list: source, body: body
+      })
+    } elsewhen token.kind == "name" {
+      pos[0] = pos[0] + 1
+      // Up to two index groups, so items[0] = v and grid[1][0] = v both work.
+      // Written out rather than looped: a loop here hung the parser once and
+      // two levels is everything the language needs.
+      indexes = []
+      when isSign(tokens, pos, "[") {
+        pos[0] = pos[0] + 1
+        indexes = append(indexes, parseExpression(tokens, pos))
+        expectSign(tokens, pos, "]")
+      }
+      when isSign(tokens, pos, "[") {
+        pos[0] = pos[0] + 1
+        indexes = append(indexes, parseExpression(tokens, pos))
+        expectSign(tokens, pos, "]")
+      }
+      expectSign(tokens, pos, "=")
+      value = parseExpression(tokens, pos)
+      when len(indexes) == 0 {
+        statements = append(statements, record { kind: "assign", name: token.text, expr: value })
+      } otherwise {
+        statements = append(statements, record {
+          kind: "set", name: token.text, indexes: indexes, expr: value
+        })
+      }
+    } else {
+      fling "unexpected '" + token.text + "' at the start of a statement"
+    }
+  }
+  give statements
+}
+
+// ------------------------------------------------------------ evaluator
+
+craft digitValue ch {
+  digits = "0123456789"
+  i = 0
+  while i < len(digits) {
+    when digits[i] == ch {
+      give i
+    }
+    i = i + 1
+  }
+  give 0
+}
+
+craft toNumber text {
+  whole = 0
+  i = 0
+  while i < len(text) and text[i] != "." {
+    whole = whole * 10 + digitValue(text[i])
+    i = i + 1
+  }
+  when i >= len(text) {
+    give whole
+  }
+  // past the point: each digit is worth a tenth of the one before
+  i = i + 1
+  part = 0
+  scale = 1
+  while i < len(text) {
+    part = part * 10 + digitValue(text[i])
+    scale = scale * 10
+    i = i + 1
+  }
+  give whole + part / scale
+}
+
+craft lookup vars, name {
+  i = len(vars) - 1
+  while i >= 0 {
+    entry = vars[i]
+    when entry.name == name {
+      give entry.value
+    }
+    i = i - 1
+  }
+  fling "undefined variable '" + name + "'"
+}
+
+craft remember vars, name, value {
+  i = 0
+  found = false
+  while i < len(vars) and not found {
+    entry = vars[i]
+    when entry.name == name {
+      entry.value = value
+      found = true
+    }
+    i = i + 1
+  }
+  when not found {
+    vars = append(vars, record { name: name, value: value })
+  }
+  give vars
+}
+
+craft evaluateExpr node, vars {
+  when node.kind == "number" {
+    give toNumber(node.text)
+  }
+  when node.kind == "string" {
+    give node.text
+  }
+  when node.kind == "var" {
+    give lookup(vars, node.name)
+  }
+  when node.kind == "list" {
+    elements = []
+    k = 0
+    while k < len(node.items) {
+      elements = append(elements, evaluateExpr(node.items[k], vars))
+      k = k + 1
+    }
+    give elements
+  }
+  when node.kind == "record" {
+    built = record { }
+    i = 0
+    while i < len(node.keys) {
+      built[node.keys[i]] = evaluateExpr(node.values[i], vars)
+      i = i + 1
+    }
+    give built
+  }
+  when node.kind == "index" {
+    target = evaluateExpr(node.object, vars)
+    where = evaluateExpr(node.index, vars)
+    give target[where]
+  }
+  when node.kind == "member" {
+    target = evaluateExpr(node.object, vars)
+    give target[node.field]
+  }
+  when node.kind == "call" {
+    give callFunction(node, vars)
+  }
+  when node.kind == "bin" {
+    left = evaluateExpr(node.left, vars)
+    right = evaluateExpr(node.right, vars)
+    when node.op == "+" {
+      give left + right
+    }
+    when node.op == "-" {
+      give left - right
+    }
+    when node.op == "*" {
+      give left * right
+    }
+    when node.op == "/" {
+      give left / right
+    }
+    when node.op == "%" {
+      give left % right
+    }
+    when node.op == "<" {
+      give left < right
+    }
+    give left > right
+  }
+  fling "cannot evaluate " + node.kind
+}
+
+craft applyBuiltin name, args {
+  when name == "len" {
+    give len(args[0])
+  }
+  when name == "upper" {
+    give upper(args[0])
+  }
+  when name == "lower" {
+    give lower(args[0])
+  }
+  when name == "abs" {
+    give abs(args[0])
+  }
+  when name == "floor" {
+    give floor(args[0])
+  }
+  when name == "append" {
+    give append(args[0], args[1])
+  }
+  when name == "sort" {
+    give sort(args[0])
+  }
+  when name == "reverse" {
+    give reverse(args[0])
+  }
+  when name == "join" {
+    give join(args[0], args[1])
+  }
+  when name == "split" {
+    give split(args[0], args[1])
+  }
+  when name == "replace" {
+    give replace(args[0], args[1], args[2])
+  }
+  when name == "max" {
+    give max(args[0], args[1])
+  }
+  when name == "min" {
+    give min(args[0], args[1])
+  }
+  when name == "sqrt" {
+    give sqrt(args[0])
+  }
+  when name == "ceil" {
+    give ceil(args[0])
+  }
+  when name == "round" {
+    // no module here: round half up, the same rule the compiler uses
+    give floor(args[0] + 0.5)
+  }
+  when name == "fixed" {
+    give fixed(args[0], args[1])
+  }
+  fling "unknown function '" + name + "'"
+}
+
+craft callFunction node, vars {
+  values = []
+  i = 0
+  while i < len(node.args) {
+    values = append(values, evaluateExpr(node.args[i], vars))
+    i = i + 1
+  }
+
+  when node.callee.kind == "var" {
+    target = nothing
+    found = false
+    j = len(vars) - 1
+    while j >= 0 {
+      entry = vars[j]
+      when entry.name == node.callee.name {
+        target = entry.value
+        found = true
+        j = -1
+      } otherwise {
+        j = j - 1
+      }
+    }
+    when not found {
+      give applyBuiltin(node.callee.name, values)
+    }
+    when target.kind == "function" {
+      inner = target.scope
+      inner = remember(inner, target.name, target)
+      k = 0
+      while k < len(target.params) {
+        inner = remember(inner, target.params[k], values[k])
+        k = k + 1
+      }
+      outcome = run(target.body, inner, record { returned: false, value: nothing, error: nothing, failed: false })
+      give outcome.signal.value
+    }
+    fling "'" + node.callee.name + "' is not a function"
+  }
+  fling "can only call a name"
+}
+
+craft isTrue value {
+  when value == false {
+    give false
+  }
+  when value == nothing {
+    give false
+  }
+  when value == 0 {
+    give false
+  }
+  when value == "" {
+    give false
+  }
+  give true
+}
+
+craft run statements, vars, signal {
+  i = 0
+  while i < len(statements) and not signal.returned {
+    node = statements[i]
+    when node.kind == "say" {
+      say evaluateExpr(node.expr, vars)
+    } elsewhen node.kind == "assign" {
+      vars = remember(vars, node.name, evaluateExpr(node.expr, vars))
+    } elsewhen node.kind == "craft" {
+      vars = remember(vars, node.name, record {
+        kind: "function", name: node.name, params: node.params,
+        body: node.body, scope: vars
+      })
+    } elsewhen node.kind == "fling" {
+      signal.returned = true
+      signal.error = evaluateExpr(node.expr, vars)
+      signal.failed = true
+    } elsewhen node.kind == "guard" {
+      attempt = run(node.body, vars, record {
+        returned: false, value: nothing, error: nothing, failed: false
+      })
+      vars = attempt.vars
+      when attempt.signal.failed {
+        vars = remember(vars, node.error, attempt.signal.error)
+        outcome = run(node.handler, vars, record {
+          returned: false, value: nothing, error: nothing, failed: false
+        })
+        vars = outcome.vars
+        signal = outcome.signal
+      }
+    } elsewhen node.kind == "give" {
+      signal.returned = true
+      signal.value = evaluateExpr(node.expr, vars)
+    } elsewhen node.kind == "when" {
+      when isTrue(evaluateExpr(node.cond, vars)) {
+        outcome = run(node.body, vars, signal)
+        vars = outcome.vars
+        signal = outcome.signal
+      } otherwise {
+        outcome = run(node.otherwise, vars, signal)
+        vars = outcome.vars
+        signal = outcome.signal
+      }
+    } elsewhen node.kind == "set" {
+      target = lookup(vars, node.name)
+      newValue = evaluateExpr(node.expr, vars)
+      // `depth`, not `i`: the statement loop below uses `i`, and assignment
+      // reaches the nearest binding, so an `i` here would reset that counter
+      // and the loop would never end.
+      depth = 0
+      while depth < len(node.indexes) - 1 {
+        target = target[evaluateExpr(node.indexes[depth], vars)]
+        depth = depth + 1
+      }
+      target[evaluateExpr(node.indexes[len(node.indexes) - 1], vars)] = newValue
+    } elsewhen node.kind == "matrix" {
+      built = []
+      r = 0
+      while r < len(node.rows) {
+        line = []
+        c = 0
+        while c < len(node.rows[r]) {
+          line = append(line, evaluateExpr(node.rows[r][c], vars))
+          c = c + 1
+        }
+        built = append(built, line)
+        r = r + 1
+      }
+      vars = remember(vars, node.name, built)
+    } elsewhen node.kind == "bring" {
+      // A module is another file, run in this scope. The maths names are
+      // already builtins, so bring "math" needs no file.
+      when node.path != "math" {
+        loaded = parseStatements(tokenize(read(node.path + ".om")), [0], false)
+        outcome = run(loaded, vars, signal)
+        vars = outcome.vars
+        signal = outcome.signal
+      }
+    } elsewhen node.kind == "loop" {
+      keep = isTrue(evaluateExpr(node.cond, vars))
+      while keep and not signal.returned {
+        outcome = run(node.body, vars, signal)
+        vars = outcome.vars
+        signal = outcome.signal
+        keep = isTrue(evaluateExpr(node.cond, vars))
+      }
+    } elsewhen node.kind == "each" {
+      walked = evaluateExpr(node.list, vars)
+      slot = 0
+      while slot < len(walked) {
+        vars = remember(vars, node.name, walked[slot])
+        outcome = run(node.body, vars, signal)
+        vars = outcome.vars
+        signal = outcome.signal
+        slot = slot + 1
+      }
+    } elsewhen node.kind == "repeat" {
+      counter = evaluateExpr(node.from, vars)
+      limit = evaluateExpr(node.to, vars)
+      loop counter <= limit {
+        vars = remember(vars, node.name, counter)
+        outcome = run(node.body, vars, signal)
+        vars = outcome.vars
+        signal = outcome.signal
+        counter = counter + 1
+      }
+    }
+    i = i + 1
+  }
+  give record { vars: vars, signal: signal }
+}
+
+// ------------------------------------------------------------- helpers
+
+craft digitValue ch {
+  digits = "0123456789"
+  i = 0
+  while i < len(digits) {
+    when digits[i] == ch {
+      give i
+    }
+    i = i + 1
+  }
+  give 0
+}
+
+craft toNumber text {
+  whole = 0
+  i = 0
+  while i < len(text) and text[i] != "." {
+    whole = whole * 10 + digitValue(text[i])
+    i = i + 1
+  }
+  when i >= len(text) {
+    give whole
+  }
+  i = i + 1
+  part = 0
+  scale = 1
+  while i < len(text) {
+    part = part * 10 + digitValue(text[i])
+    scale = scale * 10
+    i = i + 1
+  }
+  give whole + part / scale
+}
+
+craft lookup vars, name {
+  i = len(vars) - 1
+  while i >= 0 {
+    when vars[i].name == name {
+      give vars[i].value
+    }
+    i = i - 1
+  }
+  fling "undefined variable '" + name + "'"
+}
+
+craft remember vars, name, value {
+  i = 0
+  found = false
+  while i < len(vars) and not found {
+    when vars[i].name == name {
+      entry = vars[i]
+      entry.value = value
+      found = true
+    }
+    i = i + 1
+  }
+  when not found {
+    vars = append(vars, record { name: name, value: value })
+  }
+  give vars
+}
+
+craft isTrue value {
+  when value == false or value == nothing or value == 0 or value == "" {
+    give false
+  }
+  give true
+}
+
+// ------------------------------------------------------- the compiler
+//
+// One record per instruction: { op, arg }. Jumps carry an address in arg and
+// are patched once the target is known, which is why the code list is built
+// first and read second.
+
+craft emit code, op, arg {
+  give append(code, record { op: op, arg: arg })
+}
+
+// Fill in a jump address once the target is known. The instruction is a
+// record, so changing its arg changes the instruction in place.
+craft patch code, at, target {
+  ins = code[at]
+  ins.arg = target
+  give code
+}
+
+craft compileExpr node, code {
+  when node.kind == "number" {
+    give emit(code, "CONST", toNumber(node.text))
+  }
+  when node.kind == "string" {
+    give emit(code, "STR", node.text)
+  }
+  when node.kind == "var" {
+    give emit(code, "LOAD", node.name)
+  }
+  when node.kind == "bin" {
+    code = compileExpr(node.left, code)
+    code = compileExpr(node.right, code)
+    when node.op == "+" {
+      give emit(code, "ADD", nothing)
+    }
+    when node.op == "-" {
+      give emit(code, "SUB", nothing)
+    }
+    when node.op == "*" {
+      give emit(code, "MUL", nothing)
+    }
+    when node.op == "/" {
+      give emit(code, "DIV", nothing)
+    }
+    when node.op == "%" {
+      give emit(code, "MOD", nothing)
+    }
+    when node.op == "<" {
+      give emit(code, "LT", nothing)
+    }
+    give emit(code, "GT", nothing)
+  }
+  fling "cannot compile a " + node.kind + " expression"
+}
+
+craft compile statements, code {
+  i = 0
+  while i < len(statements) {
+    node = statements[i]
+    when node.kind == "say" {
+      code = compileExpr(node.expr, code)
+      code = emit(code, "SAY", nothing)
+    } elsewhen node.kind == "assign" {
+      code = compileExpr(node.expr, code)
+      code = emit(code, "STORE", node.name)
+    } elsewhen node.kind == "when" {
+      code = compileExpr(node.cond, code)
+      falseJump = len(code)
+      code = emit(code, "JUMP_IF_FALSE", 0)
+      code = compile(node.body, code)
+      over = len(code)
+      code = emit(code, "JUMP", 0)
+      code = patch(code, falseJump, len(code))
+      code = compile(node.otherwise, code)
+      code = patch(code, over, len(code))
+    } elsewhen node.kind == "loop" {
+      top = len(code)
+      code = compileExpr(node.cond, code)
+      leave = len(code)
+      code = emit(code, "JUMP_IF_FALSE", 0)
+      code = compile(node.body, code)
+      code = emit(code, "JUMP", top)
+      code = patch(code, leave, len(code))
+    } otherwise {
+      fling "cannot compile a " + node.kind + " statement"
+    }
+    i = i + 1
+  }
+  give code
+}
+
+// ---------------------------------------------------------- the machine
+//
+// The stack lives in one mutable record, so pushing does not have to return a
+// new list on every instruction.
+
+craft pushValue state, value {
+  when state.sp < len(state.stack) {
+    stack = state.stack
+    stack[state.sp] = value
+  } otherwise {
+    state.stack = append(state.stack, value)
+  }
+  state.sp = state.sp + 1
+}
+
+craft popValue state {
+  state.sp = state.sp - 1
+  give state.stack[state.sp]
+}
+
+craft execute code, vars {
+  state = record { stack: [], sp: 0, pc: 0, vars: vars }
+
+  while state.pc < len(code) {
+    ins = code[state.pc]
+    when ins.op == "CONST" {
+      pushValue(state, ins.arg)
+    } elsewhen ins.op == "STR" {
+      pushValue(state, ins.arg)
+    } elsewhen ins.op == "LOAD" {
+      pushValue(state, lookup(state.vars, ins.arg))
+    } elsewhen ins.op == "STORE" {
+      state.vars = remember(state.vars, ins.arg, popValue(state))
+    } elsewhen ins.op == "ADD" {
+      right = popValue(state)
+      left = popValue(state)
+      pushValue(state, left + right)
+    } elsewhen ins.op == "SUB" {
+      right = popValue(state)
+      left = popValue(state)
+      pushValue(state, left - right)
+    } elsewhen ins.op == "MUL" {
+      right = popValue(state)
+      left = popValue(state)
+      pushValue(state, left * right)
+    } elsewhen ins.op == "DIV" {
+      right = popValue(state)
+      left = popValue(state)
+      pushValue(state, left / right)
+    } elsewhen ins.op == "MOD" {
+      right = popValue(state)
+      left = popValue(state)
+      pushValue(state, left % right)
+    } elsewhen ins.op == "LT" {
+      right = popValue(state)
+      left = popValue(state)
+      pushValue(state, left < right)
+    } elsewhen ins.op == "GT" {
+      right = popValue(state)
+      left = popValue(state)
+      pushValue(state, left > right)
+    } elsewhen ins.op == "SAY" {
+      say popValue(state)
+    } elsewhen ins.op == "JUMP" {
+      state.pc = ins.arg - 1
+    } elsewhen ins.op == "JUMP_IF_FALSE" {
+      when not isTrue(popValue(state)) {
+        state.pc = ins.arg - 1
+      }
+    } otherwise {
+      fling "unknown instruction " + ins.op
+    }
+    state.pc = state.pc + 1
+  }
+
+  give state.vars
+}
+
+// ------------------------------------------------------------------ main
+
+craft interpret source {
+  statements = parseStatements(tokenize(source), [0], false)
+  code = compile(statements, [])
+  execute(code, [])
+}
+
+interpret(read("selfhost/bytecode_program.om"))
