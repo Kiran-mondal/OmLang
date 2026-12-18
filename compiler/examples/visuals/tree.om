@@ -1,0 +1,24 @@
+use "turtle"
+size(520, 420)
+clear("#0d1117")
+turtle.go(260, 400)
+turtle.color("#3fb950")
+turtle.turn(90)
+
+func branch(len, depth) {
+  if depth < 1 {
+    return 0
+  }
+  turtle.forward(len)
+  turtle.turn(28)
+  branch(len * 0.72, depth - 1)
+  turtle.turn(-56)
+  branch(len * 0.72, depth - 1)
+  turtle.turn(28)
+  turtle.pen_up()
+  turtle.back(len)
+  turtle.pen_down()
+  return 0
+}
+
+branch(95, 6)
