@@ -1,18 +1,18 @@
 // Turtle and charts, drawn by the interpreter written in OmLang.
-use "lekha"
-use "chitra"
+use "turtle"
+use "charts"
 
 size(320, 240)
 clear("#0d1117")
 
 color("#ffc46b")
-lekha.go(160, 120)
+turtle.go(160, 120)
 i = 1
 loop i <= 6 {
-  lekha.forward(60)
-  lekha.turn(60)
+  turtle.forward(60)
+  turtle.turn(60)
   i = i + 1
 }
 
-chitra.bar([4, 9, 6])
+charts.bar([4, 9, 6])
 say "drawn"

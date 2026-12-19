@@ -85,9 +85,9 @@ Everything the browser IDE accepts, plus:
 ```omlang
 matrix A = [1, 2 | 3, 4]
 matrix B = [5, 6 | 7, 8]
-show A * B              # 19  22
-                        # 43  50
-show determinant(A)     # -2
+show A * B              // 19  22
+                        // 43  50
+show determinant(A)     // -2
 
 for n in [10, 20, 30] {
   show n * 2
@@ -105,7 +105,7 @@ total = reduce(func (a, b) { return a + b }, nums, 0)
 
 ```omlang
 use "math"
-show math.sqrt(16)      # 4
+show math.sqrt(16)      // 4
 show math.pi
 
 use "string"
@@ -113,7 +113,7 @@ show string.upper("omlang")
 show string.split("a,b", ",")
 
 use "list"
-show list.range(0, 4)   # [0, 1, 2, 3]
+show list.range(0, 4)   // [0, 1, 2, 3]
 show list.sum([1, 2, 3])
 ```
 
@@ -121,24 +121,28 @@ A module is a plain record of values, so `math.sqrt` is ordinary member access
 and the language needed no new expression syntax.
 
 ```omlang
-from "math" import sqrt, pi     # bring names into scope directly
-show sqrt(81)                   # 9
+from "math" import sqrt, pi     // bring names into scope directly
+show sqrt(81)                   // 9
 ```
 
 `use "name"` looks for a built-in module first, then for `name.om` next to the
 file being run:
 
+Two files in the same folder. `helpers.om`:
+
 ```omlang
-# helpers.om
 func double(n) {
   return n * 2
 }
 greeting = "hello"
+```
 
-# main.om
+`main.om`:
+
+```omlang
 use "helpers"
-show helpers.double(21)   # 42
-show helpers.greeting     # hello
+show helpers.double(21)   // 42
+show helpers.greeting     // hello
 ```
 
 | Module | Contents |
@@ -147,8 +151,8 @@ show helpers.greeting     # hello
 | `random` | `random`, `int`, `choice`, `shuffle` |
 | `string` | `upper`, `lower`, `trim`, `split`, `join`, `replace`, `contains`, `startsWith`, `endsWith`, `chars` |
 | `list` | `len`, `push`, `pop`, `sort`, `reverse`, `sum`, `range`, `index`, `contains` |
-| `chitra` | `bar`, `line`, `scatter` — draw axes, ticks and labels, then the data |
-| `lekha` | `forward`, `back`, `turn`, `right`, `pen_up`, `pen_down`, `color`, `go`, `position`, `heading` |
+| `charts` | `bar`, `line`, `scatter` — draw axes, ticks and labels, then the data |
+| `turtle` | `forward`, `back`, `turn`, `right`, `pen_up`, `pen_down`, `color`, `go`, `position`, `heading` |
 
 In the browser IDE, `use "name"` resolves to another open tab with that name,
 so a program and its modules can live side by side in the editor.
@@ -161,21 +165,21 @@ its top-level names are exposed.
 
 ## Charts and turtle
 
-Both are built from the scene primitives, not wrapped around a plotting
-library. Their names are OmLang's own: **chitra** (চিত্র, a picture) and
-**lekha** (লেখা, writing). `chart` and `turtle` still work as aliases. A chart measures the data, maps it onto a plot area with a linear
-scale, picks ticks at round values and draws rectangles, lines or dots; the
-turtle keeps a position and a heading and draws a line per step.
+Both are built from the scene primitives, not wrapped around a plotting library. They are
+called **charts** and **turtle**; the older names `chitra` and `lekha` still resolve to them.
+A chart measures the data, maps it onto a plot area with a linear scale, picks ticks at round
+values and draws rectangles, lines or dots; the turtle keeps a position and a heading and draws
+a line per step.
 
 ```omlang
-use "chitra"
+use "charts"
 size(360, 240)
 clear("#0d1117")
-chitra.bar([3, 7, 2, 9])
+charts.bar([3, 7, 2, 9])
 ```
 
 ```omlang
-use "lekha"
+use "turtle"
 size(300, 300)
 turtle.forward(120)
 turtle.turn(90)

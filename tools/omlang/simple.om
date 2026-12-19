@@ -1,8 +1,8 @@
 // The simple picture: a bar chart, drawn by the language itself.
 // tools/render-assets.sh turns it into public/omlang-simple.svg.
-bring "chitra"
+bring "charts"
 
 size(520, 300)
 
 counts = [12, 9, 14, 6, 11, 8]
-chitra.bar(counts, "#ffc46b")
+charts.bar(counts, "#ffc46b")

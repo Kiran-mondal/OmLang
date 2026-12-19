@@ -1014,7 +1014,7 @@ craft run statements, vars, signal {
     } elsewhen node.kind == "bring" {
       // A module is another file, run in this scope. The maths names are
       // already builtins, so bring "math" needs no file.
-      when node.path != "math" and node.path != "lekha" and node.path != "chitra" {
+      when node.path != "math" and node.path != "turtle" and node.path != "charts" and node.path != "lekha" and node.path != "chitra" {
         loaded = parseStatements(tokenize(read(node.path + ".om")), [0], false)
         outcome = run(loaded, vars, signal)
         vars = outcome.vars
