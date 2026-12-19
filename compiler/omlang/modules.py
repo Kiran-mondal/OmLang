@@ -127,6 +127,9 @@ MODULES = {
     "math": MATH,
     # OmLang's own names; "chart" and "turtle" stay as aliases so older
     # programs keep running.
+    # English names are the ones to teach; the old names still resolve.
+    "charts": CHART,
+    "turtle": TURTLE,
     "chitra": CHART,
     "lekha": TURTLE,
     "chart": CHART,

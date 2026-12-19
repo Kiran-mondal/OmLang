@@ -141,7 +141,7 @@ func name a, b { return expr }  // parens optional; also func name(a, b)
 return expr
 throw expr
 try { } except e { }            // e is the message without the line and column
-use "module"                    // math random string list chitra lekha
+use "module"                    // math random string list charts turtle
 from "module" import name
 ```
 
@@ -196,10 +196,11 @@ Modules:
 | `random` | `random int choice shuffle` |
 | `string` | `upper lower trim split join replace contains startsWith endsWith chars` |
 | `list` | `len push pop sort reverse sum range index contains` |
-| `chitra` | `bar line scatter` — a chart with axes, ticks and labels |
-| `lekha` | `forward back turn right pen_up pen_down color go line_to position heading` |
+| `charts` | `bar line scatter` — a chart with axes, ticks and labels |
+| `turtle` | `forward back turn right pen_up pen_down color go line_to position heading` |
 
-`chart` and `turtle` are accepted as aliases of `chitra` and `lekha`.
+`chitra` and `lekha` are the older names and still resolve to `charts` and `turtle`;
+`chart` is accepted too.
 
 ## 11. Drawing
 
