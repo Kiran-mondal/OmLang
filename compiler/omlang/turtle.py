@@ -24,7 +24,6 @@ def _home():
     _state["y"] = target["height"] - 24.0
     _state["heading"] = 0.0
     _state["pen"] = True
-    _state["ink"] = DEFAULT_INK
     return target
 
 

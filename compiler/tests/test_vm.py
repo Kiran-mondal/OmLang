@@ -985,5 +985,52 @@ class TestSelfHostedTurtle(unittest.TestCase):
         self.assertIn('stroke="#ffc46b"', drawn)
 
 
+class TestPaletteAndAtlas(unittest.TestCase):
+    """The two drawing modules added for charts, turtles and clocks."""
+
+    def test_mix_sits_between_two_colours(self):
+        self.assertEqual(run('use "palette"\nsay palette.mix("#000000", "#ffffff", 0.5)'), "#808080")
+
+    def test_lighten_and_darken_move_towards_white_and_black(self):
+        self.assertEqual(run('use "palette"\nsay palette.lighten("#000000", 1)'), "#ffffff")
+        self.assertEqual(run('use "palette"\nsay palette.darken("#ffffff", 1)'), "#000000")
+
+    def test_parts_returns_three_numbers(self):
+        self.assertEqual(run('use "palette"\np = palette.parts("#ff8000")\nsay p[0] + "," + p[1] + "," + p[2]'), "255,128,0")
+
+    def test_atan2_answers_in_degrees(self):
+        self.assertEqual(run('use "reckon"\nsay reckon.atan2(1, 1)'), "45")
+
+    def test_angle_between_two_points(self):
+        self.assertEqual(run('use "atlas"\nsay atlas.angle(0, 0, 0, 10)'), "90")
+
+    def test_point_on_walks_along_an_angle(self):
+        self.assertEqual(run('use "atlas"\np = atlas.point_on(0, 0, 0, 10)\nsay p[0] + "," + p[1]'), "10,0")
+
+    def test_distance_and_midpoint(self):
+        self.assertEqual(run('use "atlas"\nsay atlas.distance(0, 0, 3, 4)'), "5")
+        self.assertEqual(run('use "atlas"\nm = atlas.midpoint(0, 0, 10, 10)\nsay m[0] + "," + m[1]'), "5,5")
+
+
+class TestClockExamples(unittest.TestCase):
+    """Both clocks render, and the hands take the colours they are given."""
+
+    def _render(self, name):
+        from pathlib import Path
+        root = Path(__file__).resolve().parents[2]
+        source = (root / "compiler" / "examples" / name).read_text(encoding="utf-8")
+        scene = run_with_scene(source)[1]
+        return scene_module.to_svg(scene)
+
+    def test_the_analog_clock_has_three_hands_in_three_colours(self):
+        drawn = self._render("clock_face.om")
+        self.assertIn('stroke="#e6edf3"', drawn)   # hour and minute
+        self.assertIn('stroke="#ff8fa3"', drawn)   # second
+
+    def test_the_digital_clock_draws_segments(self):
+        drawn = self._render("digital_clock.om")
+        self.assertGreaterEqual(drawn.count("<rect"), 12)
+
+
 if __name__ == "__main__":
     unittest.main()

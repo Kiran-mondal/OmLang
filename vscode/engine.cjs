@@ -1317,6 +1317,7 @@ var MATH = {
   sin: fn3("math.sin", (n) => Math.sin(n)),
   cos: fn3("math.cos", (n) => Math.cos(n)),
   tan: fn3("math.tan", (n) => Math.tan(n)),
+  atan2: fn3("math.atan2", (y, x) => Math.atan2(y, x) * 180 / Math.PI),
   log: fn3("math.log", (n) => Math.log(n)),
   exp: fn3("math.exp", (n) => Math.exp(n)),
   pow: fn3("math.pow", (a, b) => a ** b),
@@ -1388,6 +1389,42 @@ var LIST = {
   index: fn3("list.index", (items, value) => Array.isArray(items) ? items.indexOf(value) : -1),
   contains: fn3("list.contains", (items, value) => Array.isArray(items) ? items.includes(value) : false)
 };
+var clamp01 = (value) => value < 0 ? 0 : value > 1 ? 1 : value;
+var hexParts = (text) => {
+  let raw = String(text).trim().replace("#", "");
+  if (raw.length === 3) raw = raw.split("").map((ch) => ch + ch).join("");
+  if (raw.length !== 6) return [0, 0, 0];
+  const value = Number.parseInt(raw, 16);
+  if (Number.isNaN(value)) return [0, 0, 0];
+  return [value >> 16 & 255, value >> 8 & 255, value & 255];
+};
+var toHex = (r, g, b) => {
+  const part = (n) => Math.round(Math.min(255, Math.max(0, n))).toString(16).padStart(2, "0");
+  return `#${part(r)}${part(g)}${part(b)}`;
+};
+var mix = (a, b, amount) => {
+  const [ar, ag, ab] = hexParts(a);
+  const [br, bg, bb] = hexParts(b);
+  const t = clamp01(amount);
+  return toHex(ar + (br - ar) * t, ag + (bg - ag) * t, ab + (bb - ab) * t);
+};
+var PALETTE = {
+  mix: fn3("palette.mix", mix),
+  lighten: fn3("palette.lighten", (c, amount) => mix(c, "#ffffff", amount)),
+  darken: fn3("palette.darken", (c, amount) => mix(c, "#000000", amount)),
+  hex: fn3("palette.hex", (r, g, b) => toHex(r, g, b)),
+  parts: fn3("palette.parts", (c) => hexParts(c))
+};
+var ATLAS = {
+  distance: fn3("atlas.distance", (x1, y1, x2, y2) => Math.hypot(x2 - x1, y2 - y1)),
+  angle: fn3("atlas.angle", (x1, y1, x2, y2) => Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI),
+  point_on: fn3("atlas.point_on", (x, y, angle, length) => [
+    x + length * Math.cos(angle * Math.PI / 180),
+    y + length * Math.sin(angle * Math.PI / 180)
+  ]),
+  midpoint: fn3("atlas.midpoint", (x1, y1, x2, y2) => [(x1 + x2) / 2, (y1 + y2) / 2]),
+  clamp: fn3("atlas.clamp", (n, low, high) => n < low ? low : n > high ? high : n)
+};
 var MODULES = {
   // OmLang's own names, none of them borrowed from another language.
   reckon: MATH,
@@ -1395,7 +1432,9 @@ var MODULES = {
   words: STRING,
   batch: LIST,
   mural: CHART,
-  wander: TURTLE
+  wander: TURTLE,
+  palette: PALETTE,
+  atlas: ATLAS
 };
 function resolveModule(path) {
   const base = String(path).replace(/\\/g, "/").split("/").pop();
