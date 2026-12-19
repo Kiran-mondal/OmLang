@@ -198,9 +198,12 @@ Modules:
 | `batch` | `len push pop sort reverse sum range index contains` |
 | `mural` | `bar line scatter` — a chart with axes, ticks and labels |
 | `wander` | `forward back turn right pen_up pen_down color go line_to position heading` |
+| `palette` | `mix lighten darken hex parts` — shades of a colour |
+| `atlas` | `distance angle point_on midpoint clamp` — geometry |
+| `atoms` | the periodic table: `count all byNumber bySymbol byName inFamily inGroup inPeriod nobles configuration shells valence tendency details` |
 
-`chitra` and `lekha` are the older names and still resolve to `charts` and `turtle`;
-`chart` is accepted too.
+Every module name is a word no other language's standard library owns. The older names
+`chitra` and `lekha` are gone, not aliased.
 
 ## 11. Drawing
 

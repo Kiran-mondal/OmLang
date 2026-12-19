@@ -14,6 +14,11 @@ OmLang is designed for learning: the words are readable, the editor needs no ins
 - A program is limited to one million execution steps per run.
 - `read` and `write` exist in the terminal compiler only; a browser cannot open files.
 - There is a partial compiler written in OmLang itself, in `selfhost/`.
+- Nine modules, each named so no other language's standard library owns the word: `reckon`
+  (numbers, trigonometry), `chance` (random), `words` (text), `batch` (lists), `mural`
+  (charts), `wander` (the turtle), `palette` (colour), `atlas` (geometry), `atoms` (the
+  periodic table: 118 elements with electron configuration, shells and valence).
+- Current version: 0.6.0.
 
 ## Pages
 

@@ -75,6 +75,11 @@ deliberate: the extension is the official way to use the language.
 
 `and`, `or`, `not` are the only keywords shared with another language.
 
+**Modules**, each named so no other language's standard library owns the word:
+`reckon` (numbers, trigonometry), `chance` (random), `words` (text), `batch` (lists),
+`mural` (charts), `wander` (the turtle), `palette` (colour), `atlas` (geometry),
+`atoms` (the periodic table — 118 elements with electron configuration).
+
 ```omlang
 use "reckon"
 
