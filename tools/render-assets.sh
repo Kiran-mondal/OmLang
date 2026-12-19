@@ -6,5 +6,6 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p public
 
-PYTHONPATH=compiler python3 -m omlang render tools/omlang/glance.om -o public/omlang-glance.svg
-echo "wrote public/omlang-glance.svg"
+PYTHONPATH=compiler python3 -m omlang render tools/omlang/simple.om -o public/omlang-simple.svg
+PYTHONPATH=compiler python3 -m omlang render tools/omlang/complex.om -o public/omlang-complex.svg
+echo "wrote public/omlang-simple.svg and public/omlang-complex.svg"

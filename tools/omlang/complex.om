@@ -1,0 +1,29 @@
+// The complex picture: a sunflower spiral, from the golden angle.
+// tools/render-assets.sh turns it into public/omlang-complex.svg.
+bring "math"
+
+size(520, 520)
+
+craft seed i {
+  angle = i * 137.507764
+  radius = 11 * sqrt(i)
+  give [260 + radius * math.cos(angle), 260 + radius * math.sin(angle)]
+}
+
+count = 620
+i = 1
+loop i <= count {
+  spot = seed(i)
+  shade = i / count
+  when shade < 0.25 {
+    color("#a78bfa")
+  } elsewhen shade < 0.5 {
+    color("#6ee7b7")
+  } elsewhen shade < 0.75 {
+    color("#ffc46b")
+  } otherwise {
+    color("#ff8fa3")
+  }
+  circle(spot[0], spot[1], 1.6 + 2.6 * shade)
+  i = i + 1
+}

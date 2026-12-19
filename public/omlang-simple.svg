@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="300" viewBox="0 0 520 300">
+  <rect width="520" height="300" fill="#0d1117"/>
+  <line x1="44" y1="18" x2="44" y2="270" stroke="#8b949e" stroke-width="2"/>
+  <line x1="44" y1="270" x2="504" y2="270" stroke="#8b949e" stroke-width="2"/>
+  <line x1="40" y1="270" x2="44" y2="270" stroke="#8b949e" stroke-width="2"/>
+  <text x="36" y="263" fill="#8b949e" font-size="14" font-family="monospace" text-anchor="end" dominant-baseline="text-before-edge">6</text>
+  <line x1="40" y1="207" x2="44" y2="207" stroke="#8b949e" stroke-width="2"/>
+  <text x="36" y="200" fill="#8b949e" font-size="14" font-family="monospace" text-anchor="end" dominant-baseline="text-before-edge">8</text>
+  <line x1="40" y1="144" x2="44" y2="144" stroke="#8b949e" stroke-width="2"/>
+  <text x="36" y="137" fill="#8b949e" font-size="14" font-family="monospace" text-anchor="end" dominant-baseline="text-before-edge">10</text>
+  <line x1="40" y1="81" x2="44" y2="81" stroke="#8b949e" stroke-width="2"/>
+  <text x="36" y="74" fill="#8b949e" font-size="14" font-family="monospace" text-anchor="end" dominant-baseline="text-before-edge">12</text>
+  <line x1="40" y1="18" x2="44" y2="18" stroke="#8b949e" stroke-width="2"/>
+  <text x="36" y="11" fill="#8b949e" font-size="14" font-family="monospace" text-anchor="end" dominant-baseline="text-before-edge">14</text>
+  <rect x="55.5" y="81" width="53.67" height="189" fill="#ffc46b"/>
+  <rect x="132.17" y="175.5" width="53.67" height="94.5" fill="#ffc46b"/>
+  <rect x="208.83" y="18" width="53.67" height="252" fill="#ffc46b"/>
+  <rect x="285.5" y="270" width="53.67" height="0" fill="#ffc46b"/>
+  <rect x="362.17" y="112.5" width="53.67" height="157.5" fill="#ffc46b"/>
+  <rect x="438.83" y="207" width="53.67" height="63" fill="#ffc46b"/>
+</svg>
