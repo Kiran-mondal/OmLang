@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Runs before every commit: experimental work cannot be committed, even by
+# accident. Install once with: bash tools/install-hooks.sh
+exec bash tools/check-no-experiments.sh

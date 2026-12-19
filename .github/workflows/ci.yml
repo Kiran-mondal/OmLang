@@ -20,6 +20,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # The repository holds the language, not the things made with it. A
+      # drawing, a render or a scratch program fails the build here.
+      - name: Refuse experimental work
+        run: bash tools/check-no-experiments.sh
+
       # No version here: pnpm/action-setup reads `packageManager` from package.json,
       # and naming one in both places fails with ERR_PNPM_BAD_PM_VERSION.
       - uses: pnpm/action-setup@v4

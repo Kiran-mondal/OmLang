@@ -8,6 +8,15 @@
 // The front half - tokenizer and parser - is the same code as mini.om's,
 // copied in so the file stands alone.
 
+use "reckon"
+use "chance"
+use "words"
+use "batch"
+use "mural"
+use "wander"
+use "palette"
+use "atlas"
+
 // An OmLang interpreter, written in OmLang.
 //
 // This is the bootstrap step: the language reading and running the language.
@@ -85,8 +94,20 @@ craft tokenize text {
       i = i + 1
       tokens = append(tokens, record { kind: "string", text: word })
     } else {
-      tokens = append(tokens, record { kind: "sign", text: ch })
-      i = i + 1
+      // Two-character comparisons: <= >= == != . Without this, "i <= 3" came
+      // out as "<" then "=" and the parser stopped at the second sign.
+      next = ""
+      when i + 1 < len(text) {
+        next = text[i + 1]
+      }
+      pair = ch + next
+      when (ch == "<" or ch == ">" or ch == "=" or ch == "!") and next == "=" {
+        tokens = append(tokens, record { kind: "sign", text: pair })
+        i = i + 2
+      } otherwise {
+        tokens = append(tokens, record { kind: "sign", text: ch })
+        i = i + 1
+      }
     }
   }
   give tokens
@@ -123,7 +144,7 @@ craft parseComparison tokens, pos {
   done = false
   while not done {
     token = peek(tokens, pos)
-    when token.kind == "sign" and (token.text == "<" or token.text == ">") {
+    when token.kind == "sign" and (token.text == "<" or token.text == ">" or token.text == "<=" or token.text == ">=" or token.text == "==" or token.text == "!=") {
       pos[0] = pos[0] + 1
       right = parseSum(tokens, pos)
       left = record { kind: "bin", op: token.text, left: left, right: right }
@@ -265,6 +286,13 @@ craft parseStatements tokens, pos, stopAtBrace {
       done = true
     } elsewhen stopAtBrace and token.kind == "sign" and token.text == "}" {
       done = true
+    } elsewhen token.kind == "name" and token.text == "ask" {
+      pos[0] = pos[0] + 1
+      prompt = parseExpression(tokens, pos)
+      expectSign(tokens, pos, ",")
+      target = peek(tokens, pos)
+      pos[0] = pos[0] + 1
+      statements = append(statements, record { kind: "ask", prompt: prompt, name: target.text })
     } elsewhen token.kind == "name" and token.text == "say" {
       pos[0] = pos[0] + 1
       statements = append(statements, record { kind: "say", expr: parseExpression(tokens, pos) })
@@ -371,7 +399,7 @@ craft parseStatements tokens, pos, stopAtBrace {
       statements = append(statements, record {
         kind: "matrix", name: nameToken.text, rows: rows
       })
-    } elsewhen token.kind == "name" and token.text == "bring" {
+    } elsewhen token.kind == "name" and (token.text == "bring" or token.text == "use") {
       pos[0] = pos[0] + 1
       pathToken = peek(tokens, pos)
       pos[0] = pos[0] + 1
@@ -425,6 +453,13 @@ craft parseStatements tokens, pos, stopAtBrace {
       })
     } elsewhen token.kind == "name" {
       pos[0] = pos[0] + 1
+      when isSign(tokens, pos, ".") or isSign(tokens, pos, "(") {
+        // A call on its own line, with or without a module name in front:
+        // size(200, 200) and wander.go(1, 2).
+        pos[0] = pos[0] - 1
+        statements = append(statements, record { kind: "expr", expr: parseExpression(tokens, pos) })
+        skip
+      }
       // Up to two index groups, so items[0] = v and grid[1][0] = v both work.
       // Written out rather than looped: a loop here hung the parser once and
       // two levels is everything the language needs.
@@ -572,6 +607,84 @@ craft applyBuiltin name, args {
   when name == "sqrt" {
     give sqrt(args[0])
   }
+  when name == "atan2" {
+    give reckon.atan2(args[0], args[1])
+  }
+  // The scene itself: without these the machine can compute but not draw.
+  when name == "size" {
+    size(args[0], args[1])
+    give nothing
+  }
+  when name == "clear" {
+    clear(args[0])
+    give nothing
+  }
+  when name == "color" {
+    color(args[0])
+    give nothing
+  }
+  when name == "rect" {
+    rect(args[0], args[1], args[2], args[3])
+    give nothing
+  }
+  when name == "circle" {
+    circle(args[0], args[1], args[2])
+    give nothing
+  }
+  when name == "line" {
+    line(args[0], args[1], args[2], args[3])
+    give nothing
+  }
+  when name == "text" {
+    text(args[0], args[1], args[2])
+    give nothing
+  }
+  when name == "go" {
+    wander.go(args[0], args[1])
+    give nothing
+  }
+  when name == "line_to" {
+    wander.line_to(args[0], args[1])
+    give nothing
+  }
+  when name == "forward" {
+    wander.forward(args[0])
+    give nothing
+  }
+  when name == "turn" {
+    wander.turn(args[0])
+    give nothing
+  }
+  when name == "pen_up" {
+    wander.pen_up()
+    give nothing
+  }
+  when name == "pen_down" {
+    wander.pen_down()
+    give nothing
+  }
+  when name == "bar" {
+    mural.bar(args[0])
+    give nothing
+  }
+  when name == "mix" {
+    give palette.mix(args[0], args[1], args[2])
+  }
+  when name == "lighten" {
+    give palette.lighten(args[0], args[1])
+  }
+  when name == "darken" {
+    give palette.darken(args[0], args[1])
+  }
+  when name == "distance" {
+    give atlas.distance(args[0], args[1], args[2], args[3])
+  }
+  when name == "angle" {
+    give atlas.angle(args[0], args[1], args[2], args[3])
+  }
+  when name == "point_on" {
+    give atlas.point_on(args[0], args[1], args[2], args[3])
+  }
   fling "unknown function '" + name + "'"
 }
 
@@ -642,6 +755,9 @@ craft compileExpr node, code {
       code = compileExpr(node.args[i], code)
       i = i + 1
     }
+    when node.callee.kind == "member" {
+      give emit(code, "CALL", record { name: node.callee.field, argc: len(node.args) })
+    }
     when node.callee.kind != "var" {
       fling "only a name can be called"
     }
@@ -674,6 +790,18 @@ craft compileExpr node, code {
     when node.op == "<" {
       give emit(code, "LT", nothing)
     }
+    when node.op == "<=" {
+      give emit(code, "LE", nothing)
+    }
+    when node.op == ">=" {
+      give emit(code, "GE", nothing)
+    }
+    when node.op == "==" {
+      give emit(code, "EQ", nothing)
+    }
+    when node.op == "!=" {
+      give emit(code, "NE", nothing)
+    }
     give emit(code, "GT", nothing)
   }
   fling "cannot compile a " + node.kind + " expression"
@@ -686,6 +814,9 @@ craft compile statements, code {
     when node.kind == "say" {
       code = compileExpr(node.expr, code)
       code = emit(code, "SAY", nothing)
+    } elsewhen node.kind == "ask" {
+      code = compileExpr(node.prompt, code)
+      code = emit(code, "ASK", node.name)
     } elsewhen node.kind == "assign" {
       code = compileExpr(node.expr, code)
       code = emit(code, "STORE", node.name)
@@ -729,7 +860,7 @@ craft compile statements, code {
       // the addresses of its functions are addresses in this program. Running
       // it in a separate list would leave every call pointing at the wrong
       // place.
-      when node.path != "reckon" {
+      when node.path != "reckon" and node.path != "chance" and node.path != "words" and node.path != "batch" and node.path != "mural" and node.path != "wander" and node.path != "palette" and node.path != "atlas" {
         text = read(node.path + ".om")
         moduleStatements = parseStatements(tokenize(text), [0], false)
         code = compile(moduleStatements, code)
@@ -822,6 +953,9 @@ craft compile statements, code {
       code = compile(node.body, code)
       code = emit(code, "JUMP", top)
       code = patch(code, leave, len(code))
+    } elsewhen node.kind == "expr" {
+      code = compileExpr(node.expr, code)
+      code = emit(code, "POP", nothing)
     } otherwise {
       fling "cannot compile a " + node.kind + " statement"
     }
@@ -892,6 +1026,9 @@ craft executeFrom code, start, vars {
 
   while state.pc < len(code) and not state.done {
     ins = code[state.pc]
+    when ins.op == "TRACE" {
+      say "op " + ins.op
+    }
     when ins.op == "CONST" {
       pushValue(state, ins.arg)
     } elsewhen ins.op == "STR" {
@@ -900,6 +1037,8 @@ craft executeFrom code, start, vars {
       pushValue(state, lookup(state.vars, ins.arg))
     } elsewhen ins.op == "STORE" {
       state.vars = remember(state.vars, ins.arg, popValue(state))
+    } elsewhen ins.op == "POP" {
+      popValue(state)
     } elsewhen ins.op == "ADD" {
       right = popValue(state)
       left = popValue(state)
@@ -1007,8 +1146,24 @@ craft executeFrom code, start, vars {
       right = popValue(state)
       left = popValue(state)
       pushValue(state, left <= right)
+    } elsewhen ins.op == "GE" {
+      right = popValue(state)
+      left = popValue(state)
+      pushValue(state, left >= right)
+    } elsewhen ins.op == "EQ" {
+      right = popValue(state)
+      left = popValue(state)
+      pushValue(state, left == right)
+    } elsewhen ins.op == "NE" {
+      right = popValue(state)
+      left = popValue(state)
+      pushValue(state, left != right)
     } elsewhen ins.op == "SAY" {
       say popValue(state)
+    } elsewhen ins.op == "ASK" {
+      say popValue(state)
+      ask answer
+      state.vars = remember(state.vars, ins.arg, answer)
     } elsewhen ins.op == "JUMP" {
       state.pc = ins.arg - 1
     } elsewhen ins.op == "JUMP_IF_FALSE" {

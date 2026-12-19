@@ -1032,5 +1032,65 @@ class TestClockExamples(unittest.TestCase):
         self.assertGreaterEqual(drawn.count("<rect"), 12)
 
 
+class TestBytecodeMachineDrawing(unittest.TestCase):
+    """The bytecode machine draws too, and compares with <= as one token."""
+
+    def _run_program(self, source):
+        from pathlib import Path
+        root = Path(__file__).resolve().parents[2]
+        here = os.getcwd()
+        os.chdir(root)
+        original = (root / "selfhost" / "program.om").read_text(encoding="utf-8")
+        try:
+            (root / "selfhost" / "program.om").write_text(source, encoding="utf-8")
+            machine = (root / "selfhost" / "bytecode.om").read_text(encoding="utf-8")
+            return run_source(machine)
+        finally:
+            (root / "selfhost" / "program.om").write_text(original, encoding="utf-8")
+            os.chdir(here)
+
+    def test_a_loop_with_a_comparison_counts(self):
+        printed = self._run_program("i = 1\nloop i <= 3 {\n  say i\n  i = i + 1\n}\n")
+        self.assertEqual(printed.strip().split("\n"), ["1", "2", "3"])
+
+    def test_the_turtle_draws_through_the_machine(self):
+        printed = self._run_program(
+            'use "wander"\nsize(200, 200)\n'
+            "wander.go(100, 100)\n"
+            "i = 1\nloop i <= 6 {\n  wander.forward(40)\n  wander.turn(60)\n  i = i + 1\n}\n"
+            'say "drawn"\n'
+        )
+        self.assertIn("drawn", printed)
+
+
+class TestSelfHostedAsk(unittest.TestCase):
+    """ask works in both interpreters written in OmLang."""
+
+    def _run_with_input(self, machine, line):
+        import io as _io
+        from pathlib import Path
+        from unittest import mock
+
+        root = Path(__file__).resolve().parents[2]
+        here = os.getcwd()
+        os.chdir(root)
+        original = (root / "selfhost" / "program.om").read_text(encoding="utf-8")
+        try:
+            (root / "selfhost" / "program.om").write_text(
+                'ask "Your name?", who\nsay "hello " + who\n', encoding="utf-8")
+            source = (root / "selfhost" / machine).read_text(encoding="utf-8")
+            with mock.patch("sys.stdin", _io.StringIO(line + "\n")):
+                return run_source(source)
+        finally:
+            (root / "selfhost" / "program.om").write_text(original, encoding="utf-8")
+            os.chdir(here)
+
+    def test_the_tree_walker_reads_a_line(self):
+        self.assertIn("hello Kiran", self._run_with_input("mini.om", "Kiran"))
+
+    def test_the_bytecode_machine_reads_a_line(self):
+        self.assertIn("hello Kiran", self._run_with_input("bytecode.om", "Kiran"))
+
+
 if __name__ == "__main__":
     unittest.main()
