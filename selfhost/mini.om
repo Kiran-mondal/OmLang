@@ -6,6 +6,8 @@
 // repeat loops. It is not the whole language yet; the roadmap lists what is
 // missing.
 
+use "math"
+
 // ---------------------------------------------------------------- lexer
 
 craft isDigit ch {
@@ -114,17 +116,37 @@ craft parseExpression tokens, pos {
   give parseComparison(tokens, pos)
 }
 
+craft readCompare tokens, pos {
+  token = peek(tokens, pos)
+  when token.kind != "sign" {
+    give ""
+  }
+  first = token.text
+  when first == "<" or first == ">" or first == "=" or first == "!" {
+    following = [pos[0] + 1]
+    second = peek(tokens, following)
+    when second.kind == "sign" and second.text == "=" {
+      pos[0] = pos[0] + 2
+      give first + "="
+    }
+    when first == "<" or first == ">" {
+      pos[0] = pos[0] + 1
+      give first
+    }
+  }
+  give ""
+}
+
 craft parseComparison tokens, pos {
   left = parseSum(tokens, pos)
   done = false
   while not done {
-    token = peek(tokens, pos)
-    when token.kind == "sign" and (token.text == "<" or token.text == ">") {
-      pos[0] = pos[0] + 1
-      right = parseSum(tokens, pos)
-      left = record { kind: "bin", op: token.text, left: left, right: right }
-    } else {
+    op = readCompare(tokens, pos)
+    when op == "" {
       done = true
+    } otherwise {
+      right = parseSum(tokens, pos)
+      left = record { kind: "bin", op: op, left: left, right: right }
     }
   }
   give left
@@ -579,7 +601,22 @@ craft evaluateExpr node, vars {
     when node.op == "<" {
       give left < right
     }
-    give left > right
+    when node.op == ">" {
+      give left > right
+    }
+    when node.op == "<=" {
+      give left <= right
+    }
+    when node.op == ">=" {
+      give left >= right
+    }
+    when node.op == "==" {
+      give left == right
+    }
+    when node.op == "!=" {
+      give left != right
+    }
+    fling "unknown operator " + node.op
   }
   fling "cannot evaluate " + node.kind
 }
@@ -707,6 +744,15 @@ craft applyBuiltin name, args {
   }
   when name == "fixed" {
     give fixed(args[0], args[1])
+  }
+  when name == "sin" {
+    give math.sin(args[0])
+  }
+  when name == "cos" {
+    give math.cos(args[0])
+  }
+  when name == "pi" {
+    give math.pi
   }
   fling "unknown function '" + name + "'"
 }
@@ -1079,6 +1125,9 @@ craft builtinScope {
   scope = declare(scope, "ceil", 1)
   scope = declare(scope, "round", 1)
   scope = declare(scope, "fixed", 2)
+  scope = declare(scope, "sin", 1)
+  scope = declare(scope, "cos", 1)
+  scope = declare(scope, "pi", 0)
   scope = declare(scope, "size", 2)
   scope = declare(scope, "clear", 1)
   scope = declare(scope, "color", 1)
