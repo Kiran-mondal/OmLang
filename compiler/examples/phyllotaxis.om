@@ -1,0 +1,31 @@
+// Phyllotaxis: the sunflower spiral, drawn from the golden angle.
+use "math"
+
+size(720, 720)
+clear("#0d1117")
+
+craft petal i {
+  angle = i * 137.507764
+  radius = 9 * sqrt(i)
+  x = 360 + radius * math.cos(angle)
+  y = 360 + radius * math.sin(angle)
+  give [x, y]
+}
+
+count = 900
+i = 1
+loop i <= count {
+  spot = petal(i)
+  shade = i / count
+  when shade < 0.25 {
+    color("#1f6feb")
+  } elsewhen shade < 0.5 {
+    color("#58a6ff")
+  } elsewhen shade < 0.75 {
+    color("#d29922")
+  } otherwise {
+    color("#3fb950")
+  }
+  circle(spot[0], spot[1], 1.6 + 2.4 * shade)
+  i = i + 1
+}

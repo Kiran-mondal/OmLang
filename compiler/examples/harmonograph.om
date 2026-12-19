@@ -1,0 +1,29 @@
+// A harmonograph: two pendulum frequencies that drift apart and together.
+use "math"
+use "lekha"
+
+size(720, 720)
+clear("#0d1117")
+lekha.color("#58a6ff")
+
+craft trace phase {
+  steps = 1400
+  i = 0
+  loop i < steps {
+    t = i / steps * 12 * math.pi
+    x = 360 + 250 * math.sin(t * 1.01 + phase) * math.cos(t * 0.37)
+    y = 360 + 250 * math.sin(t * 1.33 + phase * 1.7) * math.cos(t * 0.29)
+    when i == 0 {
+      lekha.go(x, y)
+    } otherwise {
+      lekha.line_to(x, y)
+    }
+    i = i + 1
+  }
+}
+
+trace(0)
+lekha.color("#3fb950")
+trace(math.pi / 3)
+lekha.color("#d29922")
+trace(math.pi / 1.5)
