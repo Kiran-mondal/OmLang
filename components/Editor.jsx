@@ -75,7 +75,7 @@ export default function Editor({ files, activeIndex, setActiveIndex, addNewFile,
         <div className="relative min-h-0 flex-1">
           <pre 
             ref={preRef} //[span_47](start_span)[span_47](end_span)
-            className="absolute inset-0 w-full h-full p-4 font-mono text-[15px] leading-[1.5] pointer-events-none whitespace-pre overflow-hidden text-[#e6edf3] m-0"
+            className="absolute inset-0 w-full h-full p-4 font-mono text-[15px] leading-[1.5] pointer-events-none whitespace-pre-wrap break-words overflow-hidden text-[#e6edf3] m-0 sm:whitespace-pre sm:break-normal"
             dangerouslySetInnerHTML={{ __html: highlightCode(safeCode) + '\n' }} //[span_48](start_span)[span_48](end_span)
           />
           <textarea
@@ -83,7 +83,8 @@ export default function Editor({ files, activeIndex, setActiveIndex, addNewFile,
             onChange={(e) => updateCode(e.target.value)} //[span_49](start_span)[span_49](end_span)
             onScroll={handleScroll} //[span_50](start_span)[span_50](end_span)
             spellCheck="false" //[span_51](start_span)[span_51](end_span)
-            className="absolute inset-0 w-full h-full p-4 bg-transparent text-transparent caret-white font-mono text-[15px] leading-[1.5] outline-none resize-none whitespace-pre overflow-auto m-0 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#58a6ff]"
+            wrap="soft"
+            className="absolute inset-0 w-full h-full p-4 bg-transparent text-transparent caret-white font-mono text-[15px] leading-[1.5] outline-none resize-none whitespace-pre-wrap break-words overflow-y-auto overflow-x-hidden m-0 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#58a6ff] sm:whitespace-pre sm:break-normal sm:overflow-auto"
             aria-label="Code editor"
           />
         </div>
