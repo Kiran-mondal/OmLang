@@ -107,6 +107,13 @@ export default function RootLayout({ children }) {
           src="https://www.googletagmanager.com/gtm.js?id=GTM-NKDT73LX"
           strategy="afterInteractive"
         />
+
+        {/* Google Tag Manager: third container */}
+        <Script
+          id="gtm-5QTBPSK3"
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-5QTBPSK3"
+          strategy="afterInteractive"
+        />
         <Script id="gtag-init" strategy="afterInteractive">
           {`window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
