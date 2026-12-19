@@ -93,6 +93,17 @@ craft peek tokens, pos {
   give tokens[pos[0]]
 }
 
+craft aheadIsSign tokens, pos, steps, value {
+  ahead = [pos[0] + steps]
+  token = peek(tokens, ahead)
+  give token.kind == "sign" and token.text == value
+}
+
+craft aheadIsName tokens, pos, steps {
+  ahead = [pos[0] + steps]
+  give peek(tokens, ahead).kind == "name"
+}
+
 craft nextIsSign tokens, pos, value {
   ahead = [pos[0] + 1]
   token = peek(tokens, ahead)
@@ -389,7 +400,7 @@ craft parseStatements tokens, pos, stopAtBrace {
       statements = append(statements, record {
         kind: "matrix", name: nameToken.text, rows: rows
       })
-    } elsewhen token.kind == "name" and token.text == "bring" {
+    } elsewhen token.kind == "name" and (token.text == "bring" or token.text == "use") {
       pos[0] = pos[0] + 1
       pathToken = peek(tokens, pos)
       pos[0] = pos[0] + 1
@@ -441,10 +452,20 @@ craft parseStatements tokens, pos, stopAtBrace {
       statements = append(statements, record {
         kind: "each", name: nameToken.text, list: source, body: body
       })
+    } elsewhen token.kind == "name" and aheadIsSign(tokens, pos, 1, ".") and aheadIsName(tokens, pos, 2) and aheadIsSign(tokens, pos, 3, "(") {
+      // module.call(...) as a statement: lekha.go(1, 2)
+      statements = append(statements, record { kind: "expr", expr: parseExpression(tokens, pos) })
     } elsewhen token.kind == "name" and nextIsSign(tokens, pos, "(") {
       statements = append(statements, record { kind: "expr", expr: parseExpression(tokens, pos) })
     } elsewhen token.kind == "name" {
       pos[0] = pos[0] + 1
+      when isSign(tokens, pos, ".") {
+        // A member call on its own line: lekha.go(1, 2). Step back onto the
+        // name and let the expression parser take the whole thing.
+        pos[0] = pos[0] - 1
+        statements = append(statements, record { kind: "expr", expr: parseExpression(tokens, pos) })
+        halt
+      }
       // Up to two index groups, so items[0] = v and grid[1][0] = v both work.
       // Written out rather than looped: a loop here hung the parser once and
       // two levels is everything the language needs.
@@ -628,9 +649,64 @@ craft evaluateExpr node, vars {
 // library at all.
 
 canvas = record { width: 400, height: 300, ink: "#e6edf3", ops: [] }
+turtle = record { x: 200, y: 150, heading: 0, down: true }
 
 craft rememberOp op, args {
   canvas.ops = append(canvas.ops, record { op: op, args: args })
+}
+
+// The turtle: a position, a heading, and a pen. Every move that happens with
+// the pen down becomes a line in the same scene the shapes use.
+craft turtleMove nx, ny {
+  when turtle.down {
+    rememberOp("line", [turtle.x, turtle.y, nx, ny, canvas.ink])
+  }
+  turtle.x = nx
+  turtle.y = ny
+}
+
+craft turtleForward n {
+  radians = turtle.heading * math.pi / 180
+  turtleMove(turtle.x + n * math.cos(radians), turtle.y + n * math.sin(radians))
+}
+
+craft turtleGo nx, ny {
+  turtle.x = nx
+  turtle.y = ny
+}
+
+craft chartBar values {
+  when len(values) > 0 {
+    lo = values[0]
+    hi = values[0]
+    i = 0
+    while i < len(values) {
+      when values[i] < lo {
+        lo = values[i]
+      }
+      when values[i] > hi {
+        hi = values[i]
+      }
+      i = i + 1
+    }
+    left = 40
+    width = canvas.width - 60
+    slot = width / len(values)
+    // axes, so the bars read as a chart and not as a row of blocks
+    rememberOp("line", [left, 20, left, canvas.height - 30, "#8b949e"])
+    rememberOp("line", [left, canvas.height - 30, canvas.width - 20, canvas.height - 30, "#8b949e"])
+    i = 0
+    while i < len(values) {
+      span = hi - lo
+      when span == 0 {
+        span = 1
+      }
+      height = (values[i] - lo) / span * (canvas.height - 60)
+      rememberOp("rect", [left + i * slot + slot * 0.15, canvas.height - 30 - height, slot * 0.7, height, canvas.ink])
+      i = i + 1
+    }
+  }
+  give nothing
 }
 
 craft toSvg {
@@ -711,6 +787,53 @@ craft applyBuiltin name, args {
     rememberOp("text", [args[0], args[1], args[2], canvas.ink])
     give nothing
   }
+  when name == "go" {
+    turtleGo(args[0], args[1])
+    give nothing
+  }
+  when name == "line_to" {
+    turtleMove(args[0], args[1])
+    give nothing
+  }
+  when name == "forward" {
+    turtleForward(args[0])
+    give nothing
+  }
+  when name == "turn" {
+    turtle.heading = turtle.heading + args[0]
+    give nothing
+  }
+  when name == "right" {
+    turtle.heading = turtle.heading - args[0]
+    give nothing
+  }
+  when name == "pen_up" {
+    turtle.down = false
+    give nothing
+  }
+  when name == "pen_down" {
+    turtle.down = true
+    give nothing
+  }
+  when name == "bar" {
+    chartBar(args[0])
+    give nothing
+  }
+  when name == "pop" {
+    give pop(args[0])
+  }
+  when name == "pow" {
+    give pow(args[0], args[1])
+  }
+  when name == "transpose" {
+    give transpose(args[0])
+  }
+  when name == "determinant" {
+    give determinant(args[0])
+  }
+  when name == "number" {
+    give number(args[0])
+  }
   when name == "sort" {
     give sort(args[0])
   }
@@ -765,6 +888,9 @@ craft callFunction node, vars {
     i = i + 1
   }
 
+  when node.callee.kind == "member" {
+    give applyBuiltin(node.callee.field, values)
+  }
   when node.callee.kind == "var" {
     target = nothing
     found = false
@@ -888,7 +1014,7 @@ craft run statements, vars, signal {
     } elsewhen node.kind == "bring" {
       // A module is another file, run in this scope. The maths names are
       // already builtins, so bring "math" needs no file.
-      when node.path != "math" {
+      when node.path != "math" and node.path != "lekha" and node.path != "chitra" {
         loaded = parseStatements(tokenize(read(node.path + ".om")), [0], false)
         outcome = run(loaded, vars, signal)
         vars = outcome.vars
@@ -1135,6 +1261,19 @@ craft builtinScope {
   scope = declare(scope, "circle", 3)
   scope = declare(scope, "line", 4)
   scope = declare(scope, "text", 3)
+  scope = declare(scope, "go", 2)
+  scope = declare(scope, "line_to", 2)
+  scope = declare(scope, "forward", 1)
+  scope = declare(scope, "turn", 1)
+  scope = declare(scope, "right", 1)
+  scope = declare(scope, "pen_up", 0)
+  scope = declare(scope, "pen_down", 0)
+  scope = declare(scope, "bar", 1)
+  scope = declare(scope, "pop", 1)
+  scope = declare(scope, "pow", 2)
+  scope = declare(scope, "transpose", 1)
+  scope = declare(scope, "determinant", 1)
+  scope = declare(scope, "number", 1)
   give scope
 }
 

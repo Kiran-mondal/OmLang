@@ -956,5 +956,34 @@ class TestAskAndNumber(unittest.TestCase):
         self.assertEqual(run('say number("42") + 1'), "43")
 
 
+class TestSelfHostedTurtle(unittest.TestCase):
+    """The turtle and the chart helpers, in the interpreter written in OmLang."""
+
+    def test_it_draws_a_turtle_and_a_chart(self):
+        import os
+        from pathlib import Path
+
+        root = Path(__file__).resolve().parents[2]
+        here = os.getcwd()
+        os.chdir(root)
+        original = (root / "selfhost" / "program.om").read_text(encoding="utf-8")
+        try:
+            (root / "selfhost" / "program.om").write_text(
+                (root / "selfhost" / "turtle.om").read_text(encoding="utf-8"),
+                encoding="utf-8",
+            )
+            mini = (root / "selfhost" / "mini.om").read_text(encoding="utf-8")
+            run_source(mini)
+            drawn = (root / "selfhost" / "drawn.svg").read_text(encoding="utf-8")
+        finally:
+            (root / "selfhost" / "program.om").write_text(original, encoding="utf-8")
+            os.chdir(here)
+
+        # six turtle moves make a hexagon, and the chart adds axes and bars
+        self.assertEqual(drawn.count("<line"), 8)
+        self.assertGreaterEqual(drawn.count("<rect"), 5)
+        self.assertIn('stroke="#ffc46b"', drawn)
+
+
 if __name__ == "__main__":
     unittest.main()
