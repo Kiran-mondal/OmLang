@@ -182,6 +182,165 @@ def _details(symbol):
     ])
 
 
+_MOLECULE_ROWS = [
+    ("Water", "H2O", [("H", 2), ("O", 1)], "covalent", "bent", True, "the solvent of life"),
+    ("Carbon dioxide", "CO2", [("C", 1), ("O", 2)], "covalent", "linear", False, "what burning and breathing produce"),
+    ("Methane", "CH4", [("C", 1), ("H", 4)], "covalent", "tetrahedral", False, "natural gas"),
+    ("Ammonia", "NH3", [("N", 1), ("H", 3)], "covalent", "trigonal pyramidal", True, "fertiliser, cleaning"),
+    ("Oxygen", "O2", [("O", 2)], "covalent", "linear", False, "what we breathe"),
+    ("Nitrogen", "N2", [("N", 2)], "covalent", "linear", False, "78% of the air"),
+    ("Hydrogen", "H2", [("H", 2)], "covalent", "linear", False, "the lightest gas"),
+    ("Hydrogen chloride", "HCl", [("H", 1), ("Cl", 1)], "covalent", "linear", True, "an acid in water"),
+    ("Sodium chloride", "NaCl", [("Na", 1), ("Cl", 1)], "ionic", "lattice", False, "table salt"),
+    ("Sodium hydroxide", "NaOH", [("Na", 1), ("O", 1), ("H", 1)], "ionic", "lattice", False, "caustic soda"),
+    ("Glucose", "C6H12O6", [("C", 6), ("H", 12), ("O", 6)], "covalent", "ring", True, "sugar, and fuel for cells"),
+    ("Ethanol", "C2H6O", [("C", 2), ("H", 6), ("O", 1)], "covalent", "chain", True, "alcohol"),
+    ("Acetic acid", "C2H4O2", [("C", 2), ("H", 4), ("O", 2)], "covalent", "chain", True, "vinegar"),
+    ("Sulfuric acid", "H2SO4", [("H", 2), ("S", 1), ("O", 4)], "covalent", "tetrahedral", True, "the most made industrial chemical"),
+    ("Nitric acid", "HNO3", [("H", 1), ("N", 1), ("O", 3)], "covalent", "trigonal planar", True, "fertiliser and explosives"),
+    ("Phosphoric acid", "H3PO4", [("H", 3), ("P", 1), ("O", 4)], "covalent", "tetrahedral", True, "soft drinks and fertiliser"),
+    ("Ozone", "O3", [("O", 3)], "covalent", "bent", True, "the ozone layer"),
+    ("Carbon monoxide", "CO", [("C", 1), ("O", 1)], "covalent", "linear", True, "a poison from incomplete burning"),
+    ("Sulfur dioxide", "SO2", [("S", 1), ("O", 2)], "covalent", "bent", True, "acid rain"),
+    ("Nitrogen dioxide", "NO2", [("N", 1), ("O", 2)], "covalent", "bent", True, "smog, brown gas"),
+    ("Hydrogen peroxide", "H2O2", [("H", 2), ("O", 2)], "covalent", "bent", True, "bleach, disinfectant"),
+    ("Hydrogen sulfide", "H2S", [("H", 2), ("S", 1)], "covalent", "bent", True, "the smell of rotten eggs"),
+    ("Calcium carbonate", "CaCO3", [("Ca", 1), ("C", 1), ("O", 3)], "ionic", "lattice", False, "chalk, limestone, shells"),
+    ("Sodium bicarbonate", "NaHCO3", [("Na", 1), ("H", 1), ("C", 1), ("O", 3)], "ionic", "lattice", False, "baking soda"),
+    ("Ammonium chloride", "NH4Cl", [("N", 1), ("H", 4), ("Cl", 1)], "ionic", "lattice", False, "sal ammoniac"),
+    ("Magnesium oxide", "MgO", [("Mg", 1), ("O", 1)], "ionic", "lattice", False, "refractory white powder"),
+    ("Iron oxide", "Fe2O3", [("Fe", 2), ("O", 3)], "ionic", "lattice", False, "rust"),
+    ("Copper sulfate", "CuSO4", [("Cu", 1), ("S", 1), ("O", 4)], "ionic", "lattice", False, "blue crystals"),
+    ("Potassium permanganate", "KMnO4", [("K", 1), ("Mn", 1), ("O", 4)], "ionic", "lattice", False, "a purple oxidiser"),
+    ("Benzene", "C6H6", [("C", 6), ("H", 6)], "covalent", "ring", False, "the simplest aromatic ring"),
+    ("Ethane", "C2H6", [("C", 2), ("H", 6)], "covalent", "chain", False, "a fuel gas"),
+    ("Ethene", "C2H4", [("C", 2), ("H", 4)], "covalent", "planar", False, "makes plastic"),
+    ("Ethyne", "C2H2", [("C", 2), ("H", 2)], "covalent", "linear", False, "welding gas"),
+    ("Propane", "C3H8", [("C", 3), ("H", 8)], "covalent", "chain", False, "bottled gas"),
+    ("Formaldehyde", "CH2O", [("C", 1), ("H", 2), ("O", 1)], "covalent", "trigonal planar", True, "preservative, resin"),
+    ("Urea", "CH4N2O", [("C", 1), ("H", 4), ("N", 2), ("O", 1)], "covalent", "planar", True, "fertiliser, urine"),
+]
+
+
+def _molecule(name, formula, parts, bond, shape, polar, note):
+    return {
+        "name": name, "formula": formula,
+        "parts": [{"symbol": s, "count": n} for s, n in parts],
+        "bond": bond, "shape": shape, "polar": polar, "note": note,
+    }
+
+
+MOLECULES = [_molecule(*row) for row in _MOLECULE_ROWS]
+
+
+def _molecule_by(key, value):
+    wanted = str(value).strip().lower()
+    for molecule in MOLECULES:
+        if str(molecule[key]).lower() == wanted:
+            return molecule
+    return None
+
+
+def _molecule_details(formula):
+    molecule = _molecule_by("formula", formula)
+    if molecule is None:
+        return "no molecule with formula " + str(formula)
+    parts = " + ".join(str(p["symbol"]) + str(p["count"]) for p in molecule["parts"])
+    return chr(10).join([
+        molecule["name"] + " (" + molecule["formula"] + ")",
+        "made of: " + parts,
+        "bond: " + molecule["bond"] + ", shape: " + molecule["shape"],
+        "polar: " + ("yes" if molecule["polar"] else "no"),
+        "note: " + molecule["note"],
+    ])
+
+
+_REACTION_ROWS = [
+    ("Methane burning", "CH4 + 2O2 -> CO2 + 2H2O", "combustion", "a blue flame, and the gas we cook with"),
+    ("Hydrogen burning", "2H2 + O2 -> 2H2O", "combustion", "the cleanest fuel there is"),
+    ("Carbon burning", "C + O2 -> CO2", "combustion", "coal, charcoal, soot"),
+    ("Propane burning", "C3H8 + 5O2 -> 3CO2 + 4H2O", "combustion", "bottled gas"),
+    ("Ethanol burning", "C2H6O + 3O2 -> 2CO2 + 3H2O", "combustion", "fuel and drink"),
+    ("Photosynthesis", "6CO2 + 6H2O -> C6H12O6 + 6O2", "synthesis", "light turns air and water into sugar"),
+    ("Respiration", "C6H12O6 + 6O2 -> 6CO2 + 6H2O", "oxidation", "the reverse of photosynthesis"),
+    ("Acid and base", "HCl + NaOH -> NaCl + H2O", "neutralisation", "salt and water from an acid and a base"),
+    ("Ammonia from nitrogen", "N2 + 3H2 -> 2NH3", "synthesis", "the Haber process, feeding the world"),
+    ("Rusting", "4Fe + 3O2 -> 2Fe2O3", "oxidation", "iron turning to rust"),
+    ("Limestone burning", "CaCO3 -> CaO + CO2", "decomposition", "making cement"),
+    ("Quicklime and water", "CaO + H2O -> Ca(OH)2", "combination", "slaking lime, and it gets hot"),
+    ("Hydrogen peroxide breaking down", "2H2O2 -> 2H2O + O2", "decomposition", "fizzing in a cut"),
+    ("Baking soda and vinegar", "NaHCO3 + C2H4O2 -> C2H3NaO2 + H2O + CO2", "neutralisation", "what makes a cake rise"),
+    ("Zinc and acid", "Zn + 2HCl -> ZnCl2 + H2", "displacement", "a metal pushing hydrogen out"),
+    ("Iron and copper sulfate", "Fe + CuSO4 -> FeSO4 + Cu", "displacement", "copper plating out of blue solution"),
+    ("Sodium and water", "2Na + 2H2O -> 2NaOH + H2", "displacement", "violent, and the hydrogen catches fire"),
+    ("Silver tarnishing", "2Ag + H2S -> Ag2S + H2", "oxidation", "why silver goes black"),
+    ("Ozone forming and breaking", "3O2 -> 2O3", "combination", "the ozone layer, made and unmade by light"),
+    ("Nitrogen and oxygen in a flame", "N2 + O2 -> 2NO", "combination", "why engines make smog"),
+]
+
+
+def _reaction(name, equation, kind, note):
+    return {"name": name, "equation": equation, "type": kind, "note": note}
+
+
+REACTIONS = [_reaction(*row) for row in _REACTION_ROWS]
+
+
+def formula_parts(formula):
+    """H2O -> [{"symbol": "H", "count": 2}, {"symbol": "O", "count": 1}]."""
+    parts = []
+    text = str(formula).strip()
+    i = 0
+    while i < len(text):
+        if not text[i].isalpha():
+            i += 1
+            continue
+        start = i
+        i += 1
+        while i < len(text) and text[i].islower():
+            i += 1
+        symbol = text[start:i]
+        digits = ""
+        while i < len(text) and text[i].isdigit():
+            digits += text[i]
+            i += 1
+        parts.append({"symbol": symbol, "count": int(digits) if digits else 1})
+    return parts
+
+
+def _side_counts(side):
+    counts = {}
+    for term in side.split("+"):
+        term = term.strip()
+        if not term:
+            continue
+        digits = ""
+        i = 0
+        while i < len(term) and term[i].isdigit():
+            digits += term[i]
+            i += 1
+        factor = int(digits) if digits else 1
+        for part in formula_parts(term[i:]):
+            counts[part["symbol"]] = counts.get(part["symbol"], 0) + part["count"] * factor
+    return counts
+
+
+def _is_balanced(equation):
+    text = str(equation)
+    if "->" not in text:
+        return False
+    left, right = text.split("->", 1)
+    return _side_counts(left) == _side_counts(right)
+
+
+def _reaction_by(name):
+    wanted = str(name).strip().lower()
+    for reaction in REACTIONS:
+        if reaction["name"].lower() == wanted:
+            return reaction
+    return None
+
+
 ATOMS_MODULE = {
     "count": _fn("atoms.count", lambda: len(ELEMENTS)),
     "all": _fn("atoms.all", lambda: [dict(e) for e in ELEMENTS]),
@@ -198,4 +357,22 @@ ATOMS_MODULE = {
     "valence": _fn("atoms.valence", lambda s: (_lookup("symbol", s) or {}).get("valence")),
     "tendency": _fn("atoms.tendency", lambda s: (_lookup("symbol", s) or {}).get("tendency")),
     "nobles": _fn("atoms.nobles", lambda: [e for e in ELEMENTS if e["full_shell"]]),
+    "molecules": _fn("atoms.molecules", lambda: [dict(m) for m in MOLECULES]),
+    "moleculeCount": _fn("atoms.moleculeCount", lambda: len(MOLECULES)),
+    "molecule": _fn("atoms.molecule", lambda f: _molecule_by("formula", f)),
+    "moleculeNamed": _fn("atoms.moleculeNamed", lambda n: _molecule_by("name", n)),
+    "moleculeDetails": _fn("atoms.moleculeDetails", _molecule_details),
+    "reactions": _fn("atoms.reactions", lambda: [dict(r) for r in REACTIONS]),
+    "reactionCount": _fn("atoms.reactionCount", lambda: len(REACTIONS)),
+    "reaction": _fn("atoms.reaction", _reaction_by),
+    "formulaParts": _fn("atoms.formulaParts", formula_parts),
+    "formulaCount": _fn("atoms.formulaCount", lambda f, s: sum(
+        p["count"] for p in formula_parts(f)
+        if p["symbol"].lower() == str(s).lower())),
+    "atomCount": _fn("atoms.atomCount", lambda f: sum(p["count"] for p in formula_parts(f))),
+    "isBalanced": _fn("atoms.isBalanced", _is_balanced),
+    "moleculesWith": _fn("atoms.moleculesWith", lambda symbol: [
+        m for m in MOLECULES
+        if any(p["symbol"].lower() == str(symbol).lower() for p in m["parts"])
+    ]),
 }

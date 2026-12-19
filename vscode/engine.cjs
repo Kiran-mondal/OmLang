@@ -1228,6 +1228,129 @@ var field = (symbol, key) => {
   const e = lookup("symbol", symbol);
   return e ? e[key] : null;
 };
+var MOLECULE_ROWS = [
+  ["Water", "H2O", [["H", 2], ["O", 1]], "covalent", "bent", true, "the solvent of life"],
+  ["Carbon dioxide", "CO2", [["C", 1], ["O", 2]], "covalent", "linear", false, "what burning and breathing produce"],
+  ["Methane", "CH4", [["C", 1], ["H", 4]], "covalent", "tetrahedral", false, "natural gas"],
+  ["Ammonia", "NH3", [["N", 1], ["H", 3]], "covalent", "trigonal pyramidal", true, "fertiliser, cleaning"],
+  ["Oxygen", "O2", [["O", 2]], "covalent", "linear", false, "what we breathe"],
+  ["Nitrogen", "N2", [["N", 2]], "covalent", "linear", false, "78% of the air"],
+  ["Hydrogen", "H2", [["H", 2]], "covalent", "linear", false, "the lightest gas"],
+  ["Hydrogen chloride", "HCl", [["H", 1], ["Cl", 1]], "covalent", "linear", true, "an acid in water"],
+  ["Sodium chloride", "NaCl", [["Na", 1], ["Cl", 1]], "ionic", "lattice", false, "table salt"],
+  ["Sodium hydroxide", "NaOH", [["Na", 1], ["O", 1], ["H", 1]], "ionic", "lattice", false, "caustic soda"],
+  ["Glucose", "C6H12O6", [["C", 6], ["H", 12], ["O", 6]], "covalent", "ring", true, "sugar, and fuel for cells"],
+  ["Ethanol", "C2H6O", [["C", 2], ["H", 6], ["O", 1]], "covalent", "chain", true, "alcohol"],
+  ["Acetic acid", "C2H4O2", [["C", 2], ["H", 4], ["O", 2]], "covalent", "chain", true, "vinegar"],
+  ["Sulfuric acid", "H2SO4", [["H", 2], ["S", 1], ["O", 4]], "covalent", "tetrahedral", true, "the most made industrial chemical"],
+  ["Nitric acid", "HNO3", [["H", 1], ["N", 1], ["O", 3]], "covalent", "trigonal planar", true, "fertiliser and explosives"],
+  ["Phosphoric acid", "H3PO4", [["H", 3], ["P", 1], ["O", 4]], "covalent", "tetrahedral", true, "soft drinks and fertiliser"],
+  ["Ozone", "O3", [["O", 3]], "covalent", "bent", true, "the ozone layer"],
+  ["Carbon monoxide", "CO", [["C", 1], ["O", 1]], "covalent", "linear", true, "a poison from incomplete burning"],
+  ["Sulfur dioxide", "SO2", [["S", 1], ["O", 2]], "covalent", "bent", true, "acid rain"],
+  ["Nitrogen dioxide", "NO2", [["N", 1], ["O", 2]], "covalent", "bent", true, "smog, brown gas"],
+  ["Hydrogen peroxide", "H2O2", [["H", 2], ["O", 2]], "covalent", "bent", true, "bleach, disinfectant"],
+  ["Hydrogen sulfide", "H2S", [["H", 2], ["S", 1]], "covalent", "bent", true, "the smell of rotten eggs"],
+  ["Calcium carbonate", "CaCO3", [["Ca", 1], ["C", 1], ["O", 3]], "ionic", "lattice", false, "chalk, limestone, shells"],
+  ["Sodium bicarbonate", "NaHCO3", [["Na", 1], ["H", 1], ["C", 1], ["O", 3]], "ionic", "lattice", false, "baking soda"],
+  ["Ammonium chloride", "NH4Cl", [["N", 1], ["H", 4], ["Cl", 1]], "ionic", "lattice", false, "sal ammoniac"],
+  ["Magnesium oxide", "MgO", [["Mg", 1], ["O", 1]], "ionic", "lattice", false, "refractory white powder"],
+  ["Iron oxide", "Fe2O3", [["Fe", 2], ["O", 3]], "ionic", "lattice", false, "rust"],
+  ["Copper sulfate", "CuSO4", [["Cu", 1], ["S", 1], ["O", 4]], "ionic", "lattice", false, "blue crystals"],
+  ["Potassium permanganate", "KMnO4", [["K", 1], ["Mn", 1], ["O", 4]], "ionic", "lattice", false, "a purple oxidiser"],
+  ["Benzene", "C6H6", [["C", 6], ["H", 6]], "covalent", "ring", false, "the simplest aromatic ring"],
+  ["Ethane", "C2H6", [["C", 2], ["H", 6]], "covalent", "chain", false, "a fuel gas"],
+  ["Ethene", "C2H4", [["C", 2], ["H", 4]], "covalent", "planar", false, "makes plastic"],
+  ["Ethyne", "C2H2", [["C", 2], ["H", 2]], "covalent", "linear", false, "welding gas"],
+  ["Propane", "C3H8", [["C", 3], ["H", 8]], "covalent", "chain", false, "bottled gas"],
+  ["Formaldehyde", "CH2O", [["C", 1], ["H", 2], ["O", 1]], "covalent", "trigonal planar", true, "preservative, resin"],
+  ["Urea", "CH4N2O", [["C", 1], ["H", 4], ["N", 2], ["O", 1]], "covalent", "planar", true, "fertiliser, urine"]
+];
+var MOLECULES = MOLECULE_ROWS.map(([name, formula, parts, bond, shape2, polar, note]) => ({
+  name,
+  formula,
+  parts: parts.map(([symbol, count]) => ({ symbol, count })),
+  bond,
+  shape: shape2,
+  polar,
+  note
+}));
+var moleculeBy = (key, value) => {
+  const wanted = String(value).trim().toLowerCase();
+  return MOLECULES.find((m) => String(m[key]).toLowerCase() === wanted) || null;
+};
+var REACTION_ROWS = [
+  ["Methane burning", "CH4 + 2O2 -> CO2 + 2H2O", "combustion", "a blue flame, and the gas we cook with"],
+  ["Hydrogen burning", "2H2 + O2 -> 2H2O", "combustion", "the cleanest fuel there is"],
+  ["Carbon burning", "C + O2 -> CO2", "combustion", "coal, charcoal, soot"],
+  ["Propane burning", "C3H8 + 5O2 -> 3CO2 + 4H2O", "combustion", "bottled gas"],
+  ["Ethanol burning", "C2H6O + 3O2 -> 2CO2 + 3H2O", "combustion", "fuel and drink"],
+  ["Photosynthesis", "6CO2 + 6H2O -> C6H12O6 + 6O2", "synthesis", "light turns air and water into sugar"],
+  ["Respiration", "C6H12O6 + 6O2 -> 6CO2 + 6H2O", "oxidation", "the reverse of photosynthesis"],
+  ["Acid and base", "HCl + NaOH -> NaCl + H2O", "neutralisation", "salt and water from an acid and a base"],
+  ["Ammonia from nitrogen", "N2 + 3H2 -> 2NH3", "synthesis", "the Haber process, feeding the world"],
+  ["Rusting", "4Fe + 3O2 -> 2Fe2O3", "oxidation", "iron turning to rust"],
+  ["Limestone burning", "CaCO3 -> CaO + CO2", "decomposition", "making cement"],
+  ["Quicklime and water", "CaO + H2O -> Ca(OH)2", "combination", "slaking lime, and it gets hot"],
+  ["Hydrogen peroxide breaking down", "2H2O2 -> 2H2O + O2", "decomposition", "fizzing in a cut"],
+  ["Baking soda and vinegar", "NaHCO3 + C2H4O2 -> C2H3NaO2 + H2O + CO2", "neutralisation", "what makes a cake rise"],
+  ["Zinc and acid", "Zn + 2HCl -> ZnCl2 + H2", "displacement", "a metal pushing hydrogen out"],
+  ["Iron and copper sulfate", "Fe + CuSO4 -> FeSO4 + Cu", "displacement", "copper plating out of blue solution"],
+  ["Sodium and water", "2Na + 2H2O -> 2NaOH + H2", "displacement", "violent, and the hydrogen catches fire"],
+  ["Silver tarnishing", "2Ag + H2S -> Ag2S + H2", "oxidation", "why silver goes black"],
+  ["Ozone forming and breaking", "3O2 -> 2O3", "combination", "the ozone layer, made and unmade by light"],
+  ["Nitrogen and oxygen in a flame", "N2 + O2 -> 2NO", "combination", "why engines make smog"]
+];
+var REACTIONS = REACTION_ROWS.map(([name, equation, type, note]) => ({ name, equation, type, note }));
+var formulaParts = (formula) => {
+  const parts = [];
+  const text = String(formula).trim();
+  let i = 0;
+  while (i < text.length) {
+    if (!/[A-Za-z]/.test(text[i])) {
+      i += 1;
+      continue;
+    }
+    const start = i;
+    i += 1;
+    while (i < text.length && /[a-z]/.test(text[i])) i += 1;
+    const symbol = text.slice(start, i);
+    let digits = "";
+    while (i < text.length && /[0-9]/.test(text[i])) {
+      digits += text[i];
+      i += 1;
+    }
+    parts.push({ symbol, count: digits ? Number(digits) : 1 });
+  }
+  return parts;
+};
+var sideCounts = (side) => {
+  const counts = {};
+  side.split("+").forEach((raw) => {
+    const term = raw.trim();
+    if (!term) return;
+    let digits = "";
+    let i = 0;
+    while (i < term.length && /[0-9]/.test(term[i])) {
+      digits += term[i];
+      i += 1;
+    }
+    const factor = digits ? Number(digits) : 1;
+    formulaParts(term.slice(i)).forEach((p) => {
+      counts[p.symbol] = (counts[p.symbol] || 0) + p.count * factor;
+    });
+  });
+  return counts;
+};
+var isBalanced = (equation) => {
+  const text = String(equation);
+  if (!text.includes("->")) return false;
+  const [left, right2] = text.split("->");
+  const a = sideCounts(left);
+  const b = sideCounts(right2);
+  const keys = /* @__PURE__ */ new Set([...Object.keys(a), ...Object.keys(b)]);
+  return [...keys].every((k) => (a[k] || 0) === (b[k] || 0));
+};
 var ATOMS_MODULE = {
   count: fn("atoms.count", () => ELEMENTS.length),
   all: fn("atoms.all", () => ELEMENTS.map((e) => ({ ...e }))),
@@ -1241,6 +1364,34 @@ var ATOMS_MODULE = {
   inGroup: fn("atoms.inGroup", (g) => ELEMENTS.filter((e) => e.group === g)),
   inPeriod: fn("atoms.inPeriod", (p) => ELEMENTS.filter((e) => e.period === p)),
   nobles: fn("atoms.nobles", () => ELEMENTS.filter((e) => e.full_shell)),
+  molecules: fn("atoms.molecules", () => MOLECULES.map((m) => ({ ...m }))),
+  moleculeCount: fn("atoms.moleculeCount", () => MOLECULES.length),
+  molecule: fn("atoms.molecule", (f) => moleculeBy("formula", f)),
+  moleculeNamed: fn("atoms.moleculeNamed", (n) => moleculeBy("name", n)),
+  reactions: fn("atoms.reactions", () => REACTIONS.map((r) => ({ ...r }))),
+  reactionCount: fn("atoms.reactionCount", () => REACTIONS.length),
+  reaction: fn("atoms.reaction", (name) => {
+    const wanted = String(name).trim().toLowerCase();
+    return REACTIONS.find((r) => r.name.toLowerCase() === wanted) || null;
+  }),
+  formulaParts: fn("atoms.formulaParts", formulaParts),
+  formulaCount: fn("atoms.formulaCount", (f, s) => formulaParts(f).filter((p) => p.symbol.toLowerCase() === String(s).toLowerCase()).reduce((total, p) => total + p.count, 0)),
+  atomCount: fn("atoms.atomCount", (f) => formulaParts(f).reduce((total, p) => total + p.count, 0)),
+  isBalanced: fn("atoms.isBalanced", isBalanced),
+  moleculesWith: fn("atoms.moleculesWith", (symbol) => MOLECULES.filter((m) => m.parts.some(
+    (p) => p.symbol.toLowerCase() === String(symbol).toLowerCase()
+  ))),
+  moleculeDetails: fn("atoms.moleculeDetails", (formula) => {
+    const m = moleculeBy("formula", formula);
+    if (!m) return "no molecule with formula " + String(formula);
+    return [
+      m.name + " (" + m.formula + ")",
+      "made of: " + m.parts.map((p) => p.symbol + p.count).join(" + "),
+      "bond: " + m.bond + ", shape: " + m.shape,
+      "polar: " + (m.polar ? "yes" : "no"),
+      "note: " + m.note
+    ].join(String.fromCharCode(10));
+  }),
   configuration: fn("atoms.configuration", (s) => field(s, "configuration")),
   shells: fn("atoms.shells", (s) => field(s, "shells")),
   valence: fn("atoms.valence", (s) => field(s, "valence")),
@@ -1256,7 +1407,7 @@ var ATOMS_MODULE = {
       "configuration: " + e.configuration,
       "shells: " + e.shells.join(" ") + "  (valence " + e.valence + ")",
       "electrons: " + e.tendency + ", full shell: " + (e.full_shell ? "yes" : "no")
-    ].join("\n");
+    ].join(String.fromCharCode(10));
   })
 };
 

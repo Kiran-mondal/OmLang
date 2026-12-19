@@ -14,10 +14,28 @@ export default function Navbar() {
     <nav className="relative z-50 flex h-16 shrink-0 items-center justify-between border-b border-[#30363d] bg-[#0d1117] px-4 md:px-6">
       <a
         href="/"
-        className="flex h-11 items-center rounded px-1 text-xl font-bold tracking-wide text-[#c9d1d9] transition-colors duration-300 hover:text-white focus-visible:text-white"
+        className="flex h-11 items-center gap-2 rounded px-1 text-xl font-bold tracking-wide text-[#c9d1d9] transition-colors duration-300 hover:text-white focus-visible:text-white"
         aria-label="OmLang home"
       >
-        OMLANG
+        {/* One mark everywhere: favicon, extension icon, page header, OG image. */}
+        <svg
+          className="h-6 w-6 shrink-0"
+          viewBox="0 0 800 800"
+          fill="none"
+          stroke="#00f2fe"
+          strokeWidth="34"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M 280 250 C 420 250, 420 380, 350 400 C 450 420, 450 580, 280 580" />
+          <path d="M 220 400 L 280 400" />
+          <path d="M 350 400 Q 520 400, 550 500 L 550 580" />
+          <path d="M 480 580 L 580 580" />
+          <path d="M 400 200 Q 450 240, 500 200" />
+          <circle cx="450" cy="120" r="22" fill="#00f2fe" stroke="none" />
+        </svg>
+        OmLang
       </a>
 
       <button

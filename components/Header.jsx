@@ -4,10 +4,28 @@ export default function Header({ handleSave, isSaving, handleRun }) {
 
       {/* Title. STUDIO is dropped below 640px so the row never crowds. */}
       <div className="flex min-w-0 items-center gap-2">
-        <span className="h-2 w-2 shrink-0 rounded-full bg-[#58a6ff] shadow-[0_0_8px_#58a6ff]" aria-hidden="true" />
+        {/* The same mark as the favicon and the extension icon: one logo
+            everywhere, so it is recognised at a glance. */}
+        <svg
+          className="h-6 w-6 shrink-0 md:h-7 md:w-7"
+          viewBox="0 0 800 800"
+          fill="none"
+          stroke="#00f2fe"
+          strokeWidth="34"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M 280 250 C 420 250, 420 380, 350 400 C 450 420, 450 580, 280 580" />
+          <path d="M 220 400 L 280 400" />
+          <path d="M 350 400 Q 520 400, 550 500 L 550 580" />
+          <path d="M 480 580 L 580 580" />
+          <path d="M 400 200 Q 450 240, 500 200" />
+          <circle cx="450" cy="120" r="22" fill="#00f2fe" stroke="none" />
+        </svg>
         {/* The brand is not the page heading: the page has its own h1. */}
         <span className="truncate text-sm font-extrabold tracking-wide text-[#58a6ff] md:text-xl md:tracking-wider">
-          OM LANG <span className="hidden sm:inline">STUDIO</span>
+          OmLang <span className="hidden sm:inline">Studio</span>
         </span>
       </div>
 

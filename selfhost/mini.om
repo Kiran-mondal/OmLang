@@ -7,6 +7,7 @@
 // missing.
 
 use "reckon"
+use "atoms"
 
 // ---------------------------------------------------------------- lexer
 
@@ -881,6 +882,33 @@ craft applyBuiltin name, args {
     pen.down = true
     give nothing
   }
+  when name == "bySymbol" {
+    give atoms.bySymbol(args[0])
+  }
+  when name == "byNumber" {
+    give atoms.byNumber(args[0])
+  }
+  when name == "byName" {
+    give atoms.byName(args[0])
+  }
+  when name == "inFamily" {
+    give atoms.inFamily(args[0])
+  }
+  when name == "configuration" {
+    give atoms.configuration(args[0])
+  }
+  when name == "shells" {
+    give atoms.shells(args[0])
+  }
+  when name == "valence" {
+    give atoms.valence(args[0])
+  }
+  when name == "tendency" {
+    give atoms.tendency(args[0])
+  }
+  when name == "details" {
+    give atoms.details(args[0])
+  }
   when name == "atan2" {
     give reckon.atan2(args[0], args[1])
   }
@@ -1112,7 +1140,7 @@ craft run statements, vars, signal {
     } elsewhen node.kind == "bring" {
       // A module is another file, run in this scope. The maths names are
       // already builtins, so bring "reckon" needs no file.
-      when node.path != "reckon" and node.path != "wander" and node.path != "mural" and node.path != "chance" and node.path != "words" and node.path != "batch" and node.path != "palette" and node.path != "atlas" {
+      when node.path != "reckon" and node.path != "wander" and node.path != "mural" and node.path != "chance" and node.path != "words" and node.path != "batch" and node.path != "palette" and node.path != "atlas" and node.path != "atoms" {
         loaded = parseStatements(tokenize(read(node.path + ".om")), [0], false)
         outcome = run(loaded, vars, signal)
         vars = outcome.vars
@@ -1369,6 +1397,15 @@ craft builtinScope {
   scope = declare(scope, "right", 1)
   scope = declare(scope, "pen_up", 0)
   scope = declare(scope, "pen_down", 0)
+  scope = declare(scope, "bySymbol", 1)
+  scope = declare(scope, "byNumber", 1)
+  scope = declare(scope, "byName", 1)
+  scope = declare(scope, "inFamily", 1)
+  scope = declare(scope, "configuration", 1)
+  scope = declare(scope, "shells", 1)
+  scope = declare(scope, "valence", 1)
+  scope = declare(scope, "tendency", 1)
+  scope = declare(scope, "details", 1)
   scope = declare(scope, "atan2", 2)
   scope = declare(scope, "mix", 3)
   scope = declare(scope, "lighten", 2)

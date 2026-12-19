@@ -1151,5 +1151,49 @@ class TestElementDetails(unittest.TestCase):
         self.assertEqual(run('use "atoms"\nsay atoms.configuration("Xx")'), "nothing")
 
 
+class TestMolecules(unittest.TestCase):
+    """The atoms module also knows the common molecules."""
+
+    def test_it_holds_the_molecules(self):
+        self.assertEqual(run('use "atoms"\nsay atoms.moleculeCount()'), "36")
+
+    def test_lookup_by_formula_and_by_name(self):
+        self.assertEqual(run('use "atoms"\nsay atoms.molecule("H2O").name'), "Water")
+        self.assertEqual(run('use "atoms"\nsay atoms.moleculeNamed("methane").formula'), "CH4")
+
+    def test_what_a_molecule_is_made_of(self):
+        printed = run('use "atoms"\nsay atoms.moleculeDetails("H2O")')
+        self.assertIn("made of: H2 + O1", printed)
+        self.assertIn("bond: covalent", printed)
+        self.assertIn("polar: yes", printed)
+
+    def test_molecules_containing_an_element(self):
+        self.assertEqual(run('use "atoms"\nsay len(atoms.moleculesWith("C"))'), "15")
+
+    def test_an_unknown_formula_gives_nothing(self):
+        self.assertEqual(run('use "atoms"\nsay atoms.molecule("XYZ")'), "nothing")
+
+
+class TestReactionsAndFormulaMath(unittest.TestCase):
+    """Reactions, and the arithmetic of a formula."""
+
+    def test_the_reactions_are_there(self):
+        self.assertEqual(run('use "atoms"\nsay atoms.reactionCount()'), "20")
+        self.assertEqual(run('use "atoms"\nsay atoms.reaction("Methane burning").type'), "combustion")
+
+    def test_a_balanced_equation_says_yes(self):
+        self.assertEqual(run('use "atoms"\nsay atoms.isBalanced("CH4 + 2O2 -> CO2 + 2H2O")'), "true")
+
+    def test_an_unbalanced_equation_says_no(self):
+        self.assertEqual(run('use "atoms"\nsay atoms.isBalanced("CH4 + O2 -> CO2 + H2O")'), "false")
+
+    def test_atoms_in_a_formula(self):
+        self.assertEqual(run('use "atoms"\nsay atoms.atomCount("H2O")'), "3")
+        self.assertEqual(run('use "atoms"\nsay atoms.formulaCount("C6H12O6", "H")'), "12")
+
+    def test_a_formula_breaks_into_parts(self):
+        self.assertEqual(run('use "atoms"\nsay len(atoms.formulaParts("CaCO3"))'), "3")
+
+
 if __name__ == "__main__":
     unittest.main()
