@@ -821,7 +821,7 @@ class TestSelfHostedInterpreter(unittest.TestCase):
             program = (root / "selfhost" / "program.om").read_text(encoding="utf-8")
             mini = (root / "selfhost" / "mini.om").read_text(encoding="utf-8")
             expected = run_source(program)
-            actual = run_source(mini)
+            actual = run_source(mini, make_loader(root / "selfhost"))
         finally:
             os.chdir(here)
         self.assertEqual(actual.strip(), expected.strip())
@@ -844,7 +844,7 @@ class TestSelfHostedChecker(unittest.TestCase):
             (root / "selfhost" / "program.om").write_text(program, encoding="utf-8")
             try:
                 mini = (root / "selfhost" / "mini.om").read_text(encoding="utf-8")
-                return run_source(mini)
+                return run_source(mini, make_loader(root / "selfhost"))
             finally:
                 (root / "selfhost" / "program.om").write_text(original, encoding="utf-8")
         finally:
@@ -877,8 +877,8 @@ class TestSelfHostedBytecode(unittest.TestCase):
             bytecode = (root / "selfhost" / "bytecode.om").read_text(encoding="utf-8")
             walker = (root / "selfhost" / "mini.om").read_text(encoding="utf-8")
             expected = run_source(program)
-            actual = run_source(bytecode)
-            tree_walked = run_source(walker)
+            actual = run_source(bytecode, make_loader(root / "selfhost"))
+            tree_walked = run_source(walker, make_loader(root / "selfhost"))
         finally:
             os.chdir(here)
         self.assertEqual(actual.strip(), expected.strip())
@@ -907,7 +907,7 @@ class TestSelfHostedDrawing(unittest.TestCase):
         try:
             (root / "selfhost" / "program.om").write_text(program, encoding="utf-8")
             mini = (root / "selfhost" / "mini.om").read_text(encoding="utf-8")
-            run_source(mini)
+            run_source(mini, make_loader(root / "selfhost"))
             drawn = (root / "selfhost" / "drawn.svg").read_text(encoding="utf-8")
         finally:
             (root / "selfhost" / "program.om").write_text(original, encoding="utf-8")
@@ -973,7 +973,7 @@ class TestSelfHostedTurtle(unittest.TestCase):
                 encoding="utf-8",
             )
             mini = (root / "selfhost" / "mini.om").read_text(encoding="utf-8")
-            run_source(mini)
+            run_source(mini, make_loader(root / "selfhost"))
             drawn = (root / "selfhost" / "drawn.svg").read_text(encoding="utf-8")
         finally:
             (root / "selfhost" / "program.om").write_text(original, encoding="utf-8")
@@ -1044,7 +1044,7 @@ class TestBytecodeMachineDrawing(unittest.TestCase):
         try:
             (root / "selfhost" / "program.om").write_text(source, encoding="utf-8")
             machine = (root / "selfhost" / "bytecode.om").read_text(encoding="utf-8")
-            return run_source(machine)
+            return run_source(machine, make_loader(root / "selfhost"))
         finally:
             (root / "selfhost" / "program.om").write_text(original, encoding="utf-8")
             os.chdir(here)
@@ -1080,7 +1080,7 @@ class TestSelfHostedAsk(unittest.TestCase):
                 'ask "Your name?", who\nsay "hello " + who\n', encoding="utf-8")
             source = (root / "selfhost" / machine).read_text(encoding="utf-8")
             with mock.patch("sys.stdin", _io.StringIO(line + "\n")):
-                return run_source(source)
+                return run_source(source, make_loader(root / "selfhost"))
         finally:
             (root / "selfhost" / "program.om").write_text(original, encoding="utf-8")
             os.chdir(here)
@@ -1193,6 +1193,78 @@ class TestReactionsAndFormulaMath(unittest.TestCase):
 
     def test_a_formula_breaks_into_parts(self):
         self.assertEqual(run('use "atoms"\nsay len(atoms.formulaParts("CaCO3"))'), "3")
+
+
+class TestQuantaAndTally(unittest.TestCase):
+    """Physics constants and formulas, and the maths reckon does not cover."""
+
+    def test_the_speed_of_light(self):
+        self.assertEqual(run('use "quanta"\nsay quanta.c'), "299792458")
+
+    def test_kinetic_energy(self):
+        self.assertEqual(run('use "quanta"\nsay quanta.kinetic(2, 3)'), "9")
+
+    def test_temperature_conversion(self):
+        self.assertEqual(run('use "quanta"\nsay quanta.kelvin(0)'), "273.15")
+
+    def test_gcd_and_primes(self):
+        self.assertEqual(run('use "tally"\nsay tally.gcd(12, 18)'), "6")
+        self.assertEqual(run('use "tally"\nsay len(tally.primes(20))'), "8")
+
+    def test_statistics(self):
+        self.assertEqual(run('use "tally"\nsay tally.mean([2, 4, 6])'), "4")
+        self.assertEqual(run('use "tally"\nsay tally.median([3, 1, 2])'), "2")
+
+    def test_counting(self):
+        self.assertEqual(run('use "tally"\nsay tally.factorial(5)'), "120")
+        self.assertEqual(run('use "tally"\nsay tally.choose(5, 2)'), "10")
+
+
+class TestAtomicMass(unittest.TestCase):
+    """Masses, taken from the chart the user supplied."""
+
+    def test_an_element_mass(self):
+        self.assertEqual(run('use "atoms"\nsay atoms.mass("Fe")'), "55.845")
+        self.assertEqual(run('use "atoms"\nsay atoms.bySymbol("Au").mass'), "196.967")
+
+    def test_molar_mass_of_a_formula(self):
+        self.assertEqual(run('use "atoms"\nsay atoms.molarMass("H2O")'), "18.015")
+
+    def test_a_synthetic_element_uses_its_isotope_mass_number(self):
+        self.assertEqual(run('use "atoms"\nsay atoms.bySymbol("Og").mass'), "294")
+        self.assertEqual(run('use "atoms"\nsay atoms.bySymbol("Og").isotope_mass'), "true")
+
+    def test_details_show_the_mass(self):
+        printed = run('use "atoms"\nsay atoms.details("Au")')
+        self.assertIn("mass: 196.967", printed)
+
+
+class TestHeritage(unittest.TestCase):
+    """Indian texts, periods and contributions, with dates as text."""
+
+    def test_the_counts(self):
+        self.assertEqual(run('use "heritage"\nsay heritage.textCount()'), "19")
+        self.assertEqual(run('use "heritage"\nsay heritage.counts().periods'), "12")
+
+    def test_a_text_report(self):
+        printed = run('use "heritage"\nsay heritage.text("Aryabhatiya")')
+        self.assertIn("Aryabhatiya", printed)
+        self.assertIn("499 CE", printed)
+        self.assertIn("language: Sanskrit", printed)
+
+    def test_a_period_returns_a_record(self):
+        self.assertEqual(run('use "heritage"\nsay heritage.period("Maurya Empire").span'),
+                         "321-185 BCE")
+
+    def test_a_contribution(self):
+        self.assertEqual(run('use "heritage"\nsay heritage.contribution("Zero as a number").who'),
+                         "Brahmagupta, 628 CE")
+
+    def test_search_crosses_all_three_lists(self):
+        self.assertEqual(run('use "heritage"\nsay len(heritage.search("Tamil"))'), "2")
+
+    def test_an_unknown_text_says_so(self):
+        self.assertIn("no text called", run('use "heritage"\nsay heritage.text("Nope")'))
 
 
 if __name__ == "__main__":

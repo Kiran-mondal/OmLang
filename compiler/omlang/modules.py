@@ -184,6 +184,9 @@ ATLAS = {
 }
 
 from .atoms import ATOMS_MODULE
+from .quanta import QUANTA, TALLY
+from .heritage import HERITAGE
+from .wire import WIRE
 
 MODULES = {
     # Names of OmLang's own. Python's standard library already owns "math",
@@ -197,4 +200,8 @@ MODULES = {
     "palette": PALETTE,
     "atlas": ATLAS,
     "atoms": ATOMS_MODULE,
+    "quanta": QUANTA,
+    "tally": TALLY,
+    "heritage": HERITAGE,
+    "wire": WIRE,
 }

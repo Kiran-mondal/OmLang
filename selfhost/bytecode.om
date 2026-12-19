@@ -16,6 +16,10 @@ use "mural"
 use "wander"
 use "palette"
 use "atlas"
+use "heritage"
+use "tally"
+use "quanta"
+use "atoms"
 
 // An OmLang interpreter, written in OmLang.
 //
@@ -25,470 +29,14 @@ use "atlas"
 // repeat loops. It is not the whole language yet; the roadmap lists what is
 // missing.
 
-// ---------------------------------------------------------------- lexer
-
-craft isDigit ch {
-  give ch >= "0" and ch <= "9"
-}
-
-craft isLetter ch {
-  give (ch >= "a" and ch <= "z") or (ch >= "A" and ch <= "Z") or ch == "_"
-}
-
-craft tokenize text {
-  tokens = []
-  i = 0
-  while i < len(text) {
-    ch = text[i]
-    when ch == " " or ch == "\t" or ch == "\n" {
-      i = i + 1
-    } elsewhen ch == "/" and i + 1 < len(text) and text[i + 1] == "/" {
-      loop i < len(text) and text[i] != "\n" {
-        i = i + 1
-      }
-    } elsewhen isDigit(ch) {
-      word = ""
-      loop i < len(text) and isDigit(text[i]) {
-        word = word + text[i]
-        i = i + 1
-      }
-      when i < len(text) and text[i] == "." {
-        word = word + "."
-        i = i + 1
-        loop i < len(text) and isDigit(text[i]) {
-          word = word + text[i]
-          i = i + 1
-        }
-      }
-      tokens = append(tokens, record { kind: "number", text: word })
-    } elsewhen isLetter(ch) {
-      word = ""
-      loop i < len(text) and (isLetter(text[i]) or isDigit(text[i])) {
-        word = word + text[i]
-        i = i + 1
-      }
-      tokens = append(tokens, record { kind: "name", text: word })
-    } elsewhen ch == "\"" {
-      word = ""
-      i = i + 1
-      loop i < len(text) and text[i] != "\"" {
-        when text[i] == "\\" and i + 1 < len(text) {
-          next = text[i + 1]
-          when next == "n" {
-            word = word + "\n"
-          } elsewhen next == "t" {
-            word = word + "\t"
-          } elsewhen next == "\"" {
-            word = word + "\""
-          } elsewhen next == "\\" {
-            word = word + "\\"
-          } otherwise {
-            word = word + next
-          }
-          i = i + 2
-        } otherwise {
-          word = word + text[i]
-          i = i + 1
-        }
-      }
-      i = i + 1
-      tokens = append(tokens, record { kind: "string", text: word })
-    } else {
-      // Two-character comparisons: <= >= == != . Without this, "i <= 3" came
-      // out as "<" then "=" and the parser stopped at the second sign.
-      next = ""
-      when i + 1 < len(text) {
-        next = text[i + 1]
-      }
-      pair = ch + next
-      when (ch == "<" or ch == ">" or ch == "=" or ch == "!") and next == "=" {
-        tokens = append(tokens, record { kind: "sign", text: pair })
-        i = i + 2
-      } otherwise {
-        tokens = append(tokens, record { kind: "sign", text: ch })
-        i = i + 1
-      }
-    }
-  }
-  give tokens
-}
-
-// --------------------------------------------------------------- parser
-
-craft peek tokens, pos {
-  when pos[0] >= len(tokens) {
-    give record { kind: "end", text: "" }
-  }
-  give tokens[pos[0]]
-}
-
-craft isSign tokens, pos, value {
-  token = peek(tokens, pos)
-  give token.kind == "sign" and token.text == value
-}
-
-craft expectSign tokens, pos, value {
-  token = peek(tokens, pos)
-  when not (token.kind == "sign" and token.text == value) {
-    fling "expected " + value + " but found '" + token.text + "'"
-  }
-  pos[0] = pos[0] + 1
-}
-
-craft parseExpression tokens, pos {
-  give parseComparison(tokens, pos)
-}
-
-craft parseComparison tokens, pos {
-  left = parseSum(tokens, pos)
-  done = false
-  while not done {
-    token = peek(tokens, pos)
-    when token.kind == "sign" and (token.text == "<" or token.text == ">" or token.text == "<=" or token.text == ">=" or token.text == "==" or token.text == "!=") {
-      pos[0] = pos[0] + 1
-      right = parseSum(tokens, pos)
-      left = record { kind: "bin", op: token.text, left: left, right: right }
-    } else {
-      done = true
-    }
-  }
-  give left
-}
-
-craft parseSum tokens, pos {
-  left = parseProduct(tokens, pos)
-  done = false
-  while not done {
-    token = peek(tokens, pos)
-    when token.kind == "sign" and (token.text == "+" or token.text == "-") {
-      pos[0] = pos[0] + 1
-      right = parseProduct(tokens, pos)
-      left = record { kind: "bin", op: token.text, left: left, right: right }
-    } else {
-      done = true
-    }
-  }
-  give left
-}
-
-craft parseProduct tokens, pos {
-  left = parseAtom(tokens, pos)
-  done = false
-  while not done {
-    token = peek(tokens, pos)
-    when token.kind == "sign" and (token.text == "*" or token.text == "/" or token.text == "%") {
-      pos[0] = pos[0] + 1
-      right = parseAtom(tokens, pos)
-      left = record { kind: "bin", op: token.text, left: left, right: right }
-    } else {
-      done = true
-    }
-  }
-  give left
-}
-
-craft parseAtom tokens, pos {
-  token = peek(tokens, pos)
-  when token.kind == "number" {
-    pos[0] = pos[0] + 1
-    give record { kind: "number", text: token.text }
-  }
-  when token.kind == "string" {
-    pos[0] = pos[0] + 1
-    give record { kind: "string", text: token.text }
-  }
-  when token.kind == "sign" and token.text == "[" {
-    pos[0] = pos[0] + 1
-    elements = []
-    when not isSign(tokens, pos, "]") {
-      loop true {
-        elements = append(elements, parseExpression(tokens, pos))
-        when not isSign(tokens, pos, ",") {
-          halt
-        }
-        pos[0] = pos[0] + 1
-      }
-    }
-    expectSign(tokens, pos, "]")
-    give record { kind: "list", items: elements }
-  }
-  when token.kind == "name" and token.text == "record" {
-    pos[0] = pos[0] + 1
-    expectSign(tokens, pos, "{")
-    keys = []
-    values = []
-    when not isSign(tokens, pos, "}") {
-      loop true {
-        keyToken = peek(tokens, pos)
-        pos[0] = pos[0] + 1
-        expectSign(tokens, pos, ":")
-        keys = append(keys, keyToken.text)
-        values = append(values, parseExpression(tokens, pos))
-        when not isSign(tokens, pos, ",") {
-          halt
-        }
-        pos[0] = pos[0] + 1
-      }
-    }
-    expectSign(tokens, pos, "}")
-    give record { kind: "record", keys: keys, values: values }
-  }
-  when token.kind == "name" {
-    pos[0] = pos[0] + 1
-    node = record { kind: "var", name: token.text }
-    // a call, an index or a member may follow the name
-    loop true {
-      when isSign(tokens, pos, "(") {
-        pos[0] = pos[0] + 1
-        args = []
-        when not isSign(tokens, pos, ")") {
-          loop true {
-            args = append(args, parseExpression(tokens, pos))
-            when not isSign(tokens, pos, ",") {
-              halt
-            }
-            pos[0] = pos[0] + 1
-          }
-        }
-        expectSign(tokens, pos, ")")
-        node = record { kind: "call", callee: node, args: args }
-      } elsewhen isSign(tokens, pos, "[") {
-        pos[0] = pos[0] + 1
-        index = parseExpression(tokens, pos)
-        expectSign(tokens, pos, "]")
-        node = record { kind: "index", object: node, index: index }
-      } elsewhen isSign(tokens, pos, ".") {
-        pos[0] = pos[0] + 1
-        fieldToken = peek(tokens, pos)
-        pos[0] = pos[0] + 1
-        node = record { kind: "member", object: node, field: fieldToken.text }
-      } otherwise {
-        halt
-      }
-    }
-    give node
-  }
-  when token.kind == "sign" and token.text == "(" {
-    pos[0] = pos[0] + 1
-    inner = parseExpression(tokens, pos)
-    expectSign(tokens, pos, ")")
-    give inner
-  }
-  fling "unexpected '" + token.text + "' in an expression"
-}
-
-craft parseStatements tokens, pos, stopAtBrace {
-  statements = []
-  done = false
-  while not done {
-    token = peek(tokens, pos)
-    when token.kind == "end" {
-      done = true
-    } elsewhen stopAtBrace and token.kind == "sign" and token.text == "}" {
-      done = true
-    } elsewhen token.kind == "name" and token.text == "ask" {
-      pos[0] = pos[0] + 1
-      prompt = parseExpression(tokens, pos)
-      expectSign(tokens, pos, ",")
-      target = peek(tokens, pos)
-      pos[0] = pos[0] + 1
-      statements = append(statements, record { kind: "ask", prompt: prompt, name: target.text })
-    } elsewhen token.kind == "name" and token.text == "say" {
-      pos[0] = pos[0] + 1
-      statements = append(statements, record { kind: "say", expr: parseExpression(tokens, pos) })
-    } elsewhen token.kind == "name" and token.text == "when" {
-      pos[0] = pos[0] + 1
-      condition = parseExpression(tokens, pos)
-      expectSign(tokens, pos, "{")
-      body = parseStatements(tokens, pos, true)
-      expectSign(tokens, pos, "}")
-      pairs = [record { cond: condition, body: body }]
-      other = []
-      loop true {
-        after = peek(tokens, pos)
-        when after.kind == "name" and after.text == "elsewhen" {
-          pos[0] = pos[0] + 1
-          nextCondition = parseExpression(tokens, pos)
-          expectSign(tokens, pos, "{")
-          nextBody = parseStatements(tokens, pos, true)
-          expectSign(tokens, pos, "}")
-          pairs = append(pairs, record { cond: nextCondition, body: nextBody })
-        } elsewhen after.kind == "name" and after.text == "otherwise" {
-          pos[0] = pos[0] + 1
-          expectSign(tokens, pos, "{")
-          other = parseStatements(tokens, pos, true)
-          expectSign(tokens, pos, "}")
-          halt
-        } otherwise {
-          halt
-        }
-      }
-      // Fold the chain from the end: each elsewhen becomes a nested when.
-      last = pairs[len(pairs) - 1]
-      node = record { kind: "when", cond: last.cond, body: last.body, otherwise: other }
-      k = len(pairs) - 2
-      loop k >= 0 {
-        node = record {
-          kind: "when", cond: pairs[k].cond, body: pairs[k].body, otherwise: [node]
-        }
-        k = k - 1
-      }
-      statements = append(statements, node)
-    } elsewhen token.kind == "name" and token.text == "repeat" {
-      pos[0] = pos[0] + 1
-      nameToken = peek(tokens, pos)
-      pos[0] = pos[0] + 1
-      expectSign(tokens, pos, "=")
-      start = parseExpression(tokens, pos)
-      limitToken = peek(tokens, pos)
-      when not (limitToken.kind == "name" and limitToken.text == "to") {
-        fling "expected 'to' in a repeat loop"
-      }
-      pos[0] = pos[0] + 1
-      finish = parseExpression(tokens, pos)
-      expectSign(tokens, pos, "{")
-      body = parseStatements(tokens, pos, true)
-      expectSign(tokens, pos, "}")
-      statements = append(statements, record {
-        kind: "repeat", name: nameToken.text, from: start, to: finish, body: body
-      })
-    } elsewhen token.kind == "name" and token.text == "craft" {
-      pos[0] = pos[0] + 1
-      nameToken = peek(tokens, pos)
-      pos[0] = pos[0] + 1
-      params = []
-      when not isSign(tokens, pos, "{") {
-        loop true {
-          paramToken = peek(tokens, pos)
-          pos[0] = pos[0] + 1
-          params = append(params, paramToken.text)
-          when not isSign(tokens, pos, ",") {
-            halt
-          }
-          pos[0] = pos[0] + 1
-        }
-      }
-      expectSign(tokens, pos, "{")
-      body = parseStatements(tokens, pos, true)
-      expectSign(tokens, pos, "}")
-      statements = append(statements, record {
-        kind: "craft", name: nameToken.text, params: params, body: body
-      })
-    } elsewhen token.kind == "name" and token.text == "grid" {
-      pos[0] = pos[0] + 1
-      nameToken = peek(tokens, pos)
-      pos[0] = pos[0] + 1
-      expectSign(tokens, pos, "=")
-      expectSign(tokens, pos, "[")
-      rows = []
-      row = []
-      loop true {
-        row = append(row, parseExpression(tokens, pos))
-        when isSign(tokens, pos, ",") {
-          pos[0] = pos[0] + 1
-        } elsewhen isSign(tokens, pos, "|") {
-          pos[0] = pos[0] + 1
-          rows = append(rows, row)
-          row = []
-        } otherwise {
-          halt
-        }
-      }
-      expectSign(tokens, pos, "]")
-      rows = append(rows, row)
-      statements = append(statements, record {
-        kind: "matrix", name: nameToken.text, rows: rows
-      })
-    } elsewhen token.kind == "name" and (token.text == "bring" or token.text == "use") {
-      pos[0] = pos[0] + 1
-      pathToken = peek(tokens, pos)
-      pos[0] = pos[0] + 1
-      statements = append(statements, record { kind: "bring", path: pathToken.text })
-    } elsewhen token.kind == "name" and token.text == "loop" {
-      pos[0] = pos[0] + 1
-      condition = parseExpression(tokens, pos)
-      expectSign(tokens, pos, "{")
-      body = parseStatements(tokens, pos, true)
-      expectSign(tokens, pos, "}")
-      statements = append(statements, record { kind: "loop", cond: condition, body: body })
-    } elsewhen token.kind == "name" and token.text == "fling" {
-      pos[0] = pos[0] + 1
-      statements = append(statements, record { kind: "fling", expr: parseExpression(tokens, pos) })
-    } elsewhen token.kind == "name" and token.text == "guard" {
-      pos[0] = pos[0] + 1
-      expectSign(tokens, pos, "{")
-      body = parseStatements(tokens, pos, true)
-      expectSign(tokens, pos, "}")
-      oopsToken = peek(tokens, pos)
-      when not (oopsToken.kind == "name" and oopsToken.text == "oops") {
-        fling "expected 'oops' after the guard block"
-      }
-      pos[0] = pos[0] + 1
-      errorToken = peek(tokens, pos)
-      pos[0] = pos[0] + 1
-      expectSign(tokens, pos, "{")
-      handler = parseStatements(tokens, pos, true)
-      expectSign(tokens, pos, "}")
-      statements = append(statements, record {
-        kind: "guard", body: body, error: errorToken.text, handler: handler
-      })
-    } elsewhen token.kind == "name" and token.text == "give" {
-      pos[0] = pos[0] + 1
-      statements = append(statements, record { kind: "give", expr: parseExpression(tokens, pos) })
-    } elsewhen token.kind == "name" and token.text == "each" {
-      pos[0] = pos[0] + 1
-      nameToken = peek(tokens, pos)
-      pos[0] = pos[0] + 1
-      inToken = peek(tokens, pos)
-      when not (inToken.kind == "name" and inToken.text == "in") {
-        fling "expected 'in' after the loop name"
-      }
-      pos[0] = pos[0] + 1
-      source = parseExpression(tokens, pos)
-      expectSign(tokens, pos, "{")
-      body = parseStatements(tokens, pos, true)
-      expectSign(tokens, pos, "}")
-      statements = append(statements, record {
-        kind: "each", name: nameToken.text, list: source, body: body
-      })
-    } elsewhen token.kind == "name" {
-      pos[0] = pos[0] + 1
-      when isSign(tokens, pos, ".") or isSign(tokens, pos, "(") {
-        // A call on its own line, with or without a module name in front:
-        // size(200, 200) and wander.go(1, 2).
-        pos[0] = pos[0] - 1
-        statements = append(statements, record { kind: "expr", expr: parseExpression(tokens, pos) })
-        skip
-      }
-      // Up to two index groups, so items[0] = v and grid[1][0] = v both work.
-      // Written out rather than looped: a loop here hung the parser once and
-      // two levels is everything the language needs.
-      indexes = []
-      when isSign(tokens, pos, "[") {
-        pos[0] = pos[0] + 1
-        indexes = append(indexes, parseExpression(tokens, pos))
-        expectSign(tokens, pos, "]")
-      }
-      when isSign(tokens, pos, "[") {
-        pos[0] = pos[0] + 1
-        indexes = append(indexes, parseExpression(tokens, pos))
-        expectSign(tokens, pos, "]")
-      }
-      expectSign(tokens, pos, "=")
-      value = parseExpression(tokens, pos)
-      when len(indexes) == 0 {
-        statements = append(statements, record { kind: "assign", name: token.text, expr: value })
-      } otherwise {
-        statements = append(statements, record {
-          kind: "set", name: token.text, indexes: indexes, expr: value
-        })
-      }
-    } else {
-      fling "unexpected '" + token.text + "' at the start of a statement"
-    }
-  }
-  give statements
-}
+use "parser"
+tokenize = parser.tokenize
+peek = parser.peek
+nextIsSign = parser.nextIsSign
+isSign = parser.isSign
+expectSign = parser.expectSign
+parseExpression = parser.parseExpression
+parseStatements = parser.parseStatements
 
 // ------------------------------------------------------------- helpers
 
@@ -662,6 +210,60 @@ craft applyBuiltin name, args {
   when name == "pen_down" {
     wander.pen_down()
     give nothing
+  }
+  when name == "bySymbol" {
+    give atoms.bySymbol(args[0])
+  }
+  when name == "byNumber" {
+    give atoms.byNumber(args[0])
+  }
+  when name == "byName" {
+    give atoms.byName(args[0])
+  }
+  when name == "configuration" {
+    give atoms.configuration(args[0])
+  }
+  when name == "mass" {
+    give atoms.mass(args[0])
+  }
+  when name == "molarMass" {
+    give atoms.molarMass(args[0])
+  }
+  when name == "moleculeCount" {
+    give atoms.moleculeCount()
+  }
+  when name == "reactionCount" {
+    give atoms.reactionCount()
+  }
+  when name == "isBalanced" {
+    give atoms.isBalanced(args[0])
+  }
+  when name == "gcd" {
+    give tally.gcd(args[0], args[1])
+  }
+  when name == "factorial" {
+    give tally.factorial(args[0])
+  }
+  when name == "isPrime" {
+    give tally.isPrime(args[0])
+  }
+  when name == "primes" {
+    give tally.primes(args[0])
+  }
+  when name == "mean" {
+    give tally.mean(args[0])
+  }
+  when name == "median" {
+    give tally.median(args[0])
+  }
+  when name == "kinetic" {
+    give quanta.kinetic(args[0], args[1])
+  }
+  when name == "celsius" {
+    give quanta.celsius(args[0])
+  }
+  when name == "textCount" {
+    give heritage.textCount()
   }
   when name == "bar" {
     mural.bar(args[0])
@@ -860,7 +462,7 @@ craft compile statements, code {
       // the addresses of its functions are addresses in this program. Running
       // it in a separate list would leave every call pointing at the wrong
       // place.
-      when node.path != "reckon" and node.path != "chance" and node.path != "words" and node.path != "batch" and node.path != "mural" and node.path != "wander" and node.path != "palette" and node.path != "atlas" {
+      when node.path != "reckon" and node.path != "chance" and node.path != "words" and node.path != "batch" and node.path != "mural" and node.path != "wander" and node.path != "palette" and node.path != "atlas" and node.path != "atoms" and node.path != "quanta" and node.path != "tally" and node.path != "heritage" and node.path != "wire" {
         text = read(node.path + ".om")
         moduleStatements = parseStatements(tokenize(text), [0], false)
         code = compile(moduleStatements, code)

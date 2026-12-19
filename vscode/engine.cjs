@@ -1068,124 +1068,124 @@ var std = {
 // ../lib/omlang/atoms.js
 var fn = (name, call) => ({ [BUILTIN]: true, name, fn: call });
 var ELEMENT_ROWS = [
-  [1, "H", "Hydrogen", 1, 1, "s", "nonmetal", false, "1s1", [1], 1, "gains", false],
-  [2, "He", "Helium", 18, 1, "s", "noble", false, "1s2", [2], 2, "none", true],
-  [3, "Li", "Lithium", 1, 2, "s", "alkali", false, "1s2 2s1", [2, 1], 1, "loses", false],
-  [4, "Be", "Beryllium", 2, 2, "s", "alkaline", false, "1s2 2s2", [2, 2], 2, "loses", false],
-  [5, "B", "Boron", 13, 2, "p", "metalloid", false, "1s2 2s2 2p1", [2, 3], 3, "shares", false],
-  [6, "C", "Carbon", 14, 2, "p", "nonmetal", false, "1s2 2s2 2p2", [2, 4], 4, "gains", false],
-  [7, "N", "Nitrogen", 15, 2, "p", "nonmetal", false, "1s2 2s2 2p3", [2, 5], 5, "gains", false],
-  [8, "O", "Oxygen", 16, 2, "p", "nonmetal", false, "1s2 2s2 2p4", [2, 6], 6, "gains", false],
-  [9, "F", "Fluorine", 17, 2, "p", "halogen", false, "1s2 2s2 2p5", [2, 7], 7, "gains", false],
-  [10, "Ne", "Neon", 18, 2, "p", "noble", false, "1s2 2s2 2p6", [2, 8], 8, "none", true],
-  [11, "Na", "Sodium", 1, 3, "s", "alkali", false, "1s2 2s2 2p6 3s1", [2, 8, 1], 1, "loses", false],
-  [12, "Mg", "Magnesium", 2, 3, "s", "alkaline", false, "1s2 2s2 2p6 3s2", [2, 8, 2], 2, "loses", false],
-  [13, "Al", "Aluminium", 13, 3, "p", "post", false, "1s2 2s2 2p6 3s2 3p1", [2, 8, 3], 3, "loses", false],
-  [14, "Si", "Silicon", 14, 3, "p", "metalloid", false, "1s2 2s2 2p6 3s2 3p2", [2, 8, 4], 4, "shares", false],
-  [15, "P", "Phosphorus", 15, 3, "p", "nonmetal", false, "1s2 2s2 2p6 3s2 3p3", [2, 8, 5], 5, "gains", false],
-  [16, "S", "Sulfur", 16, 3, "p", "nonmetal", false, "1s2 2s2 2p6 3s2 3p4", [2, 8, 6], 6, "gains", false],
-  [17, "Cl", "Chlorine", 17, 3, "p", "halogen", false, "1s2 2s2 2p6 3s2 3p5", [2, 8, 7], 7, "gains", false],
-  [18, "Ar", "Argon", 18, 3, "p", "noble", false, "1s2 2s2 2p6 3s2 3p6", [2, 8, 8], 8, "none", true],
-  [19, "K", "Potassium", 1, 4, "s", "alkali", false, "1s2 2s2 2p6 3s2 3p6 4s1", [2, 8, 8, 1], 1, "loses", false],
-  [20, "Ca", "Calcium", 2, 4, "s", "alkaline", false, "1s2 2s2 2p6 3s2 3p6 4s2", [2, 8, 8, 2], 2, "loses", false],
-  [21, "Sc", "Scandium", 3, 4, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d1 4s2", [2, 8, 9, 2], 2, "loses", false],
-  [22, "Ti", "Titanium", 4, 4, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d2 4s2", [2, 8, 10, 2], 2, "loses", false],
-  [23, "V", "Vanadium", 5, 4, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d3 4s2", [2, 8, 11, 2], 2, "loses", false],
-  [24, "Cr", "Chromium", 6, 4, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d5 4s1", [2, 8, 13, 1], 1, "loses", false],
-  [25, "Mn", "Manganese", 7, 4, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d5 4s2", [2, 8, 13, 2], 2, "loses", false],
-  [26, "Fe", "Iron", 8, 4, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d6 4s2", [2, 8, 14, 2], 2, "loses", false],
-  [27, "Co", "Cobalt", 9, 4, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d7 4s2", [2, 8, 15, 2], 2, "loses", false],
-  [28, "Ni", "Nickel", 10, 4, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d8 4s2", [2, 8, 16, 2], 2, "loses", false],
-  [29, "Cu", "Copper", 11, 4, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s1", [2, 8, 18, 1], 1, "loses", false],
-  [30, "Zn", "Zinc", 12, 4, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2", [2, 8, 18, 2], 2, "loses", false],
-  [31, "Ga", "Gallium", 13, 4, "p", "post", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p1", [2, 8, 18, 3], 3, "loses", false],
-  [32, "Ge", "Germanium", 14, 4, "p", "metalloid", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p2", [2, 8, 18, 4], 4, "shares", false],
-  [33, "As", "Arsenic", 15, 4, "p", "metalloid", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p3", [2, 8, 18, 5], 5, "shares", false],
-  [34, "Se", "Selenium", 16, 4, "p", "nonmetal", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p4", [2, 8, 18, 6], 6, "gains", false],
-  [35, "Br", "Bromine", 17, 4, "p", "halogen", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p5", [2, 8, 18, 7], 7, "gains", false],
-  [36, "Kr", "Krypton", 18, 4, "p", "noble", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6", [2, 8, 18, 8], 8, "none", true],
-  [37, "Rb", "Rubidium", 1, 5, "s", "alkali", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 5s1", [2, 8, 18, 8, 1], 1, "loses", false],
-  [38, "Sr", "Strontium", 2, 5, "s", "alkaline", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 5s2", [2, 8, 18, 8, 2], 2, "loses", false],
-  [39, "Y", "Yttrium", 3, 5, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d1 5s2", [2, 8, 18, 9, 2], 2, "loses", false],
-  [40, "Zr", "Zirconium", 4, 5, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d2 5s2", [2, 8, 18, 10, 2], 2, "loses", false],
-  [41, "Nb", "Niobium", 5, 5, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d4 5s1", [2, 8, 18, 12, 1], 1, "loses", false],
-  [42, "Mo", "Molybdenum", 6, 5, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d5 5s1", [2, 8, 18, 13, 1], 1, "loses", false],
-  [43, "Tc", "Technetium", 7, 5, "d", "transition", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d5 5s2", [2, 8, 18, 13, 2], 2, "loses", false],
-  [44, "Ru", "Ruthenium", 8, 5, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d7 5s1", [2, 8, 18, 15, 1], 1, "loses", false],
-  [45, "Rh", "Rhodium", 9, 5, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d8 5s1", [2, 8, 18, 16, 1], 1, "loses", false],
-  [46, "Pd", "Palladium", 10, 5, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10", [2, 8, 18, 18], 18, "loses", false],
-  [47, "Ag", "Silver", 11, 5, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 5s1", [2, 8, 18, 18, 1], 1, "loses", false],
-  [48, "Cd", "Cadmium", 12, 5, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 5s2", [2, 8, 18, 18, 2], 2, "loses", false],
-  [49, "In", "Indium", 13, 5, "p", "post", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 5s2 5p1", [2, 8, 18, 18, 3], 3, "loses", false],
-  [50, "Sn", "Tin", 14, 5, "p", "post", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 5s2 5p2", [2, 8, 18, 18, 4], 4, "loses", false],
-  [51, "Sb", "Antimony", 15, 5, "p", "metalloid", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 5s2 5p3", [2, 8, 18, 18, 5], 5, "shares", false],
-  [52, "Te", "Tellurium", 16, 5, "p", "metalloid", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 5s2 5p4", [2, 8, 18, 18, 6], 6, "shares", false],
-  [53, "I", "Iodine", 17, 5, "p", "halogen", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 5s2 5p5", [2, 8, 18, 18, 7], 7, "gains", false],
-  [54, "Xe", "Xenon", 18, 5, "p", "noble", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 5s2 5p6", [2, 8, 18, 18, 8], 8, "none", true],
-  [55, "Cs", "Caesium", 1, 6, "s", "alkali", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 5s2 5p6 6s1", [2, 8, 18, 18, 8, 1], 1, "loses", false],
-  [56, "Ba", "Barium", 2, 6, "s", "alkaline", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 5s2 5p6 6s2", [2, 8, 18, 18, 8, 2], 2, "loses", false],
-  [57, "La", "Lanthanum", 3, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f1 5s2 5p6 5d1 6s2", [2, 8, 18, 19, 9, 2], 2, "loses", false],
-  [58, "Ce", "Cerium", 4, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f1 5s2 5p6 5d1 6s2", [2, 8, 18, 19, 9, 2], 2, "loses", false],
-  [59, "Pr", "Praseodymium", 5, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f3 5s2 5p6 6s2", [2, 8, 18, 21, 8, 2], 2, "loses", false],
-  [60, "Nd", "Neodymium", 6, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f4 5s2 5p6 6s2", [2, 8, 18, 22, 8, 2], 2, "loses", false],
-  [61, "Pm", "Promethium", 7, 6, "f", "lanthanide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f5 5s2 5p6 6s2", [2, 8, 18, 23, 8, 2], 2, "loses", false],
-  [62, "Sm", "Samarium", 8, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f6 5s2 5p6 6s2", [2, 8, 18, 24, 8, 2], 2, "loses", false],
-  [63, "Eu", "Europium", 9, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f7 5s2 5p6 6s2", [2, 8, 18, 25, 8, 2], 2, "loses", false],
-  [64, "Gd", "Gadolinium", 10, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f7 5s2 5p6 5d1 6s2", [2, 8, 18, 25, 9, 2], 2, "loses", false],
-  [65, "Tb", "Terbium", 11, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f9 5s2 5p6 6s2", [2, 8, 18, 27, 8, 2], 2, "loses", false],
-  [66, "Dy", "Dysprosium", 12, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f10 5s2 5p6 6s2", [2, 8, 18, 28, 8, 2], 2, "loses", false],
-  [67, "Ho", "Holmium", 13, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f11 5s2 5p6 6s2", [2, 8, 18, 29, 8, 2], 2, "loses", false],
-  [68, "Er", "Erbium", 14, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f12 5s2 5p6 6s2", [2, 8, 18, 30, 8, 2], 2, "loses", false],
-  [69, "Tm", "Thulium", 15, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f13 5s2 5p6 6s2", [2, 8, 18, 31, 8, 2], 2, "loses", false],
-  [70, "Yb", "Ytterbium", 16, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 6s2", [2, 8, 18, 32, 8, 2], 2, "loses", false],
-  [71, "Lu", "Lutetium", 17, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d1 6s2", [2, 8, 18, 32, 9, 2], 2, "loses", false],
-  [72, "Hf", "Hafnium", 4, 6, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d2 6s2", [2, 8, 18, 32, 10, 2], 2, "loses", false],
-  [73, "Ta", "Tantalum", 5, 6, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d3 6s2", [2, 8, 18, 32, 11, 2], 2, "loses", false],
-  [74, "W", "Tungsten", 6, 6, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d4 6s2", [2, 8, 18, 32, 12, 2], 2, "loses", false],
-  [75, "Re", "Rhenium", 7, 6, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d5 6s2", [2, 8, 18, 32, 13, 2], 2, "loses", false],
-  [76, "Os", "Osmium", 8, 6, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d6 6s2", [2, 8, 18, 32, 14, 2], 2, "loses", false],
-  [77, "Ir", "Iridium", 9, 6, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d7 6s2", [2, 8, 18, 32, 15, 2], 2, "loses", false],
-  [78, "Pt", "Platinum", 10, 6, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d9 6s1", [2, 8, 18, 32, 17, 1], 1, "loses", false],
-  [79, "Au", "Gold", 11, 6, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 6s1", [2, 8, 18, 32, 18, 1], 1, "loses", false],
-  [80, "Hg", "Mercury", 12, 6, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 6s2", [2, 8, 18, 32, 18, 2], 2, "loses", false],
-  [81, "Tl", "Thallium", 13, 6, "p", "post", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 6s2 6p1", [2, 8, 18, 32, 18, 3], 3, "loses", false],
-  [82, "Pb", "Lead", 14, 6, "p", "post", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 6s2 6p2", [2, 8, 18, 32, 18, 4], 4, "loses", false],
-  [83, "Bi", "Bismuth", 15, 6, "p", "post", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 6s2 6p3", [2, 8, 18, 32, 18, 5], 5, "loses", false],
-  [84, "Po", "Polonium", 16, 6, "p", "post", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 6s2 6p4", [2, 8, 18, 32, 18, 6], 6, "loses", false],
-  [85, "At", "Astatine", 17, 6, "p", "halogen", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 6s2 6p5", [2, 8, 18, 32, 18, 7], 7, "gains", false],
-  [86, "Rn", "Radon", 18, 6, "p", "noble", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 6s2 6p6", [2, 8, 18, 32, 18, 8], 8, "none", true],
-  [87, "Fr", "Francium", 1, 7, "s", "alkali", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 6s2 6p6 7s1", [2, 8, 18, 32, 18, 8, 1], 1, "loses", false],
-  [88, "Ra", "Radium", 2, 7, "s", "alkaline", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 6s2 6p6 7s2", [2, 8, 18, 32, 18, 8, 2], 2, "loses", false],
-  [89, "Ac", "Actinium", 3, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f1 6s2 6p6 6d1 7s2", [2, 8, 18, 32, 19, 9, 2], 2, "loses", false],
-  [90, "Th", "Thorium", 4, 7, "f", "actinide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f2 6s2 6p6 6d2 7s2", [2, 8, 18, 32, 20, 10, 2], 2, "loses", false],
-  [91, "Pa", "Protactinium", 5, 7, "f", "actinide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f2 6s2 6p6 6d1 7s2", [2, 8, 18, 32, 20, 9, 2], 2, "loses", false],
-  [92, "U", "Uranium", 6, 7, "f", "actinide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f3 6s2 6p6 6d1 7s2", [2, 8, 18, 32, 21, 9, 2], 2, "loses", false],
-  [93, "Np", "Neptunium", 7, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f4 6s2 6p6 6d1 7s2", [2, 8, 18, 32, 22, 9, 2], 2, "loses", false],
-  [94, "Pu", "Plutonium", 8, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f6 6s2 6p6 7s2", [2, 8, 18, 32, 24, 8, 2], 2, "loses", false],
-  [95, "Am", "Americium", 9, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f7 6s2 6p6 7s2", [2, 8, 18, 32, 25, 8, 2], 2, "loses", false],
-  [96, "Cm", "Curium", 10, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f7 6s2 6p6 6d1 7s2", [2, 8, 18, 32, 25, 9, 2], 2, "loses", false],
-  [97, "Bk", "Berkelium", 11, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f9 6s2 6p6 7s2", [2, 8, 18, 32, 27, 8, 2], 2, "loses", false],
-  [98, "Cf", "Californium", 12, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f10 6s2 6p6 7s2", [2, 8, 18, 32, 28, 8, 2], 2, "loses", false],
-  [99, "Es", "Einsteinium", 13, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f11 6s2 6p6 7s2", [2, 8, 18, 32, 29, 8, 2], 2, "loses", false],
-  [100, "Fm", "Fermium", 14, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f12 6s2 6p6 7s2", [2, 8, 18, 32, 30, 8, 2], 2, "loses", false],
-  [101, "Md", "Mendelevium", 15, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f13 6s2 6p6 7s2", [2, 8, 18, 32, 31, 8, 2], 2, "loses", false],
-  [102, "No", "Nobelium", 16, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 7s2", [2, 8, 18, 32, 32, 8, 2], 2, "loses", false],
-  [103, "Lr", "Lawrencium", 17, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 7s2", [2, 8, 18, 32, 32, 8, 2], 2, "loses", false],
-  [104, "Rf", "Rutherfordium", 4, 7, "d", "transition", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d2 7s2", [2, 8, 18, 32, 32, 10, 2], 2, "loses", false],
-  [105, "Db", "Dubnium", 5, 7, "d", "transition", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d3 7s2", [2, 8, 18, 32, 32, 11, 2], 2, "loses", false],
-  [106, "Sg", "Seaborgium", 6, 7, "d", "transition", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d4 7s2", [2, 8, 18, 32, 32, 12, 2], 2, "loses", false],
-  [107, "Bh", "Bohrium", 7, 7, "d", "transition", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d5 7s2", [2, 8, 18, 32, 32, 13, 2], 2, "loses", false],
-  [108, "Hs", "Hassium", 8, 7, "d", "transition", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d6 7s2", [2, 8, 18, 32, 32, 14, 2], 2, "loses", false],
-  [109, "Mt", "Meitnerium", 9, 7, "d", "transition", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d7 7s2", [2, 8, 18, 32, 32, 15, 2], 2, "loses", false],
-  [110, "Ds", "Darmstadtium", 10, 7, "d", "transition", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d8 7s2", [2, 8, 18, 32, 32, 16, 2], 2, "loses", false],
-  [111, "Rg", "Roentgenium", 11, 7, "d", "transition", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d9 7s2", [2, 8, 18, 32, 32, 17, 2], 2, "loses", false],
-  [112, "Cn", "Copernicium", 12, 7, "d", "transition", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d10 7s2", [2, 8, 18, 32, 32, 18, 2], 2, "loses", false],
-  [113, "Nh", "Nihonium", 13, 7, "p", "post", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d10 7s2 7p1", [2, 8, 18, 32, 32, 18, 3], 3, "loses", false],
-  [114, "Fl", "Flerovium", 14, 7, "p", "post", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d10 7s2 7p2", [2, 8, 18, 32, 32, 18, 4], 4, "loses", false],
-  [115, "Mc", "Moscovium", 15, 7, "p", "post", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d10 7s2 7p3", [2, 8, 18, 32, 32, 18, 5], 5, "loses", false],
-  [116, "Lv", "Livermorium", 16, 7, "p", "post", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d10 7s2 7p4", [2, 8, 18, 32, 32, 18, 6], 6, "loses", false],
-  [117, "Ts", "Tennessine", 17, 7, "p", "halogen", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d10 7s2 7p5", [2, 8, 18, 32, 32, 18, 7], 7, "gains", false],
-  [118, "Og", "Oganesson", 18, 7, "p", "noble", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d10 7s2 7p6", [2, 8, 18, 32, 32, 18, 8], 8, "none", true]
+  [1, "H", "Hydrogen", 1, 1, "s", "nonmetal", false, "1s1", [1], 1, "gains", false, 1.008, false],
+  [2, "He", "Helium", 18, 1, "s", "noble", false, "1s2", [2], 2, "none", true, 4.003, false],
+  [3, "Li", "Lithium", 1, 2, "s", "alkali", false, "1s2 2s1", [2, 1], 1, "loses", false, 6.941, false],
+  [4, "Be", "Beryllium", 2, 2, "s", "alkaline", false, "1s2 2s2", [2, 2], 2, "loses", false, 9.012, false],
+  [5, "B", "Boron", 13, 2, "p", "metalloid", false, "1s2 2s2 2p1", [2, 3], 3, "shares", false, 10.811, false],
+  [6, "C", "Carbon", 14, 2, "p", "nonmetal", false, "1s2 2s2 2p2", [2, 4], 4, "gains", false, 12.011, false],
+  [7, "N", "Nitrogen", 15, 2, "p", "nonmetal", false, "1s2 2s2 2p3", [2, 5], 5, "gains", false, 14.007, false],
+  [8, "O", "Oxygen", 16, 2, "p", "nonmetal", false, "1s2 2s2 2p4", [2, 6], 6, "gains", false, 15.999, false],
+  [9, "F", "Fluorine", 17, 2, "p", "halogen", false, "1s2 2s2 2p5", [2, 7], 7, "gains", false, 18.998, false],
+  [10, "Ne", "Neon", 18, 2, "p", "noble", false, "1s2 2s2 2p6", [2, 8], 8, "none", true, 20.18, false],
+  [11, "Na", "Sodium", 1, 3, "s", "alkali", false, "1s2 2s2 2p6 3s1", [2, 8, 1], 1, "loses", false, 22.99, false],
+  [12, "Mg", "Magnesium", 2, 3, "s", "alkaline", false, "1s2 2s2 2p6 3s2", [2, 8, 2], 2, "loses", false, 24.305, false],
+  [13, "Al", "Aluminium", 13, 3, "p", "post", false, "1s2 2s2 2p6 3s2 3p1", [2, 8, 3], 3, "loses", false, 26.982, false],
+  [14, "Si", "Silicon", 14, 3, "p", "metalloid", false, "1s2 2s2 2p6 3s2 3p2", [2, 8, 4], 4, "shares", false, 28.086, false],
+  [15, "P", "Phosphorus", 15, 3, "p", "nonmetal", false, "1s2 2s2 2p6 3s2 3p3", [2, 8, 5], 5, "gains", false, 30.974, false],
+  [16, "S", "Sulfur", 16, 3, "p", "nonmetal", false, "1s2 2s2 2p6 3s2 3p4", [2, 8, 6], 6, "gains", false, 32.066, false],
+  [17, "Cl", "Chlorine", 17, 3, "p", "halogen", false, "1s2 2s2 2p6 3s2 3p5", [2, 8, 7], 7, "gains", false, 35.453, false],
+  [18, "Ar", "Argon", 18, 3, "p", "noble", false, "1s2 2s2 2p6 3s2 3p6", [2, 8, 8], 8, "none", true, 39.948, false],
+  [19, "K", "Potassium", 1, 4, "s", "alkali", false, "1s2 2s2 2p6 3s2 3p6 4s1", [2, 8, 8, 1], 1, "loses", false, 39.098, false],
+  [20, "Ca", "Calcium", 2, 4, "s", "alkaline", false, "1s2 2s2 2p6 3s2 3p6 4s2", [2, 8, 8, 2], 2, "loses", false, 40.078, false],
+  [21, "Sc", "Scandium", 3, 4, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d1 4s2", [2, 8, 9, 2], 2, "loses", false, 44.956, false],
+  [22, "Ti", "Titanium", 4, 4, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d2 4s2", [2, 8, 10, 2], 2, "loses", false, 47.88, false],
+  [23, "V", "Vanadium", 5, 4, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d3 4s2", [2, 8, 11, 2], 2, "loses", false, 50.942, false],
+  [24, "Cr", "Chromium", 6, 4, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d5 4s1", [2, 8, 13, 1], 1, "loses", false, 51.996, false],
+  [25, "Mn", "Manganese", 7, 4, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d5 4s2", [2, 8, 13, 2], 2, "loses", false, 54.938, false],
+  [26, "Fe", "Iron", 8, 4, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d6 4s2", [2, 8, 14, 2], 2, "loses", false, 55.845, false],
+  [27, "Co", "Cobalt", 9, 4, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d7 4s2", [2, 8, 15, 2], 2, "loses", false, 58.933, false],
+  [28, "Ni", "Nickel", 10, 4, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d8 4s2", [2, 8, 16, 2], 2, "loses", false, 58.693, false],
+  [29, "Cu", "Copper", 11, 4, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s1", [2, 8, 18, 1], 1, "loses", false, 63.546, false],
+  [30, "Zn", "Zinc", 12, 4, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2", [2, 8, 18, 2], 2, "loses", false, 65.38, false],
+  [31, "Ga", "Gallium", 13, 4, "p", "post", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p1", [2, 8, 18, 3], 3, "loses", false, 69.723, false],
+  [32, "Ge", "Germanium", 14, 4, "p", "metalloid", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p2", [2, 8, 18, 4], 4, "shares", false, 72.631, false],
+  [33, "As", "Arsenic", 15, 4, "p", "metalloid", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p3", [2, 8, 18, 5], 5, "shares", false, 74.922, false],
+  [34, "Se", "Selenium", 16, 4, "p", "nonmetal", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p4", [2, 8, 18, 6], 6, "gains", false, 78.971, false],
+  [35, "Br", "Bromine", 17, 4, "p", "halogen", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p5", [2, 8, 18, 7], 7, "gains", false, 79.904, false],
+  [36, "Kr", "Krypton", 18, 4, "p", "noble", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6", [2, 8, 18, 8], 8, "none", true, 83.798, false],
+  [37, "Rb", "Rubidium", 1, 5, "s", "alkali", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 5s1", [2, 8, 18, 8, 1], 1, "loses", false, 85.468, false],
+  [38, "Sr", "Strontium", 2, 5, "s", "alkaline", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 5s2", [2, 8, 18, 8, 2], 2, "loses", false, 87.62, false],
+  [39, "Y", "Yttrium", 3, 5, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d1 5s2", [2, 8, 18, 9, 2], 2, "loses", false, 88.906, false],
+  [40, "Zr", "Zirconium", 4, 5, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d2 5s2", [2, 8, 18, 10, 2], 2, "loses", false, 91.224, false],
+  [41, "Nb", "Niobium", 5, 5, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d4 5s1", [2, 8, 18, 12, 1], 1, "loses", false, 92.906, false],
+  [42, "Mo", "Molybdenum", 6, 5, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d5 5s1", [2, 8, 18, 13, 1], 1, "loses", false, 95.95, false],
+  [43, "Tc", "Technetium", 7, 5, "d", "transition", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d5 5s2", [2, 8, 18, 13, 2], 2, "loses", false, 98.907, false],
+  [44, "Ru", "Ruthenium", 8, 5, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d7 5s1", [2, 8, 18, 15, 1], 1, "loses", false, 101.07, false],
+  [45, "Rh", "Rhodium", 9, 5, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d8 5s1", [2, 8, 18, 16, 1], 1, "loses", false, 102.906, false],
+  [46, "Pd", "Palladium", 10, 5, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10", [2, 8, 18, 18], 18, "loses", false, 106.42, false],
+  [47, "Ag", "Silver", 11, 5, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 5s1", [2, 8, 18, 18, 1], 1, "loses", false, 107.868, false],
+  [48, "Cd", "Cadmium", 12, 5, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 5s2", [2, 8, 18, 18, 2], 2, "loses", false, 112.414, false],
+  [49, "In", "Indium", 13, 5, "p", "post", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 5s2 5p1", [2, 8, 18, 18, 3], 3, "loses", false, 114.818, false],
+  [50, "Sn", "Tin", 14, 5, "p", "post", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 5s2 5p2", [2, 8, 18, 18, 4], 4, "loses", false, 118.711, false],
+  [51, "Sb", "Antimony", 15, 5, "p", "metalloid", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 5s2 5p3", [2, 8, 18, 18, 5], 5, "shares", false, 121.76, false],
+  [52, "Te", "Tellurium", 16, 5, "p", "metalloid", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 5s2 5p4", [2, 8, 18, 18, 6], 6, "shares", false, 127.6, false],
+  [53, "I", "Iodine", 17, 5, "p", "halogen", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 5s2 5p5", [2, 8, 18, 18, 7], 7, "gains", false, 126.904, false],
+  [54, "Xe", "Xenon", 18, 5, "p", "noble", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 5s2 5p6", [2, 8, 18, 18, 8], 8, "none", true, 131.294, false],
+  [55, "Cs", "Caesium", 1, 6, "s", "alkali", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 5s2 5p6 6s1", [2, 8, 18, 18, 8, 1], 1, "loses", false, 132.905, false],
+  [56, "Ba", "Barium", 2, 6, "s", "alkaline", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 5s2 5p6 6s2", [2, 8, 18, 18, 8, 2], 2, "loses", false, 137.328, false],
+  [57, "La", "Lanthanum", 3, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f1 5s2 5p6 5d1 6s2", [2, 8, 18, 19, 9, 2], 2, "loses", false, 138.905, false],
+  [58, "Ce", "Cerium", 4, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f1 5s2 5p6 5d1 6s2", [2, 8, 18, 19, 9, 2], 2, "loses", false, 140.116, false],
+  [59, "Pr", "Praseodymium", 5, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f3 5s2 5p6 6s2", [2, 8, 18, 21, 8, 2], 2, "loses", false, 140.908, false],
+  [60, "Nd", "Neodymium", 6, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f4 5s2 5p6 6s2", [2, 8, 18, 22, 8, 2], 2, "loses", false, 144.243, false],
+  [61, "Pm", "Promethium", 7, 6, "f", "lanthanide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f5 5s2 5p6 6s2", [2, 8, 18, 23, 8, 2], 2, "loses", false, 144.913, false],
+  [62, "Sm", "Samarium", 8, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f6 5s2 5p6 6s2", [2, 8, 18, 24, 8, 2], 2, "loses", false, 150.36, false],
+  [63, "Eu", "Europium", 9, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f7 5s2 5p6 6s2", [2, 8, 18, 25, 8, 2], 2, "loses", false, 151.964, false],
+  [64, "Gd", "Gadolinium", 10, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f7 5s2 5p6 5d1 6s2", [2, 8, 18, 25, 9, 2], 2, "loses", false, 157.25, false],
+  [65, "Tb", "Terbium", 11, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f9 5s2 5p6 6s2", [2, 8, 18, 27, 8, 2], 2, "loses", false, 158.925, false],
+  [66, "Dy", "Dysprosium", 12, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f10 5s2 5p6 6s2", [2, 8, 18, 28, 8, 2], 2, "loses", false, 162.5, false],
+  [67, "Ho", "Holmium", 13, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f11 5s2 5p6 6s2", [2, 8, 18, 29, 8, 2], 2, "loses", false, 164.93, false],
+  [68, "Er", "Erbium", 14, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f12 5s2 5p6 6s2", [2, 8, 18, 30, 8, 2], 2, "loses", false, 167.259, false],
+  [69, "Tm", "Thulium", 15, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f13 5s2 5p6 6s2", [2, 8, 18, 31, 8, 2], 2, "loses", false, 168.934, false],
+  [70, "Yb", "Ytterbium", 16, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 6s2", [2, 8, 18, 32, 8, 2], 2, "loses", false, 173.055, false],
+  [71, "Lu", "Lutetium", 17, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d1 6s2", [2, 8, 18, 32, 9, 2], 2, "loses", false, 174.967, false],
+  [72, "Hf", "Hafnium", 4, 6, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d2 6s2", [2, 8, 18, 32, 10, 2], 2, "loses", false, 178.49, false],
+  [73, "Ta", "Tantalum", 5, 6, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d3 6s2", [2, 8, 18, 32, 11, 2], 2, "loses", false, 180.948, false],
+  [74, "W", "Tungsten", 6, 6, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d4 6s2", [2, 8, 18, 32, 12, 2], 2, "loses", false, 183.85, false],
+  [75, "Re", "Rhenium", 7, 6, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d5 6s2", [2, 8, 18, 32, 13, 2], 2, "loses", false, 186.207, false],
+  [76, "Os", "Osmium", 8, 6, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d6 6s2", [2, 8, 18, 32, 14, 2], 2, "loses", false, 190.23, false],
+  [77, "Ir", "Iridium", 9, 6, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d7 6s2", [2, 8, 18, 32, 15, 2], 2, "loses", false, 192.22, false],
+  [78, "Pt", "Platinum", 10, 6, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d9 6s1", [2, 8, 18, 32, 17, 1], 1, "loses", false, 195.08, false],
+  [79, "Au", "Gold", 11, 6, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 6s1", [2, 8, 18, 32, 18, 1], 1, "loses", false, 196.967, false],
+  [80, "Hg", "Mercury", 12, 6, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 6s2", [2, 8, 18, 32, 18, 2], 2, "loses", false, 200.59, false],
+  [81, "Tl", "Thallium", 13, 6, "p", "post", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 6s2 6p1", [2, 8, 18, 32, 18, 3], 3, "loses", false, 204.383, false],
+  [82, "Pb", "Lead", 14, 6, "p", "post", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 6s2 6p2", [2, 8, 18, 32, 18, 4], 4, "loses", false, 207.2, false],
+  [83, "Bi", "Bismuth", 15, 6, "p", "post", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 6s2 6p3", [2, 8, 18, 32, 18, 5], 5, "loses", false, 208.98, false],
+  [84, "Po", "Polonium", 16, 6, "p", "post", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 6s2 6p4", [2, 8, 18, 32, 18, 6], 6, "loses", false, 208.982, true],
+  [85, "At", "Astatine", 17, 6, "p", "halogen", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 6s2 6p5", [2, 8, 18, 32, 18, 7], 7, "gains", false, 209.987, true],
+  [86, "Rn", "Radon", 18, 6, "p", "noble", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 6s2 6p6", [2, 8, 18, 32, 18, 8], 8, "none", true, 222.018, false],
+  [87, "Fr", "Francium", 1, 7, "s", "alkali", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 6s2 6p6 7s1", [2, 8, 18, 32, 18, 8, 1], 1, "loses", false, 223.02, false],
+  [88, "Ra", "Radium", 2, 7, "s", "alkaline", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 6s2 6p6 7s2", [2, 8, 18, 32, 18, 8, 2], 2, "loses", false, 226.025, false],
+  [89, "Ac", "Actinium", 3, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f1 6s2 6p6 6d1 7s2", [2, 8, 18, 32, 19, 9, 2], 2, "loses", false, 227.028, false],
+  [90, "Th", "Thorium", 4, 7, "f", "actinide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f2 6s2 6p6 6d2 7s2", [2, 8, 18, 32, 20, 10, 2], 2, "loses", false, 232.038, false],
+  [91, "Pa", "Protactinium", 5, 7, "f", "actinide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f2 6s2 6p6 6d1 7s2", [2, 8, 18, 32, 20, 9, 2], 2, "loses", false, 231.036, false],
+  [92, "U", "Uranium", 6, 7, "f", "actinide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f3 6s2 6p6 6d1 7s2", [2, 8, 18, 32, 21, 9, 2], 2, "loses", false, 238.029, false],
+  [93, "Np", "Neptunium", 7, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f4 6s2 6p6 6d1 7s2", [2, 8, 18, 32, 22, 9, 2], 2, "loses", false, 237.048, false],
+  [94, "Pu", "Plutonium", 8, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f6 6s2 6p6 7s2", [2, 8, 18, 32, 24, 8, 2], 2, "loses", false, 244.064, false],
+  [95, "Am", "Americium", 9, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f7 6s2 6p6 7s2", [2, 8, 18, 32, 25, 8, 2], 2, "loses", false, 243.061, false],
+  [96, "Cm", "Curium", 10, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f7 6s2 6p6 6d1 7s2", [2, 8, 18, 32, 25, 9, 2], 2, "loses", false, 247.07, false],
+  [97, "Bk", "Berkelium", 11, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f9 6s2 6p6 7s2", [2, 8, 18, 32, 27, 8, 2], 2, "loses", false, 247.07, false],
+  [98, "Cf", "Californium", 12, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f10 6s2 6p6 7s2", [2, 8, 18, 32, 28, 8, 2], 2, "loses", false, 251.08, false],
+  [99, "Es", "Einsteinium", 13, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f11 6s2 6p6 7s2", [2, 8, 18, 32, 29, 8, 2], 2, "loses", false, 254, true],
+  [100, "Fm", "Fermium", 14, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f12 6s2 6p6 7s2", [2, 8, 18, 32, 30, 8, 2], 2, "loses", false, 257.095, false],
+  [101, "Md", "Mendelevium", 15, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f13 6s2 6p6 7s2", [2, 8, 18, 32, 31, 8, 2], 2, "loses", false, 258.1, false],
+  [102, "No", "Nobelium", 16, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 7s2", [2, 8, 18, 32, 32, 8, 2], 2, "loses", false, 259.101, false],
+  [103, "Lr", "Lawrencium", 17, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 7s2", [2, 8, 18, 32, 32, 8, 2], 2, "loses", false, 262, true],
+  [104, "Rf", "Rutherfordium", 4, 7, "d", "transition", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d2 7s2", [2, 8, 18, 32, 32, 10, 2], 2, "loses", false, 261, true],
+  [105, "Db", "Dubnium", 5, 7, "d", "transition", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d3 7s2", [2, 8, 18, 32, 32, 11, 2], 2, "loses", false, 262, true],
+  [106, "Sg", "Seaborgium", 6, 7, "d", "transition", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d4 7s2", [2, 8, 18, 32, 32, 12, 2], 2, "loses", false, 266, true],
+  [107, "Bh", "Bohrium", 7, 7, "d", "transition", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d5 7s2", [2, 8, 18, 32, 32, 13, 2], 2, "loses", false, 264, true],
+  [108, "Hs", "Hassium", 8, 7, "d", "transition", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d6 7s2", [2, 8, 18, 32, 32, 14, 2], 2, "loses", false, 269, true],
+  [109, "Mt", "Meitnerium", 9, 7, "d", "transition", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d7 7s2", [2, 8, 18, 32, 32, 15, 2], 2, "loses", false, 278, true],
+  [110, "Ds", "Darmstadtium", 10, 7, "d", "transition", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d8 7s2", [2, 8, 18, 32, 32, 16, 2], 2, "loses", false, 281, true],
+  [111, "Rg", "Roentgenium", 11, 7, "d", "transition", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d9 7s2", [2, 8, 18, 32, 32, 17, 2], 2, "loses", false, 280, true],
+  [112, "Cn", "Copernicium", 12, 7, "d", "transition", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d10 7s2", [2, 8, 18, 32, 32, 18, 2], 2, "loses", false, 285, true],
+  [113, "Nh", "Nihonium", 13, 7, "p", "post", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d10 7s2 7p1", [2, 8, 18, 32, 32, 18, 3], 3, "loses", false, 286, true],
+  [114, "Fl", "Flerovium", 14, 7, "p", "post", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d10 7s2 7p2", [2, 8, 18, 32, 32, 18, 4], 4, "loses", false, 289, true],
+  [115, "Mc", "Moscovium", 15, 7, "p", "post", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d10 7s2 7p3", [2, 8, 18, 32, 32, 18, 5], 5, "loses", false, 289, true],
+  [116, "Lv", "Livermorium", 16, 7, "p", "post", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d10 7s2 7p4", [2, 8, 18, 32, 32, 18, 6], 6, "loses", false, 293, true],
+  [117, "Ts", "Tennessine", 17, 7, "p", "halogen", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d10 7s2 7p5", [2, 8, 18, 32, 32, 18, 7], 7, "gains", false, 294, true],
+  [118, "Og", "Oganesson", 18, 7, "p", "noble", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d10 7s2 7p6", [2, 8, 18, 32, 32, 18, 8], 8, "none", true, 294, true]
 ];
 var ELEMENTS = ELEMENT_ROWS.map(([
   number,
@@ -1200,7 +1200,9 @@ var ELEMENTS = ELEMENT_ROWS.map(([
   shells,
   valence,
   tendency,
-  fullShell
+  fullShell,
+  mass,
+  isotopeMass
 ]) => ({
   number,
   symbol,
@@ -1214,7 +1216,9 @@ var ELEMENTS = ELEMENT_ROWS.map(([
   shells,
   valence,
   tendency,
-  full_shell: fullShell
+  full_shell: fullShell,
+  mass,
+  isotope_mass: isotopeMass
 }));
 var findElement = (test) => ELEMENTS.find(test) || null;
 var lookup = (key, value) => {
@@ -1378,6 +1382,14 @@ var ATOMS_MODULE = {
   formulaCount: fn("atoms.formulaCount", (f, s) => formulaParts(f).filter((p) => p.symbol.toLowerCase() === String(s).toLowerCase()).reduce((total, p) => total + p.count, 0)),
   atomCount: fn("atoms.atomCount", (f) => formulaParts(f).reduce((total, p) => total + p.count, 0)),
   isBalanced: fn("atoms.isBalanced", isBalanced),
+  mass: fn("atoms.mass", (s) => {
+    const e = lookup("symbol", s);
+    return e ? e.mass : null;
+  }),
+  molarMass: fn("atoms.molarMass", (formula) => {
+    const bySymbol = new Map(ELEMENTS.map((e) => [e.symbol, e.mass]));
+    return formulaParts(formula).reduce((total, p) => total + (bySymbol.get(p.symbol) || 0) * p.count, 0);
+  }),
   moleculesWith: fn("atoms.moleculesWith", (symbol) => MOLECULES.filter((m) => m.parts.some(
     (p) => p.symbol.toLowerCase() === String(symbol).toLowerCase()
   ))),
@@ -1406,9 +1418,484 @@ var ATOMS_MODULE = {
       "family: " + e.family + ", synthetic: " + (e.synthetic ? "yes" : "no"),
       "configuration: " + e.configuration,
       "shells: " + e.shells.join(" ") + "  (valence " + e.valence + ")",
-      "electrons: " + e.tendency + ", full shell: " + (e.full_shell ? "yes" : "no")
+      "electrons: " + e.tendency + ", full shell: " + (e.full_shell ? "yes" : "no"),
+      "mass: " + e.mass + (e.isotope_mass ? " (mass number of the most stable isotope)" : "")
     ].join(String.fromCharCode(10));
   })
+};
+
+// ../lib/omlang/quanta.js
+var fn2 = (name, call) => ({ [BUILTIN]: true, name, fn: call });
+var gcd = (a, b) => {
+  let x = Math.abs(Math.trunc(a));
+  let y = Math.abs(Math.trunc(b));
+  while (y) {
+    const t = y;
+    y = x % y;
+    x = t;
+  }
+  return x;
+};
+var factorial = (n) => {
+  const limit = Math.trunc(n);
+  if (limit < 0) return 0;
+  let total = 1;
+  for (let i = 2; i <= limit; i += 1) total *= i;
+  return total;
+};
+var fibonacci = (n) => {
+  const limit = Math.max(0, Math.trunc(n));
+  let a = 0;
+  let b = 1;
+  for (let i = 0; i < limit; i += 1) {
+    const next = a + b;
+    a = b;
+    b = next;
+  }
+  return a;
+};
+var isPrime = (n) => {
+  const value = Math.trunc(n);
+  if (value < 2) return false;
+  if (value % 2 === 0) return value === 2;
+  for (let i = 3; i * i <= value; i += 2) {
+    if (value % i === 0) return false;
+  }
+  return true;
+};
+var mean = (values) => values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0;
+var median = (values) => {
+  if (!values.length) return 0;
+  const ordered = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(ordered.length / 2);
+  if (ordered.length % 2) return ordered[middle];
+  return (ordered[middle - 1] + ordered[middle]) / 2;
+};
+var mode = (values) => {
+  if (!values.length) return null;
+  const counts = /* @__PURE__ */ new Map();
+  values.forEach((v) => counts.set(v, (counts.get(v) || 0) + 1));
+  let best = 0;
+  counts.forEach((count) => {
+    if (count > best) best = count;
+  });
+  for (const v of values) {
+    if (counts.get(v) === best) return v;
+  }
+  return null;
+};
+var variance = (values) => {
+  if (values.length < 2) return 0;
+  const average = mean(values);
+  return values.reduce((total, v) => total + (v - average) ** 2, 0) / values.length;
+};
+var QUANTA = {
+  c: 299792458,
+  G: 66743e-15,
+  h: 662607015e-42,
+  hbar: 1054571817e-43,
+  e: 1602176634e-28,
+  k: 1380649e-29,
+  NA: 602214076e15,
+  g: 9.80665,
+  atm: 101325,
+  ke: 89875517923e-1,
+  kinetic: fn2("quanta.kinetic", (m, v) => 0.5 * m * v * v),
+  potential: fn2("quanta.potential", (m, h) => m * 9.80665 * h),
+  force: fn2("quanta.force", (m, a) => m * a),
+  weight: fn2("quanta.weight", (m) => m * 9.80665),
+  work: fn2("quanta.work", (f, d) => f * d),
+  power: fn2("quanta.power", (w, t) => t ? w / t : 0),
+  density: fn2("quanta.density", (m, v) => v ? m / v : 0),
+  pressure: fn2("quanta.pressure", (f, a) => a ? f / a : 0),
+  ohm: fn2("quanta.ohm", (v, r) => r ? v / r : 0),
+  voltage: fn2("quanta.voltage", (i, r) => i * r),
+  wave: fn2("quanta.wave", (f, wavelength) => f * wavelength),
+  photon: fn2("quanta.photon", (f) => 662607015e-42 * f),
+  gravity: fn2("quanta.gravity", (m1, m2, r) => r ? 66743e-15 * m1 * m2 / (r * r) : 0),
+  escape: fn2("quanta.escape", (m, r) => r ? Math.sqrt(2 * 66743e-15 * m / r) : 0),
+  celsius: fn2("quanta.celsius", (k) => k - 273.15),
+  kelvin: fn2("quanta.kelvin", (c) => c + 273.15)
+};
+var TALLY = {
+  gcd: fn2("tally.gcd", gcd),
+  lcm: fn2("tally.lcm", (a, b) => a === 0 || b === 0 ? 0 : Math.abs(Math.trunc(a) * Math.trunc(b)) / gcd(a, b)),
+  factorial: fn2("tally.factorial", factorial),
+  fibonacci: fn2("tally.fibonacci", fibonacci),
+  isPrime: fn2("tally.isPrime", isPrime),
+  primes: fn2("tally.primes", (limit) => {
+    const out = [];
+    for (let n = 2; n <= Math.trunc(limit); n += 1) if (isPrime(n)) out.push(n);
+    return out;
+  }),
+  mean: fn2("tally.mean", mean),
+  median: fn2("tally.median", median),
+  mode: fn2("tally.mode", mode),
+  variance: fn2("tally.variance", variance),
+  stddev: fn2("tally.stddev", (values) => Math.sqrt(variance(values))),
+  choose: fn2("tally.choose", (n, k) => {
+    if (k < 0 || k > n) return 0;
+    return factorial(n) / (factorial(k) * factorial(n - k));
+  }),
+  permute: fn2("tally.permute", (n, k) => {
+    if (k < 0 || k > n) return 0;
+    let total = 1;
+    for (let i = 0; i < k; i += 1) total *= n - i;
+    return total;
+  }),
+  clamp: fn2("tally.clamp", (n, low, high) => n < low ? low : n > high ? high : n),
+  lerp: fn2("tally.lerp", (a, b, t) => a + (b - a) * t)
+};
+
+// ../lib/omlang/heritage.js
+var fn3 = (name, call) => ({ [BUILTIN]: true, name, fn: call });
+var TEXTS = [
+  [
+    "Rigveda",
+    "veda",
+    "Vedic Sanskrit",
+    "c. 1500-1200 BCE",
+    "10 mandalas, 1028 hymns",
+    "the oldest of the four Vedas, hymns to the gods"
+  ],
+  [
+    "Samaveda",
+    "veda",
+    "Vedic Sanskrit",
+    "c. 1200-1000 BCE",
+    "two parts, melodies",
+    "the Veda of song, the root of Indian music"
+  ],
+  [
+    "Yajurveda",
+    "veda",
+    "Vedic Sanskrit",
+    "c. 1200-900 BCE",
+    "prose and verse formulas",
+    "the Veda of ritual formulas"
+  ],
+  [
+    "Atharvaveda",
+    "veda",
+    "Vedic Sanskrit",
+    "c. 1200-900 BCE",
+    "20 books, ~730 hymns",
+    "the Veda of everyday life: healing, charms, kingship"
+  ],
+  [
+    "Upanishads",
+    "philosophy",
+    "Sanskrit",
+    "c. 800-200 BCE",
+    "13 principal texts",
+    "the closing part of the Vedas, on the self and the absolute"
+  ],
+  [
+    "Mahabharata",
+    "epic",
+    "Sanskrit",
+    "c. 400 BCE-400 CE",
+    "18 parvas, ~100,000 verses",
+    "the longest epic ever composed, and the source of the Gita"
+  ],
+  [
+    "Bhagavad Gita",
+    "epic",
+    "Sanskrit",
+    "c. 200 BCE-200 CE",
+    "18 chapters, 700 verses",
+    "Krishna's counsel to Arjuna, inside the Mahabharata"
+  ],
+  [
+    "Ramayana",
+    "epic",
+    "Sanskrit",
+    "c. 500-100 BCE",
+    "7 kandas, ~24,000 verses",
+    "attributed to Valmiki, the story of Rama"
+  ],
+  [
+    "Arthashastra",
+    "treatise",
+    "Sanskrit",
+    "c. 4th century BCE",
+    "15 books",
+    "Kautilya on statecraft, economy and war"
+  ],
+  [
+    "Natyashastra",
+    "treatise",
+    "Sanskrit",
+    "c. 200 BCE-200 CE",
+    "36 chapters",
+    "Bharata on drama, dance and music"
+  ],
+  [
+    "Charaka Samhita",
+    "medicine",
+    "Sanskrit",
+    "c. 100 CE",
+    "8 sections",
+    "the founding text of Ayurveda on the body and its treatment"
+  ],
+  [
+    "Sushruta Samhita",
+    "medicine",
+    "Sanskrit",
+    "c. 600 BCE-100 CE",
+    "6 sections",
+    "surgery, instruments and reconstruction"
+  ],
+  [
+    "Panchatantra",
+    "fable",
+    "Sanskrit",
+    "c. 300 BCE-300 CE",
+    "5 books",
+    "Vishnu Sharma's animal fables, translated across the world"
+  ],
+  [
+    "Abhijnanashakuntalam",
+    "drama",
+    "Sanskrit",
+    "c. 5th century CE",
+    "7 acts",
+    "Kalidasa's play, among the first Indian works translated into English"
+  ],
+  [
+    "Aryabhatiya",
+    "mathematics",
+    "Sanskrit",
+    "499 CE",
+    "4 chapters, 121 verses",
+    "Aryabhata on numbers, planets and the earth's rotation"
+  ],
+  [
+    "Brahmasphutasiddhanta",
+    "mathematics",
+    "Sanskrit",
+    "628 CE",
+    "25 chapters",
+    "Brahmagupta, where zero becomes a number with rules"
+  ],
+  [
+    "Lilavati",
+    "mathematics",
+    "Sanskrit",
+    "1150 CE",
+    "13 chapters",
+    "Bhaskara II's arithmetic, taught through verse problems"
+  ],
+  [
+    "Sangam literature",
+    "poetry",
+    "Tamil",
+    "c. 300 BCE-300 CE",
+    "eight anthologies",
+    "the earliest Tamil poems, on love and war"
+  ],
+  [
+    "Tolkappiyam",
+    "grammar",
+    "Tamil",
+    "c. 300 BCE-200 CE",
+    "3 books",
+    "the oldest surviving Tamil grammar"
+  ]
+];
+var PERIODS = [
+  [
+    "Indus Valley Civilisation",
+    "c. 3300-1300 BCE",
+    "north-west",
+    "planned cities, drains, seals and a script still unread"
+  ],
+  ["Vedic period", "c. 1500-500 BCE", "north", "the Vedas composed, iron in use, kingdoms forming"],
+  [
+    "Mahajanapadas",
+    "c. 600-345 BCE",
+    "north",
+    "sixteen great states, and the rise of Buddhism and Jainism"
+  ],
+  [
+    "Maurya Empire",
+    "321-185 BCE",
+    "most of the subcontinent",
+    "Chandragupta and Ashoka; the first near-unified state"
+  ],
+  ["Gupta Empire", "c. 320-550 CE", "north", "called a golden age: mathematics, astronomy, literature"],
+  [
+    "Chola dynasty",
+    "c. 300 BCE-1279 CE",
+    "south",
+    "sea trade to south-east Asia, and the great temples"
+  ],
+  ["Delhi Sultanate", "1206-1526", "north", "five dynasties, and the building of Delhi"],
+  ["Vijayanagara", "1336-1646", "south", "Hampi, and a last great southern empire"],
+  [
+    "Mughal Empire",
+    "1526-1857",
+    "most of the subcontinent",
+    "architecture, painting, and a centralised revenue system"
+  ],
+  [
+    "British rule",
+    "1757-1947",
+    "the whole subcontinent",
+    "company rule, then the crown; railways, famine and unrest"
+  ],
+  [
+    "Independence",
+    "15 August 1947",
+    "the whole subcontinent",
+    "the end of colonial rule, and the partition"
+  ],
+  ["Republic", "26 January 1950", "the whole subcontinent", "the constitution comes into force"]
+];
+var CONTRIBUTIONS = [
+  [
+    "Zero as a number",
+    "Brahmagupta, 628 CE",
+    "not a place-holder but a number with rules for arithmetic"
+  ],
+  [
+    "Decimal place value",
+    "India, c. 500 CE",
+    "the system the world counts in, carried west through the Arabs"
+  ],
+  [
+    "Pythagorean triples",
+    "Baudhayana's Sulba Sutras, c. 800 BCE",
+    "triples listed for altar construction, centuries before Pythagoras"
+  ],
+  [
+    "Binary numbers",
+    "Pingala's Chandahshastra, c. 300 BCE",
+    "combinations of long and short syllables, counted in two states"
+  ],
+  [
+    "Fibonacci sequence",
+    "Pingala, then Hemachandra, c. 1150 CE",
+    "the same recurrence, used to count metre"
+  ],
+  [
+    "Earth rotates",
+    "Aryabhata, 499 CE",
+    "he said the apparent motion of the stars is the earth turning"
+  ],
+  ["Cause of eclipses", "Aryabhata, 499 CE", "shadows, not a demon swallowing the sun"],
+  ["Surgery", "Sushruta, c. 600 BCE", "instruments, procedures, and reconstruction of the nose"],
+  ["Ayurveda", "Charaka and Sushruta", "a system of medicine built on diagnosis and lifestyle"],
+  [
+    "Yoga",
+    "codified by Patanjali, c. 400 CE",
+    "a discipline of body and mind, now practised worldwide"
+  ],
+  [
+    "Chess",
+    "chaturanga, c. 6th century CE",
+    "the board game that travelled to Persia and then to Europe"
+  ],
+  [
+    "Wootz steel",
+    "south India, c. 300 BCE",
+    "crucible steel, exported and famous as Damascus steel"
+  ],
+  ["Iron pillar of Delhi", "c. 400 CE", "1600 years in the rain and barely rusted"],
+  [
+    "Stepwells",
+    "Gujarat and Rajasthan, c. 600-1500 CE",
+    "architecture that stores and cools water"
+  ],
+  ["Cotton cloth", "India, from antiquity", "spun and woven here long before Europe had it"]
+];
+var pick = (rows, key, value) => {
+  const wanted = String(value).trim().toLowerCase();
+  return rows.find((row) => String(row[key]).toLowerCase() === wanted) || null;
+};
+var textDetails = (name) => {
+  const row = pick(TEXTS, 0, name);
+  if (!row) return "no text called " + String(name);
+  return [
+    row[0] + " (" + row[1] + ")",
+    "language: " + row[2] + ", date: " + row[3],
+    "size: " + row[4],
+    "what it is: " + row[5]
+  ].join(String.fromCharCode(10));
+};
+var search = (word) => {
+  const wanted = String(word).trim().toLowerCase();
+  const found = [];
+  TEXTS.forEach((row) => {
+    if (row.some((cell) => String(cell).toLowerCase().includes(wanted))) {
+      found.push({ kind: "text", name: row[0], note: row[5] });
+    }
+  });
+  PERIODS.forEach((row) => {
+    if (row.some((cell) => String(cell).toLowerCase().includes(wanted))) {
+      found.push({ kind: "period", name: row[0], note: row[3] });
+    }
+  });
+  CONTRIBUTIONS.forEach((row) => {
+    if (row.some((cell) => String(cell).toLowerCase().includes(wanted))) {
+      found.push({ kind: "contribution", name: row[0], note: row[2] });
+    }
+  });
+  return found;
+};
+var HERITAGE = {
+  textCount: fn3("heritage.textCount", () => TEXTS.length),
+  texts: fn3("heritage.texts", () => TEXTS.map((t) => ({
+    name: t[0],
+    kind: t[1],
+    language: t[2],
+    date: t[3],
+    size: t[4],
+    note: t[5]
+  }))),
+  text: fn3("heritage.text", textDetails),
+  periods: fn3("heritage.periods", () => PERIODS.map((p) => ({
+    name: p[0],
+    span: p[1],
+    region: p[2],
+    note: p[3]
+  }))),
+  period: fn3("heritage.period", (name) => {
+    const row = pick(PERIODS, 0, name);
+    return row ? { name: row[0], span: row[1], region: row[2], note: row[3] } : null;
+  }),
+  contributions: fn3("heritage.contributions", () => CONTRIBUTIONS.map((c) => ({
+    what: c[0],
+    who: c[1],
+    why: c[2]
+  }))),
+  contribution: fn3("heritage.contribution", (name) => {
+    const row = pick(CONTRIBUTIONS, 0, name);
+    return row ? { what: row[0], who: row[1], why: row[2] } : null;
+  }),
+  search: fn3("heritage.search", search),
+  counts: fn3("heritage.counts", () => ({
+    texts: TEXTS.length,
+    periods: PERIODS.length,
+    contributions: CONTRIBUTIONS.length
+  }))
+};
+
+// ../lib/omlang/wire.js
+var fn4 = (name, call) => ({ [BUILTIN]: true, name, fn: call });
+var explain = (name) => fn4(`wire.${name}`, () => {
+  throw new OmlangError(
+    "wire works in the terminal compiler, not in the browser: a tab cannot wait for a reply",
+    null,
+    "Runtime"
+  );
+});
+var WIRE = {
+  get: explain("get"),
+  post: explain("post"),
+  status: explain("status"),
+  timeout: 10,
+  maxBytes: 1e6
 };
 
 // ../lib/omlang/Charts.js
@@ -1418,7 +1905,7 @@ var MARGIN_LEFT = 44;
 var MARGIN_BOTTOM = 30;
 var MARGIN_TOP = 18;
 var MARGIN_RIGHT = 16;
-var fn2 = (name, call) => ({ [BUILTIN]: true, name, fn: call });
+var fn5 = (name, call) => ({ [BUILTIN]: true, name, fn: call });
 var round2 = (value) => Math.round(value * 100) / 100;
 var numbers = (values) => Array.isArray(values) ? values.filter((v) => typeof v === "number" && Number.isFinite(v)) : [];
 function plotBox(scene) {
@@ -1524,9 +2011,9 @@ function scatter(xs, ys, ink = DEFAULT_INK, radius = 4) {
   return null;
 }
 var CHART = {
-  bar: fn2("chart.bar", bar),
-  line: fn2("chart.line", line),
-  scatter: fn2("chart.scatter", scatter)
+  bar: fn5("chart.bar", bar),
+  line: fn5("chart.line", line),
+  scatter: fn5("chart.scatter", scatter)
 };
 
 // ../lib/omlang/Turtle.js
@@ -1540,7 +2027,7 @@ var state = {
   pen: true,
   ink: DEFAULT_INK2
 };
-var fn3 = (name, call) => ({ [BUILTIN]: true, name, fn: call });
+var fn6 = (name, call) => ({ [BUILTIN]: true, name, fn: call });
 var round22 = (value) => Math.round(value * 100) / 100;
 var isNum = (value) => typeof value === "number" && Number.isFinite(value);
 function home() {
@@ -1626,21 +2113,21 @@ function heading() {
   return state.heading;
 }
 var TURTLE = {
-  forward: fn3("turtle.forward", forward),
-  back: fn3("turtle.back", back),
-  turn: fn3("turtle.turn", turn),
-  right: fn3("turtle.right", right),
-  pen_up: fn3("turtle.pen_up", penUp),
-  pen_down: fn3("turtle.pen_down", penDown),
-  color: fn3("turtle.color", color),
-  go: fn3("turtle.go", go),
-  line_to: fn3("turtle.line_to", lineTo),
-  position: fn3("turtle.position", position),
-  heading: fn3("turtle.heading", heading)
+  forward: fn6("turtle.forward", forward),
+  back: fn6("turtle.back", back),
+  turn: fn6("turtle.turn", turn),
+  right: fn6("turtle.right", right),
+  pen_up: fn6("turtle.pen_up", penUp),
+  pen_down: fn6("turtle.pen_down", penDown),
+  color: fn6("turtle.color", color),
+  go: fn6("turtle.go", go),
+  line_to: fn6("turtle.line_to", lineTo),
+  position: fn6("turtle.position", position),
+  heading: fn6("turtle.heading", heading)
 };
 
 // ../lib/omlang/Modules.js
-var fn4 = (name, call) => ({ [BUILTIN]: true, name, fn: call });
+var fn7 = (name, call) => ({ [BUILTIN]: true, name, fn: call });
 var isNum2 = (value) => typeof value === "number" && Number.isFinite(value);
 var roundHalfUp = (value, places = null) => {
   if (places === null || places === void 0) {
@@ -1654,31 +2141,31 @@ var compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 var MATH = {
   pi: Math.PI,
   e: Math.E,
-  sqrt: fn4("math.sqrt", (n) => Math.sqrt(n)),
-  abs: fn4("math.abs", (n) => isNum2(n) ? Math.abs(n) : n),
-  floor: fn4("math.floor", (n) => Math.floor(n)),
-  ceil: fn4("math.ceil", (n) => Math.ceil(n)),
-  round: fn4("math.round", roundHalfUp),
-  percent: fn4("math.percent", percentOf),
-  sin: fn4("math.sin", (n) => Math.sin(n)),
-  cos: fn4("math.cos", (n) => Math.cos(n)),
-  tan: fn4("math.tan", (n) => Math.tan(n)),
-  atan2: fn4("math.atan2", (y, x) => Math.atan2(y, x) * 180 / Math.PI),
-  log: fn4("math.log", (n) => Math.log(n)),
-  exp: fn4("math.exp", (n) => Math.exp(n)),
-  pow: fn4("math.pow", (a, b) => a ** b),
-  min: fn4("math.min", (...args) => args.length ? Math.min(...args) : 0),
-  max: fn4("math.max", (...args) => args.length ? Math.max(...args) : 0)
+  sqrt: fn7("math.sqrt", (n) => Math.sqrt(n)),
+  abs: fn7("math.abs", (n) => isNum2(n) ? Math.abs(n) : n),
+  floor: fn7("math.floor", (n) => Math.floor(n)),
+  ceil: fn7("math.ceil", (n) => Math.ceil(n)),
+  round: fn7("math.round", roundHalfUp),
+  percent: fn7("math.percent", percentOf),
+  sin: fn7("math.sin", (n) => Math.sin(n)),
+  cos: fn7("math.cos", (n) => Math.cos(n)),
+  tan: fn7("math.tan", (n) => Math.tan(n)),
+  atan2: fn7("math.atan2", (y, x) => Math.atan2(y, x) * 180 / Math.PI),
+  log: fn7("math.log", (n) => Math.log(n)),
+  exp: fn7("math.exp", (n) => Math.exp(n)),
+  pow: fn7("math.pow", (a, b) => a ** b),
+  min: fn7("math.min", (...args) => args.length ? Math.min(...args) : 0),
+  max: fn7("math.max", (...args) => args.length ? Math.max(...args) : 0)
 };
 var RANDOM = {
-  random: fn4("random.random", () => Math.random()),
-  int: fn4("random.int", (a, b) => {
+  random: fn7("random.random", () => Math.random()),
+  int: fn7("random.int", (a, b) => {
     const low = Math.ceil(a);
     const high = Math.floor(b);
     return low + Math.floor(Math.random() * (high - low + 1));
   }),
-  choice: fn4("random.choice", (items) => Array.isArray(items) && items.length ? items[Math.floor(Math.random() * items.length)] : null),
-  shuffle: fn4("random.shuffle", (items) => {
+  choice: fn7("random.choice", (items) => Array.isArray(items) && items.length ? items[Math.floor(Math.random() * items.length)] : null),
+  shuffle: fn7("random.shuffle", (items) => {
     if (!Array.isArray(items)) return items;
     const copy = items.slice();
     for (let i = copy.length - 1; i > 0; i -= 1) {
@@ -1689,16 +2176,16 @@ var RANDOM = {
   })
 };
 var STRING = {
-  upper: fn4("string.upper", (text) => typeof text === "string" ? text.toUpperCase() : text),
-  lower: fn4("string.lower", (text) => typeof text === "string" ? text.toLowerCase() : text),
-  trim: fn4("string.trim", (text) => typeof text === "string" ? text.trim() : text),
-  split: fn4("string.split", (text, sep = " ") => typeof text === "string" ? text.split(sep) : [text]),
-  join: fn4("string.join", (items, sep = "") => Array.isArray(items) ? items.map(String).join(sep) : items),
-  replace: fn4("string.replace", (text, old, next) => typeof text === "string" && old ? text.split(old).join(String(next)) : text),
-  contains: fn4("string.contains", (text, part) => typeof text === "string" ? text.includes(part) : false),
-  startsWith: fn4("string.startsWith", (text, part) => typeof text === "string" ? text.startsWith(part) : false),
-  endsWith: fn4("string.endsWith", (text, part) => typeof text === "string" ? text.endsWith(part) : false),
-  chars: fn4("string.chars", (text) => typeof text === "string" ? [...text] : [])
+  upper: fn7("string.upper", (text) => typeof text === "string" ? text.toUpperCase() : text),
+  lower: fn7("string.lower", (text) => typeof text === "string" ? text.toLowerCase() : text),
+  trim: fn7("string.trim", (text) => typeof text === "string" ? text.trim() : text),
+  split: fn7("string.split", (text, sep = " ") => typeof text === "string" ? text.split(sep) : [text]),
+  join: fn7("string.join", (items, sep = "") => Array.isArray(items) ? items.map(String).join(sep) : items),
+  replace: fn7("string.replace", (text, old, next) => typeof text === "string" && old ? text.split(old).join(String(next)) : text),
+  contains: fn7("string.contains", (text, part) => typeof text === "string" ? text.includes(part) : false),
+  startsWith: fn7("string.startsWith", (text, part) => typeof text === "string" ? text.startsWith(part) : false),
+  endsWith: fn7("string.endsWith", (text, part) => typeof text === "string" ? text.endsWith(part) : false),
+  chars: fn7("string.chars", (text) => typeof text === "string" ? [...text] : [])
 };
 var range = (...args) => {
   let start = 0;
@@ -1722,18 +2209,18 @@ var range = (...args) => {
   return out;
 };
 var LIST = {
-  len: fn4("list.len", (items) => Array.isArray(items) || typeof items === "string" ? items.length : 0),
-  push: fn4("list.push", (items, value) => Array.isArray(items) ? [...items, value] : [value]),
-  pop: fn4("list.pop", (items) => Array.isArray(items) && items.length ? items.slice(0, -1) : items),
-  sort: fn4("list.sort", (items) => Array.isArray(items) ? items.slice().sort(compare) : items),
-  reverse: fn4("list.reverse", (items) => Array.isArray(items) ? items.slice().reverse() : items),
-  sum: fn4("list.sum", (items) => {
+  len: fn7("list.len", (items) => Array.isArray(items) || typeof items === "string" ? items.length : 0),
+  push: fn7("list.push", (items, value) => Array.isArray(items) ? [...items, value] : [value]),
+  pop: fn7("list.pop", (items) => Array.isArray(items) && items.length ? items.slice(0, -1) : items),
+  sort: fn7("list.sort", (items) => Array.isArray(items) ? items.slice().sort(compare) : items),
+  reverse: fn7("list.reverse", (items) => Array.isArray(items) ? items.slice().reverse() : items),
+  sum: fn7("list.sum", (items) => {
     if (!Array.isArray(items)) return 0;
     return items.every(isNum2) ? items.reduce((total, n) => total + n, 0) : 0;
   }),
-  range: fn4("list.range", range),
-  index: fn4("list.index", (items, value) => Array.isArray(items) ? items.indexOf(value) : -1),
-  contains: fn4("list.contains", (items, value) => Array.isArray(items) ? items.includes(value) : false)
+  range: fn7("list.range", range),
+  index: fn7("list.index", (items, value) => Array.isArray(items) ? items.indexOf(value) : -1),
+  contains: fn7("list.contains", (items, value) => Array.isArray(items) ? items.includes(value) : false)
 };
 var clamp01 = (value) => value < 0 ? 0 : value > 1 ? 1 : value;
 var hexParts = (text) => {
@@ -1755,21 +2242,21 @@ var mix = (a, b, amount) => {
   return toHex(ar + (br - ar) * t, ag + (bg - ag) * t, ab + (bb - ab) * t);
 };
 var PALETTE = {
-  mix: fn4("palette.mix", mix),
-  lighten: fn4("palette.lighten", (c, amount) => mix(c, "#ffffff", amount)),
-  darken: fn4("palette.darken", (c, amount) => mix(c, "#000000", amount)),
-  hex: fn4("palette.hex", (r, g, b) => toHex(r, g, b)),
-  parts: fn4("palette.parts", (c) => hexParts(c))
+  mix: fn7("palette.mix", mix),
+  lighten: fn7("palette.lighten", (c, amount) => mix(c, "#ffffff", amount)),
+  darken: fn7("palette.darken", (c, amount) => mix(c, "#000000", amount)),
+  hex: fn7("palette.hex", (r, g, b) => toHex(r, g, b)),
+  parts: fn7("palette.parts", (c) => hexParts(c))
 };
 var ATLAS = {
-  distance: fn4("atlas.distance", (x1, y1, x2, y2) => Math.hypot(x2 - x1, y2 - y1)),
-  angle: fn4("atlas.angle", (x1, y1, x2, y2) => Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI),
-  point_on: fn4("atlas.point_on", (x, y, angle, length) => [
+  distance: fn7("atlas.distance", (x1, y1, x2, y2) => Math.hypot(x2 - x1, y2 - y1)),
+  angle: fn7("atlas.angle", (x1, y1, x2, y2) => Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI),
+  point_on: fn7("atlas.point_on", (x, y, angle, length) => [
     x + length * Math.cos(angle * Math.PI / 180),
     y + length * Math.sin(angle * Math.PI / 180)
   ]),
-  midpoint: fn4("atlas.midpoint", (x1, y1, x2, y2) => [(x1 + x2) / 2, (y1 + y2) / 2]),
-  clamp: fn4("atlas.clamp", (n, low, high) => n < low ? low : n > high ? high : n)
+  midpoint: fn7("atlas.midpoint", (x1, y1, x2, y2) => [(x1 + x2) / 2, (y1 + y2) / 2]),
+  clamp: fn7("atlas.clamp", (n, low, high) => n < low ? low : n > high ? high : n)
 };
 var MODULES = {
   // OmLang's own names, none of them borrowed from another language.
@@ -1781,7 +2268,11 @@ var MODULES = {
   wander: TURTLE,
   palette: PALETTE,
   atlas: ATLAS,
-  atoms: ATOMS_MODULE
+  atoms: ATOMS_MODULE,
+  quanta: QUANTA,
+  tally: TALLY,
+  heritage: HERITAGE,
+  wire: WIRE
 };
 function resolveModule(path) {
   const base = String(path).replace(/\\/g, "/").split("/").pop();
