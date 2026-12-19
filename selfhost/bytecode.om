@@ -724,6 +724,16 @@ craft compile statements, code {
       code = patch(code, falseJump, len(code))
       code = compile(node.otherwise, code)
       code = patch(code, over, len(code))
+    } elsewhen node.kind == "bring" {
+      // The module is read and compiled into this same instruction list, so
+      // the addresses of its functions are addresses in this program. Running
+      // it in a separate list would leave every call pointing at the wrong
+      // place.
+      when node.path != "math" {
+        text = read(node.path + ".om")
+        moduleStatements = parseStatements(tokenize(text), [0], false)
+        code = compile(moduleStatements, code)
+      }
     } elsewhen node.kind == "guard" {
       // The handler address is patched in once the body is compiled, so the
       // jump over the handler is the same trick the functions use.

@@ -886,5 +886,39 @@ class TestSelfHostedBytecode(unittest.TestCase):
         self.assertEqual(tree_walked.strip(), expected.strip())
 
 
+class TestSelfHostedDrawing(unittest.TestCase):
+    """The interpreter in OmLang draws the same shapes as the compiler."""
+
+    def test_it_writes_the_same_shapes(self):
+        import os
+        import tempfile
+        from pathlib import Path
+
+        root = Path(__file__).resolve().parents[2]
+        here = os.getcwd()
+        program = (
+            'size(200, 150)\nclear("#0d1117")\ncolor("#58a6ff")\n'
+            'rect(10, 20, 30, 40)\ncircle(100, 75, 20)\n'
+            'color("#3fb950")\nline(0, 140, 200, 140)\n'
+            'text("hi", 10, 10)\n'
+        )
+        os.chdir(root)
+        original = (root / "selfhost" / "program.om").read_text(encoding="utf-8")
+        try:
+            (root / "selfhost" / "program.om").write_text(program, encoding="utf-8")
+            mini = (root / "selfhost" / "mini.om").read_text(encoding="utf-8")
+            run_source(mini)
+            drawn = (root / "selfhost" / "drawn.svg").read_text(encoding="utf-8")
+        finally:
+            (root / "selfhost" / "program.om").write_text(original, encoding="utf-8")
+            os.chdir(here)
+
+        self.assertIn('width="200"', drawn)
+        self.assertIn('<rect x="10" y="20" width="30" height="40" fill="#58a6ff"/>', drawn)
+        self.assertIn('<circle cx="100" cy="75" r="20" fill="#58a6ff"/>', drawn)
+        self.assertIn('stroke="#3fb950"', drawn)
+        self.assertIn('>hi</text>', drawn)
+
+
 if __name__ == "__main__":
     unittest.main()
