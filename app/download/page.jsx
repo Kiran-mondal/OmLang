@@ -48,19 +48,53 @@ export default function DownloadPage() {
       </p>
 
       <section className="mt-10 rounded-xl border border-[#30363d] bg-[#0d1117] p-6">
-        <h2 className="text-xl font-semibold text-[#e6edf3]">
-          1. In the browser — nothing to install
-        </h2>
+        <h2 className="text-xl font-semibold text-[#e6edf3]">Two pictures OmLang drew</h2>
         <p className="mt-2 text-[#8b949e]">
-          The fastest way to try it. The editor and the compiler both run on your machine,
-          in the tab.
+          Neither is a screenshot and neither was made in another program. Both come from
+          short OmLang programs, rendered to SVG by{' '}
+          <span className="font-mono text-[#d9f99d]">omlang render</span> while the site is
+          built. One is the simplest thing a chart library does; the other is what the same
+          drawing built-ins do when you ask for more.
         </p>
-        <Link
-          href="/"
-          className="mt-4 inline-flex h-11 items-center rounded-lg bg-[#238636] px-5 font-medium text-white transition-colors hover:bg-[#2ea043] focus-visible:ring-2 focus-visible:ring-[#58a6ff]"
-        >
-          Open the IDE
-        </Link>
+
+        <div className="mt-6 grid gap-6 sm:grid-cols-2">
+          <figure>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/omlang-simple.svg"
+              alt="A bar chart with six bars, drawn by an OmLang program"
+              width={520}
+              height={300}
+              className="w-full rounded-lg border border-[#30363d]"
+            />
+            <figcaption className="mt-3 text-sm text-[#8b949e]">
+              <span className="font-semibold text-[#e6edf3]">The simple one.</span> Six bars
+              from a list of numbers, one line of code:{' '}
+              <span className="font-mono text-[#d9f99d]">chitra.bar(counts, &quot;#ffc46b&quot;)</span>.
+            </figcaption>
+          </figure>
+
+          <figure>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/omlang-complex.svg"
+              alt="A sunflower spiral of coloured dots, drawn by an OmLang program"
+              width={520}
+              height={520}
+              className="w-full rounded-lg border border-[#30363d]"
+            />
+            <figcaption className="mt-3 text-sm text-[#8b949e]">
+              <span className="font-semibold text-[#e6edf3]">The complex one.</span> 620 seeds,
+              each turned by the golden angle, with colour and size following distance from the
+              centre. Every dot is a <span className="font-mono text-[#d9f99d]">circle</span>{' '}
+              call in a loop.
+            </figcaption>
+          </figure>
+        </div>
+
+        <p className="mt-4 text-sm text-[#8b949e]">
+          Rebuild both with <span className="font-mono text-[#d9f99d]">bash tools/render-assets.sh</span>.
+        </p>
       </section>
 
       <section className="mt-6 rounded-xl border border-[#30363d] bg-[#0d1117] p-6">
