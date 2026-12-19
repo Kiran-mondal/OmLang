@@ -7,5 +7,5 @@ cd "$(dirname "$0")/.."
 mkdir -p public
 
 PYTHONPATH=compiler python3 -m omlang render tools/omlang/simple.om -o public/omlang-simple.svg
-PYTHONPATH=compiler python3 -m omlang render tools/omlang/complex.om -o public/omlang-complex.svg
-echo "wrote public/omlang-simple.svg and public/omlang-complex.svg"
+PYTHONPATH=compiler python3 -m omlang render tools/omlang/scene.om -o public/omlang-scene.svg
+echo "wrote public/omlang-simple.svg and public/omlang-scene.svg"
