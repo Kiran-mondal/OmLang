@@ -50,50 +50,64 @@ export default function DownloadPage() {
       <section className="mt-10 rounded-xl border border-[#30363d] bg-[#0d1117] p-6">
         <h2 className="text-xl font-semibold text-[#e6edf3]">Two pictures OmLang drew</h2>
         <p className="mt-2 text-[#8b949e]">
-          Neither is a screenshot and neither was made in another program. Both come from
-          short OmLang programs, rendered to SVG by{' '}
-          <span className="font-mono text-[#d9f99d]">omlang render</span> while the site is
-          built. One is the simplest thing a chart library does; the other is what the same
-          drawing built-ins do when you ask for more.
+          Neither is a screenshot and neither was made in another program. Both are short
+          OmLang programs, turned into SVG by{' '}
+          <span className="font-mono text-[#d9f99d]">omlang render</span> while this site is
+          built. One is the simplest thing a chart does; the other is the same drawing
+          built-ins asked for something bigger.
         </p>
 
         <div className="mt-6 grid gap-6 sm:grid-cols-2">
-          <figure>
+          <figure className="flex flex-col">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/omlang-simple.svg"
-              alt="A bar chart with six bars, drawn by an OmLang program"
+              alt="A bar chart with six amber bars, drawn by an OmLang program"
               width={520}
               height={300}
               className="w-full rounded-lg border border-[#30363d]"
             />
-            <figcaption className="mt-3 text-sm text-[#8b949e]">
+            <figcaption className="mt-3 flex-1 text-sm text-[#8b949e]">
               <span className="font-semibold text-[#e6edf3]">The simple one.</span> Six bars
-              from a list of numbers, one line of code:{' '}
-              <span className="font-mono text-[#d9f99d]">chitra.bar(counts, &quot;#ffc46b&quot;)</span>.
+              from a list of numbers.
             </figcaption>
+            <a
+              href="https://github.com/Kiran-mondal/OmLang/blob/main/tools/omlang/simple.om"
+              target="_blank"
+              rel="noreferrer"
+              className="mt-2 inline-flex w-fit items-center gap-1 rounded text-sm text-[#d9f99d] underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6ee7b7]"
+            >
+              the program that draws it →
+            </a>
           </figure>
 
-          <figure>
+          <figure className="flex flex-col">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/omlang-complex.svg"
-              alt="A sunflower spiral of coloured dots, drawn by an OmLang program"
+              src="/omlang-scene.svg"
+              alt="A night lake: moon, stars, mountains, a sailboat and its reflection, drawn by an OmLang program"
               width={520}
               height={520}
               className="w-full rounded-lg border border-[#30363d]"
             />
-            <figcaption className="mt-3 text-sm text-[#8b949e]">
-              <span className="font-semibold text-[#e6edf3]">The complex one.</span> 620 seeds,
-              each turned by the golden angle, with colour and size following distance from the
-              centre. Every dot is a <span className="font-mono text-[#d9f99d]">circle</span>{' '}
-              call in a loop.
+            <figcaption className="mt-3 flex-1 text-sm text-[#8b949e]">
+              <span className="font-semibold text-[#e6edf3]">The complex one.</span> A night
+              lake: bands for the sky, a scatter of stars, a ridge drawn a column at a time, a
+              sail built row by row, and the moon&apos;s reflection in the water.
             </figcaption>
+            <a
+              href="https://github.com/Kiran-mondal/OmLang/blob/main/tools/omlang/scene.om"
+              target="_blank"
+              rel="noreferrer"
+              className="mt-2 inline-flex w-fit items-center gap-1 rounded text-sm text-[#d9f99d] underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6ee7b7]"
+            >
+              the program that draws it →
+            </a>
           </figure>
         </div>
 
         <p className="mt-4 text-sm text-[#8b949e]">
-          Rebuild both with <span className="font-mono text-[#d9f99d]">bash tools/render-assets.sh</span>.
+          Both rebuild with <span className="font-mono text-[#d9f99d]">bash tools/render-assets.sh</span>.
         </p>
       </section>
 
@@ -150,27 +164,77 @@ export default function DownloadPage() {
         </p>
       </section>
 
-      <section className="mt-10 rounded-xl border border-[#30363d] bg-[#0d1117] p-6">
+      <section className="mt-6 rounded-xl border border-[#30363d] bg-[#0d1117] p-6">
+        <h2 className="text-xl font-semibold text-[#e6edf3]">2. VS Code extension</h2>
+        <p className="mt-2 text-[#8b949e]">
+          Highlighting, red squiggles as you type, suggestions, hover help, and a Run
+          command. The compiler is inside the extension, so it needs no Python.
+        </p>
+        <a
+          href={UNIVERSAL}
+          className="mt-4 inline-flex h-11 items-center rounded-lg bg-[#1f6feb] px-5 font-medium text-white transition-colors hover:bg-[#388bfd] focus-visible:ring-2 focus-visible:ring-[#58a6ff]"
+        >
+          Download the latest version
+        </a>
+        <p className="mt-2 text-sm text-[#8b949e]">
+          That link always gives the newest build. Bookmark it and you never have to
+          look for an update again.
+        </p>
+        <p className="mt-4 text-sm text-[#8b949e]">
+          Then install it, either from the terminal:
+        </p>
+        <Code>code --install-extension omlang-0.5.0.vsix</Code>
+        <p className="mt-3 text-sm text-[#8b949e]">
+          or in VS Code: Extensions panel, the <span className="text-[#c9d1d9]">…</span>{' '}
+          menu at the top right, <span className="text-[#c9d1d9]">Install from VSIX…</span>.
+        </p>
+      </section>
+
+      <section className="mt-6 rounded-xl border border-[#30363d] bg-[#0d1117] p-6">
+        <h2 className="text-xl font-semibold text-[#e6edf3]">3. The command line</h2>
+        <p className="mt-2 text-[#8b949e]">
+          For Termux, a server, or any editor that can run a command. One line installs
+          the compiler:
+        </p>
+        <Code>
+          pip install &quot;git+https://github.com/Kiran-mondal/OmLang.git#subdirectory=compiler&quot;
+        </Code>
+        <p className="mt-3 text-sm text-[#8b949e]">Then run a program:</p>
+        <Code>omlang run main.om</Code>
+        <p className="mt-3 text-sm text-[#8b949e]">
+          The command needs the VS Code extension installed — that is a deliberate
+          restriction, not a mistake. On Termux, install Python and git first:
+        </p>
+        <Code>pkg install -y python git</Code>
+      </section>
+
+      <section className="mt-6 rounded-xl border border-[#30363d] bg-[#0d1117] p-6">
+        <h2 className="text-xl font-semibold text-[#e6edf3]">4. Any other editor</h2>
+        <p className="mt-2 text-[#8b949e]">
+          Neovim, Sublime, JetBrains, Zed: point the editor&apos;s run command at
+          <span className="font-mono text-[#a5d6ff]"> omlang run $FILE</span>, and add
+          <span className="font-mono text-[#a5d6ff]"> .om</span> as a file type.
+        </p>
+      </section>
+
+      <section className="mt-6 rounded-xl border border-[#30363d] bg-[#0d1117] p-6">
         <h2 className="text-xl font-semibold text-[#e6edf3]">
-          This picture was drawn by OmLang
+          Learning it with an AI assistant
         </h2>
         <p className="mt-2 text-[#8b949e]">
-          The chart below is not a screenshot and not an image file someone made in
-          another program. It is generated from{' '}
-          <span className="font-mono text-[#a5d6ff]">tools/omlang/glance.om</span> by{' '}
-          <span className="font-mono text-[#a5d6ff]">omlang render</span> while the site
-          is built, and served as an SVG. The language draws its own advertisement.
+          Paste this one link into any AI chat — ChatGPT, Claude, Gemini, Perplexity — and it
+          can read what OmLang is, its keywords, its limits and where the specification lives.
+          No account, no prompt to memorise.
         </p>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/omlang-glance.svg"
-          alt="A bar chart drawn by an OmLang program, with values 12, 9, 14, 6, 11 and 8"
-          width={520}
-          height={260}
-          className="mt-4 w-full max-w-[520px] rounded-lg border border-[#30363d]"
-        />
+        <a
+          href="/llms.txt"
+          className="mt-3 inline-flex items-center gap-2 rounded-lg border border-[#30363d] px-4 py-2 font-mono text-sm text-[#d9f99d] transition-colors hover:border-[#6ee7b7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6ee7b7]"
+        >
+          omolang.quarry.dpdns.org/llms.txt
+        </a>
         <p className="mt-3 text-sm text-[#8b949e]">
-          Rebuild it with <span className="font-mono text-[#a5d6ff]">bash tools/render-assets.sh</span>.
+          It is a plain text file written for machines to read, and for you to check — nothing
+          in it is hidden.
         </p>
       </section>
 
