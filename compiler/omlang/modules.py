@@ -47,6 +47,7 @@ MATH = {
     "sin": _fn("math.sin", lambda n: _math.sin(n)),
     "cos": _fn("math.cos", lambda n: _math.cos(n)),
     "tan": _fn("math.tan", lambda n: _math.tan(n)),
+    "atan2": _fn("math.atan2", lambda y, x: _math.atan2(y, x) * 180 / _math.pi),
     "log": _fn("math.log", lambda n: _math.log(n)),
     "exp": _fn("math.exp", lambda n: _math.exp(n)),
     "pow": _fn("math.pow", lambda a, b: a ** b),
@@ -123,6 +124,65 @@ LIST = {
     "contains": _fn("list.contains", lambda items, value: value in items if isinstance(items, list) else False),
 }
 
+
+def _clamp(value, low=0.0, high=1.0):
+    return low if value < low else high if value > high else value
+
+
+def _hex_parts(text):
+    raw = str(text).strip().lstrip("#")
+    if len(raw) == 3:
+        raw = "".join(ch * 2 for ch in raw)
+    if len(raw) != 6:
+        return (0, 0, 0)
+    try:
+        return (int(raw[0:2], 16), int(raw[2:4], 16), int(raw[4:6], 16))
+    except ValueError:
+        return (0, 0, 0)
+
+
+def _to_hex(r, g, b):
+    def part(n):
+        n = int(_clamp(round(n), 0, 255))
+        return f"{n:02x}"
+    return "#" + part(r) + part(g) + part(b)
+
+
+def _mix(a, b, amount):
+    ar, ag, ab = _hex_parts(a)
+    br, bg, bb = _hex_parts(b)
+    t = _clamp(amount)
+    return _to_hex(ar + (br - ar) * t, ag + (bg - ag) * t, ab + (bb - ab) * t)
+
+
+PALETTE = {
+    "mix": _fn("palette.mix", _mix),
+    "lighten": _fn("palette.lighten", lambda c, amount: _mix(c, "#ffffff", amount)),
+    "darken": _fn("palette.darken", lambda c, amount: _mix(c, "#000000", amount)),
+    "hex": _fn("palette.hex", lambda r, g, b: _to_hex(r, g, b)),
+    "parts": _fn("palette.parts", lambda c: list(_hex_parts(c))),
+}
+
+
+def _distance(x1, y1, x2, y2):
+    return _math.hypot(x2 - x1, y2 - y1)
+
+
+def _angle_to(x1, y1, x2, y2):
+    return _math.degrees(_math.atan2(y2 - y1, x2 - x1))
+
+
+ATLAS = {
+    "distance": _fn("atlas.distance", _distance),
+    "angle": _fn("atlas.angle", _angle_to),
+    "point_on": _fn("atlas.point_on", lambda x, y, angle, length: [
+        x + length * _math.cos(_math.radians(angle)),
+        y + length * _math.sin(_math.radians(angle)),
+    ]),
+    "midpoint": _fn("atlas.midpoint", lambda x1, y1, x2, y2: [(x1 + x2) / 2, (y1 + y2) / 2]),
+    "clamp": _fn("atlas.clamp", lambda n, low, high: _clamp(n, low, high)),
+}
+
 MODULES = {
     # Names of OmLang's own. Python's standard library already owns "math",
     # "random", "string" and "list", so none of them are borrowed here.
@@ -132,4 +192,6 @@ MODULES = {
     "batch": LIST,
     "mural": CHART,
     "wander": TURTLE,
+    "palette": PALETTE,
+    "atlas": ATLAS,
 }

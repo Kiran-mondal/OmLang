@@ -709,6 +709,64 @@ craft chartBar values {
   give nothing
 }
 
+
+// palette: colours mixed by hand, because a drawing needs a few shades of one
+// colour far more often than it needs a new one.
+craft hexPart text, at {
+  raw = text
+  when len(raw) == 4 {
+    first = raw[1] + raw[1]
+    second = raw[2] + raw[2]
+    third = raw[3] + raw[3]
+    raw = "#" + first + second + third
+  }
+  start = at * 2 + 1
+  digits = "0123456789abcdef"
+  high = indexOf(digits, lower(raw[start]))
+  low = indexOf(digits, lower(raw[start + 1]))
+  give high * 16 + low
+}
+
+craft indexOf text, ch {
+  i = 0
+  found = -1
+  loop i < len(text) {
+    when text[i] == ch and found == -1 {
+      found = i
+    }
+    i = i + 1
+  }
+  give found
+}
+
+craft hexPartText n {
+  digits = "0123456789abcdef"
+  value = n
+  when value < 0 {
+    value = 0
+  }
+  when value > 255 {
+    value = 255
+  }
+  high = floor(value / 16)
+  low = value - high * 16
+  give digits[high] + digits[low]
+}
+
+craft mixColours a, b, amount {
+  t = amount
+  when t < 0 {
+    t = 0
+  }
+  when t > 1 {
+    t = 1
+  }
+  r = hexPart(a, 0) + (hexPart(b, 0) - hexPart(a, 0)) * t
+  g = hexPart(a, 1) + (hexPart(b, 1) - hexPart(a, 1)) * t
+  gg = hexPart(a, 2) + (hexPart(b, 2) - hexPart(a, 2)) * t
+  give "#" + hexPartText(reckon.round(r)) + hexPartText(reckon.round(g)) + hexPartText(reckon.round(gg))
+}
+
 craft toSvg {
   parts = []
   parts = append(parts, "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"" + canvas.width + "\" height=\"" + canvas.height + "\">")
@@ -814,6 +872,31 @@ craft applyBuiltin name, args {
   when name == "pen_down" {
     pen.down = true
     give nothing
+  }
+  when name == "atan2" {
+    give reckon.atan2(args[0], args[1])
+  }
+  when name == "mix" {
+    give mixColours(args[0], args[1], args[2])
+  }
+  when name == "lighten" {
+    give mixColours(args[0], "#ffffff", args[1])
+  }
+  when name == "darken" {
+    give mixColours(args[0], "#000000", args[1])
+  }
+  when name == "distance" {
+    give sqrt(pow(args[2] - args[0], 2) + pow(args[3] - args[1], 2))
+  }
+  when name == "angle" {
+    give reckon.atan2(args[3] - args[1], args[2] - args[0])
+  }
+  when name == "point_on" {
+    radians = args[2] * 3.141592653589793 / 180
+    give [args[0] + args[3] * reckon.cos(radians), args[1] + args[3] * reckon.sin(radians)]
+  }
+  when name == "midpoint" {
+    give [(args[0] + args[2]) / 2, (args[1] + args[3]) / 2]
   }
   when name == "bar" {
     chartBar(args[0])
@@ -1014,7 +1097,7 @@ craft run statements, vars, signal {
     } elsewhen node.kind == "bring" {
       // A module is another file, run in this scope. The maths names are
       // already builtins, so bring "reckon" needs no file.
-      when node.path != "reckon" and node.path != "wander" and node.path != "mural" and node.path != "chance" and node.path != "words" and node.path != "batch" {
+      when node.path != "reckon" and node.path != "wander" and node.path != "mural" and node.path != "chance" and node.path != "words" and node.path != "batch" and node.path != "palette" and node.path != "atlas" {
         loaded = parseStatements(tokenize(read(node.path + ".om")), [0], false)
         outcome = run(loaded, vars, signal)
         vars = outcome.vars
@@ -1268,6 +1351,14 @@ craft builtinScope {
   scope = declare(scope, "right", 1)
   scope = declare(scope, "pen_up", 0)
   scope = declare(scope, "pen_down", 0)
+  scope = declare(scope, "atan2", 2)
+  scope = declare(scope, "mix", 3)
+  scope = declare(scope, "lighten", 2)
+  scope = declare(scope, "darken", 2)
+  scope = declare(scope, "distance", 4)
+  scope = declare(scope, "angle", 4)
+  scope = declare(scope, "point_on", 4)
+  scope = declare(scope, "midpoint", 4)
   scope = declare(scope, "bar", 1)
   scope = declare(scope, "pop", 1)
   scope = declare(scope, "pow", 2)

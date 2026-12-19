@@ -189,7 +189,11 @@ def clear(color=None):
 
 
 def color(value):
-    _scene.push_op("color", [value if isinstance(value, str) else "black"])
+    """Set the ink for everything drawn next, shapes and turtle alike."""
+    ink = value if isinstance(value, str) else "black"
+    _scene.push_op("color", [ink])
+    from . import turtle as _turtle
+    _turtle._state["ink"] = ink
     return None
 
 
