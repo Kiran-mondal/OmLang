@@ -51,3 +51,9 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* deployment check: this line changes the asset hash */
+
+:root {
+  --deploy-check: 2;
+}
