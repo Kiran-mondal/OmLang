@@ -1,4 +1,21 @@
-# OmLang
+<div align="center">
+  <img src="./app/icon.svg" alt="The Matrix Om - OmLang Logo" width="160" height="160" />
+  <h1>OmLang</h1>
+  <p><b>A small language with matrices built in, running in your browser and your terminal</b></p>
+
+  <p>
+    <a href="https://github.com/Kiran-mondal/OmLang/releases/latest"><img src="https://img.shields.io/github/v/release/Kiran-mondal/OmLang?color=ffc46b&label=release" alt="Latest release" /></a>
+    <a href="https://github.com/Kiran-mondal/OmLang/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Kiran-mondal/OmLang/ci.yml?label=tests&color=6ee7b7" alt="Tests" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-a78bfa" alt="Licence: MIT" /></a>
+    <a href="https://omlang.quarry.dpdns.org"><img src="https://img.shields.io/badge/runs%20in-a%20browser%20tab-ff8fa3" alt="Runs in a browser tab" /></a>
+  </p>
+</div>
+
+---
+
+![The OmLang IDE: a bar chart drawn by an OmLang program, with its output below](docs/images/ide.png)
+
+---
 
 A small, free programming language that runs in a browser tab and in a terminal. English-like
 keywords of its own, matrices with determinant and transpose built in, charts and turtle graphics
