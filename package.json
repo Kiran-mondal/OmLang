@@ -11,9 +11,9 @@
   },
   "dependencies": {
     "@neondatabase/serverless": "latest",
-    "next": "latest",
-    "react": "latest",
-    "react-dom": "latest"
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^7.0.1",
