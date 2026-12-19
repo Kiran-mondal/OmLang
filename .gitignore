@@ -31,3 +31,11 @@ compiler/reports/
 # standalone binary builds
 dist/
 build/pyi/
+
+# drawings and reports produced by running the language, never committed
+selfhost/drawn.svg
+*.render.svg
+/render/
+/experiments/
+/scratch/
+*.tmp.om

@@ -297,6 +297,14 @@ craft parseStatements tokens, pos, stopAtBrace {
     } elsewhen token.kind == "name" and token.text == "say" {
       pos[0] = pos[0] + 1
       statements = append(statements, record { kind: "say", expr: parseExpression(tokens, pos) })
+    } elsewhen token.kind == "name" and token.text == "ask" {
+      // ask "Your name?", who
+      pos[0] = pos[0] + 1
+      prompt = parseExpression(tokens, pos)
+      expectSign(tokens, pos, ",")
+      target = peek(tokens, pos)
+      pos[0] = pos[0] + 1
+      statements = append(statements, record { kind: "ask", prompt: prompt, name: target.text })
     } elsewhen token.kind == "name" and token.text == "when" {
       pos[0] = pos[0] + 1
       condition = parseExpression(tokens, pos)
@@ -1029,6 +1037,13 @@ craft run statements, vars, signal {
     node = statements[i]
     when node.kind == "say" {
       say evaluateExpr(node.expr, vars)
+    } elsewhen node.kind == "ask" {
+      // The interpreter asks the same way a program does. The prompt goes on
+      // its own line: `ask` only takes a literal prompt, and a variable is
+      // not one.
+      say evaluateExpr(node.prompt, vars)
+      ask answer
+      vars = remember(vars, node.name, answer)
     } elsewhen node.kind == "expr" {
       evaluateExpr(node.expr, vars)
     } elsewhen node.kind == "assign" {
@@ -1259,6 +1274,9 @@ craft check statements, scope {
     node = statements[i]
     when node.kind == "say" {
       checkExpr(node.expr, scope)
+    } elsewhen node.kind == "ask" {
+      checkExpr(node.prompt, scope)
+      scope = declare(scope, node.name, -1)
     } elsewhen node.kind == "expr" {
       checkExpr(node.expr, scope)
     } elsewhen node.kind == "assign" {
