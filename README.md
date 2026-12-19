@@ -23,6 +23,17 @@ with no library to install.
 
 **[Try it in the browser](https://omlang.quarry.dpdns.org)** — nothing to install.
 
+**Learning it with an AI assistant:** paste this one link into ChatGPT, Claude, Gemini or
+Perplexity and it can read what the language is, its keywords, its limits and where the
+specification lives:
+
+```
+https://omlang.quarry.dpdns.org/llms.txt
+```
+
+It is a plain text file written for machines to read and for you to check — nothing in it is
+hidden.
+
 ```omlang
 craft add a, b {
   give a + b
