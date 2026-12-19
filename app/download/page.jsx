@@ -47,6 +47,75 @@ export default function DownloadPage() {
         want to write code.
       </p>
 
+      
+
+      <section className="mt-6 rounded-xl border border-[#30363d] bg-[#0d1117] p-6">
+        <h2 className="text-xl font-semibold text-[#e6edf3]">1. In the browser</h2>
+        <p className="mt-2 text-[#8b949e]">
+          Nothing to install. The editor and the compiler both run on your machine, in the
+          tab, and the page you are reading is that editor&rsquo;s home.
+        </p>
+        <a
+          href="/"
+          className="mt-4 inline-flex h-11 items-center rounded-lg border border-[#30363d] px-5 font-medium text-[#e6edf3] transition-colors hover:border-[#58a6ff] hover:text-white focus-visible:ring-2 focus-visible:ring-[#58a6ff]"
+        >
+          Open the editor &rarr;
+        </a>
+      </section>
+
+      <section className="mt-6 rounded-xl border border-[#30363d] bg-[#0d1117] p-6">
+        <h2 className="text-xl font-semibold text-[#e6edf3]">2. VS Code extension</h2>
+        <p className="mt-2 text-[#8b949e]">
+          Highlighting, red squiggles as you type, suggestions, hover help, and a Run
+          command. The compiler is inside the extension, so it needs no Python.
+        </p>
+        <a
+          href={UNIVERSAL}
+          className="mt-4 inline-flex h-11 items-center rounded-lg bg-[#1f6feb] px-5 font-medium text-white transition-colors hover:bg-[#388bfd] focus-visible:ring-2 focus-visible:ring-[#58a6ff]"
+        >
+          Download the latest version
+        </a>
+        <p className="mt-2 text-sm text-[#8b949e]">
+          That link always gives the newest build. Bookmark it and you never have to
+          look for an update again.
+        </p>
+        <p className="mt-4 text-sm text-[#8b949e]">
+          Then install it, either from the terminal:
+        </p>
+        <Code>code --install-extension omlang-0.5.0.vsix</Code>
+        <p className="mt-3 text-sm text-[#8b949e]">
+          or in VS Code: Extensions panel, the <span className="text-[#c9d1d9]">…</span>{' '}
+          menu at the top right, <span className="text-[#c9d1d9]">Install from VSIX…</span>.
+        </p>
+      </section>
+
+      <section className="mt-6 rounded-xl border border-[#30363d] bg-[#0d1117] p-6">
+        <h2 className="text-xl font-semibold text-[#e6edf3]">3. The command line</h2>
+        <p className="mt-2 text-[#8b949e]">
+          For Termux, a server, or any editor that can run a command. One line installs
+          the compiler:
+        </p>
+        <Code>
+          pip install &quot;git+https://github.com/Kiran-mondal/OmLang.git#subdirectory=compiler&quot;
+        </Code>
+        <p className="mt-3 text-sm text-[#8b949e]">Then run a program:</p>
+        <Code>omlang run main.om</Code>
+        <p className="mt-3 text-sm text-[#8b949e]">
+          The command needs the VS Code extension installed — that is a deliberate
+          restriction, not a mistake. On Termux, install Python and git first:
+        </p>
+        <Code>pkg install -y python git</Code>
+      </section>
+
+      <section className="mt-6 rounded-xl border border-[#30363d] bg-[#0d1117] p-6">
+        <h2 className="text-xl font-semibold text-[#e6edf3]">4. Any other editor</h2>
+        <p className="mt-2 text-[#8b949e]">
+          Neovim, Sublime, JetBrains, Zed: point the editor&apos;s run command at
+          <span className="font-mono text-[#a5d6ff]"> omlang run $FILE</span>, and add
+          <span className="font-mono text-[#a5d6ff]"> .om</span> as a file type.
+        </p>
+      </section>
+
       <section className="mt-10 rounded-xl border border-[#30363d] bg-[#0d1117] p-6">
         <h2 className="text-xl font-semibold text-[#e6edf3]">Two pictures OmLang drew</h2>
         <p className="mt-2 text-[#8b949e]">
@@ -111,111 +180,7 @@ export default function DownloadPage() {
         </p>
       </section>
 
-      <section className="mt-6 rounded-xl border border-[#30363d] bg-[#0d1117] p-6">
-        <h2 className="text-xl font-semibold text-[#e6edf3]">2. VS Code extension</h2>
-        <p className="mt-2 text-[#8b949e]">
-          Highlighting, red squiggles as you type, suggestions, hover help, and a Run
-          command. The compiler is inside the extension, so it needs no Python.
-        </p>
-        <a
-          href={UNIVERSAL}
-          className="mt-4 inline-flex h-11 items-center rounded-lg bg-[#1f6feb] px-5 font-medium text-white transition-colors hover:bg-[#388bfd] focus-visible:ring-2 focus-visible:ring-[#58a6ff]"
-        >
-          Download the latest version
-        </a>
-        <p className="mt-2 text-sm text-[#8b949e]">
-          That link always gives the newest build. Bookmark it and you never have to
-          look for an update again.
-        </p>
-        <p className="mt-4 text-sm text-[#8b949e]">
-          Then install it, either from the terminal:
-        </p>
-        <Code>code --install-extension omlang-0.5.0.vsix</Code>
-        <p className="mt-3 text-sm text-[#8b949e]">
-          or in VS Code: Extensions panel, the <span className="text-[#c9d1d9]">…</span>{' '}
-          menu at the top right, <span className="text-[#c9d1d9]">Install from VSIX…</span>.
-        </p>
-      </section>
-
-      <section className="mt-6 rounded-xl border border-[#30363d] bg-[#0d1117] p-6">
-        <h2 className="text-xl font-semibold text-[#e6edf3]">3. The command line</h2>
-        <p className="mt-2 text-[#8b949e]">
-          For Termux, a server, or any editor that can run a command. One line installs
-          the compiler:
-        </p>
-        <Code>
-          pip install &quot;git+https://github.com/Kiran-mondal/OmLang.git#subdirectory=compiler&quot;
-        </Code>
-        <p className="mt-3 text-sm text-[#8b949e]">Then run a program:</p>
-        <Code>omlang run main.om</Code>
-        <p className="mt-3 text-sm text-[#8b949e]">
-          The command needs the VS Code extension installed — that is a deliberate
-          restriction, not a mistake. On Termux, install Python and git first:
-        </p>
-        <Code>pkg install -y python git</Code>
-      </section>
-
-      <section className="mt-6 rounded-xl border border-[#30363d] bg-[#0d1117] p-6">
-        <h2 className="text-xl font-semibold text-[#e6edf3]">4. Any other editor</h2>
-        <p className="mt-2 text-[#8b949e]">
-          Neovim, Sublime, JetBrains, Zed: point the editor&apos;s run command at
-          <span className="font-mono text-[#a5d6ff]"> omlang run $FILE</span>, and add
-          <span className="font-mono text-[#a5d6ff]"> .om</span> as a file type.
-        </p>
-      </section>
-
-      <section className="mt-6 rounded-xl border border-[#30363d] bg-[#0d1117] p-6">
-        <h2 className="text-xl font-semibold text-[#e6edf3]">2. VS Code extension</h2>
-        <p className="mt-2 text-[#8b949e]">
-          Highlighting, red squiggles as you type, suggestions, hover help, and a Run
-          command. The compiler is inside the extension, so it needs no Python.
-        </p>
-        <a
-          href={UNIVERSAL}
-          className="mt-4 inline-flex h-11 items-center rounded-lg bg-[#1f6feb] px-5 font-medium text-white transition-colors hover:bg-[#388bfd] focus-visible:ring-2 focus-visible:ring-[#58a6ff]"
-        >
-          Download the latest version
-        </a>
-        <p className="mt-2 text-sm text-[#8b949e]">
-          That link always gives the newest build. Bookmark it and you never have to
-          look for an update again.
-        </p>
-        <p className="mt-4 text-sm text-[#8b949e]">
-          Then install it, either from the terminal:
-        </p>
-        <Code>code --install-extension omlang-0.5.0.vsix</Code>
-        <p className="mt-3 text-sm text-[#8b949e]">
-          or in VS Code: Extensions panel, the <span className="text-[#c9d1d9]">…</span>{' '}
-          menu at the top right, <span className="text-[#c9d1d9]">Install from VSIX…</span>.
-        </p>
-      </section>
-
-      <section className="mt-6 rounded-xl border border-[#30363d] bg-[#0d1117] p-6">
-        <h2 className="text-xl font-semibold text-[#e6edf3]">3. The command line</h2>
-        <p className="mt-2 text-[#8b949e]">
-          For Termux, a server, or any editor that can run a command. One line installs
-          the compiler:
-        </p>
-        <Code>
-          pip install &quot;git+https://github.com/Kiran-mondal/OmLang.git#subdirectory=compiler&quot;
-        </Code>
-        <p className="mt-3 text-sm text-[#8b949e]">Then run a program:</p>
-        <Code>omlang run main.om</Code>
-        <p className="mt-3 text-sm text-[#8b949e]">
-          The command needs the VS Code extension installed — that is a deliberate
-          restriction, not a mistake. On Termux, install Python and git first:
-        </p>
-        <Code>pkg install -y python git</Code>
-      </section>
-
-      <section className="mt-6 rounded-xl border border-[#30363d] bg-[#0d1117] p-6">
-        <h2 className="text-xl font-semibold text-[#e6edf3]">4. Any other editor</h2>
-        <p className="mt-2 text-[#8b949e]">
-          Neovim, Sublime, JetBrains, Zed: point the editor&apos;s run command at
-          <span className="font-mono text-[#a5d6ff]"> omlang run $FILE</span>, and add
-          <span className="font-mono text-[#a5d6ff]"> .om</span> as a file type.
-        </p>
-      </section>
+      
 
       <section className="mt-6 rounded-xl border border-[#30363d] bg-[#0d1117] p-6">
         <h2 className="text-xl font-semibold text-[#e6edf3]">
