@@ -31,7 +31,25 @@ function reportLink(output) {
   return `${REPORT_URL}?${params.toString()}`;
 }
 
-export default function Terminal({ fileName, output, isError, engineReady = true }) {
+export default function Terminal({
+  fileName,
+  output,
+  isError,
+  engineReady = true,
+  pendingPrompt = null,
+  inputValue = '',
+  onInputChange,
+  onInputSubmit,
+}) {
+  const inputRef = useRef(null);
+
+  // When the program asks something, the cursor goes to the terminal line.
+  useEffect(() => {
+    if (pendingPrompt !== null && inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, [pendingPrompt]);
+
   const safeFileName = fileName || 'main.om';
   const safeOutput = output || 'Awaiting execution…';
   const bottomRef = useRef(null);
@@ -81,6 +99,28 @@ export default function Terminal({ fileName, output, isError, engineReady = true
           <span aria-live="polite" className={isError ? 'font-semibold text-[#f85149]' : 'text-[#e6edf3]'}>
             {safeOutput}
           </span>
+          {pendingPrompt !== null && (
+            <form onSubmit={onInputSubmit} className="mt-2 flex items-center gap-2">
+              <span className="shrink-0 text-[#4ade80]">&gt;</span>
+              <input
+                ref={inputRef}
+                value={inputValue}
+                onChange={(event) => onInputChange(event.target.value)}
+                aria-label={pendingPrompt || 'input'}
+                placeholder={pendingPrompt || 'type an answer and press Enter'}
+                autoComplete="off"
+                autoCapitalize="off"
+                spellCheck={false}
+                className="min-w-0 flex-1 rounded border border-[#30363d] bg-[#0d1117] px-2 py-1 font-mono text-[13px] text-[#e6edf3] placeholder:text-[#6e7681] focus:border-[#58a6ff] focus:outline-none"
+              />
+              <button
+                type="submit"
+                className="shrink-0 rounded bg-[#238636] px-3 py-1 text-xs font-semibold text-white hover:bg-[#2ea043]"
+              >
+                Send
+              </button>
+            </form>
+          )}
           <div ref={bottomRef} />
         </div>
       </div>

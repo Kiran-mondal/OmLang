@@ -19,12 +19,19 @@ export default function Home() {
   const [activeIndex, setActiveIndex] = useState(0);
   
   const [output, setOutput] = useState('');
+  // Input comes from the terminal, like every other language: the lines typed
+  // here are handed to the program, and the program is re-run with one more
+  // line each time it asks.
+  const [stdinLines, setStdinLines] = useState([]);
+  const [pendingPrompt, setPendingPrompt] = useState(null);
+  const [inputValue, setInputValue] = useState('');
   const [scene, setScene] = useState(null);
   // After a run that drew something, the picture takes the editor's place.
   const [showVisual, setShowVisual] = useState(false);
   // The editor paints first; the compiler arrives in its own chunk a moment later.
   const [engineReady, setEngineReady] = useState(false);
   const engineRef = useRef(null);
+  const loaderRef = useRef(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -84,6 +91,9 @@ export default function Home() {
 
   const handleRun = async () => {
     const safeName = activeFile?.name || 'main.om';
+    setStdinLines([]);
+    setPendingPrompt(null);
+    setInputValue('');
     
     if (!safeName.toLowerCase().endsWith('.om')) {
       setIsError(true);
@@ -111,19 +121,45 @@ export default function Home() {
       }
     });
 
+    loaderRef.current = loader;
     // Process the execution payload from the updated Engine
-    const executionData = runOmLang(activeFile?.code || '', { loadModule: loader });
+    runSource(activeFile?.code || '', [], loader);
+  };
+
+  // Run the program with the input typed so far. If it stops to ask, the
+  // terminal shows the prompt and waits; answering runs it again with one more
+  // line, which is how a synchronous engine gets interactive input.
+  const runSource = (code, lines, loader) => {
+    const { runOmLang } = engineRef.current;
+    const executionData = runOmLang(code, { loadModule: loader, stdin: lines });
     const drew = executionData.scene && executionData.scene.ops.length ? executionData.scene : null;
     setScene(drew);
     setShowVisual(Boolean(drew));
 
+    if (executionData.needsInput) {
+      setIsError(false);
+      setPendingPrompt(executionData.prompt || 'input');
+      setOutput(`Compiling main.om...\n\n${executionData.prompt ? executionData.prompt + ' ' : ''}`);
+      return;
+    }
+
+    setPendingPrompt(null);
     if (executionData.success) {
       setIsError(false);
-      setOutput(`Compiling ${safeName}...\n\n${executionData.result}`);
+      setOutput(`Compiling main.om...\n\n${executionData.result}`);
     } else {
       setIsError(true);
-      setOutput(`Compiling ${safeName}...\n\n${executionData.error}`);
+      setOutput(`Compiling main.om...\n\n${executionData.error}`);
     }
+  };
+
+  const handleInputSubmit = (event) => {
+    event.preventDefault();
+    const answer = inputValue;
+    const lines = [...stdinLines, answer];
+    setStdinLines(lines);
+    setInputValue('');
+    runSource(activeFile?.code || '', lines, loaderRef.current);
   };
 
   const handleSave = async () => {
@@ -215,7 +251,16 @@ export default function Home() {
         </>
       )}
 
-      <Terminal fileName={activeFile?.name || 'main.om'} output={output} isError={isError} engineReady={engineReady} />
+      <Terminal
+        fileName={activeFile?.name || 'main.om'}
+        output={output}
+        isError={isError}
+        engineReady={engineReady}
+        pendingPrompt={pendingPrompt}
+        inputValue={inputValue}
+        onInputChange={setInputValue}
+        onInputSubmit={handleInputSubmit}
+      />
     </div>
   );
 }
