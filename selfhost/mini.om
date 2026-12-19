@@ -91,6 +91,12 @@ craft peek tokens, pos {
   give tokens[pos[0]]
 }
 
+craft nextIsSign tokens, pos, value {
+  ahead = [pos[0] + 1]
+  token = peek(tokens, ahead)
+  give token.kind == "sign" and token.text == value
+}
+
 craft isSign tokens, pos, value {
   token = peek(tokens, pos)
   give token.kind == "sign" and token.text == value
@@ -413,6 +419,8 @@ craft parseStatements tokens, pos, stopAtBrace {
       statements = append(statements, record {
         kind: "each", name: nameToken.text, list: source, body: body
       })
+    } elsewhen token.kind == "name" and nextIsSign(tokens, pos, "(") {
+      statements = append(statements, record { kind: "expr", expr: parseExpression(tokens, pos) })
     } elsewhen token.kind == "name" {
       pos[0] = pos[0] + 1
       // Up to two index groups, so items[0] = v and grid[1][0] = v both work.
@@ -576,6 +584,48 @@ craft evaluateExpr node, vars {
   fling "cannot evaluate " + node.kind
 }
 
+// -------------------------------------------------------------- drawing
+//
+// The same scene the real compiler builds: a list of operations that becomes
+// an SVG at the end. Written in OmLang, so a program can draw itself with no
+// library at all.
+
+canvas = record { width: 400, height: 300, ink: "#e6edf3", ops: [] }
+
+craft rememberOp op, args {
+  canvas.ops = append(canvas.ops, record { op: op, args: args })
+}
+
+craft toSvg {
+  parts = []
+  parts = append(parts, "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"" + canvas.width + "\" height=\"" + canvas.height + "\">")
+  parts = append(parts, "<rect width=\"" + canvas.width + "\" height=\"" + canvas.height + "\" fill=\"#0d1117\"/>")
+  i = 0
+  while i < len(canvas.ops) {
+    entry = canvas.ops[i]
+    when entry.op == "clear" {
+      parts = append(parts, "<rect width=\"" + canvas.width + "\" height=\"" + canvas.height + "\" fill=\"" + entry.args[0] + "\"/>")
+    } elsewhen entry.op == "rect" {
+      parts = append(parts, "<rect x=\"" + entry.args[0] + "\" y=\"" + entry.args[1] + "\" width=\"" + entry.args[2] + "\" height=\"" + entry.args[3] + "\" fill=\"" + entry.args[4] + "\"/>")
+    } elsewhen entry.op == "circle" {
+      parts = append(parts, "<circle cx=\"" + entry.args[0] + "\" cy=\"" + entry.args[1] + "\" r=\"" + entry.args[2] + "\" fill=\"" + entry.args[3] + "\"/>")
+    } elsewhen entry.op == "line" {
+      parts = append(parts, "<line x1=\"" + entry.args[0] + "\" y1=\"" + entry.args[1] + "\" x2=\"" + entry.args[2] + "\" y2=\"" + entry.args[3] + "\" stroke=\"" + entry.args[4] + "\" stroke-width=\"2\"/>")
+    } elsewhen entry.op == "text" {
+      parts = append(parts, "<text x=\"" + entry.args[1] + "\" y=\"" + entry.args[2] + "\" fill=\"" + entry.args[3] + "\" font-size=\"14\" font-family=\"monospace\">" + entry.args[0] + "</text>")
+    }
+    i = i + 1
+  }
+  parts = append(parts, "</svg>")
+  joined = ""
+  i = 0
+  while i < len(parts) {
+    joined = joined + parts[i] + "\n"
+    i = i + 1
+  }
+  give joined
+}
+
 craft applyBuiltin name, args {
   when name == "len" {
     give len(args[0])
@@ -594,6 +644,35 @@ craft applyBuiltin name, args {
   }
   when name == "append" {
     give append(args[0], args[1])
+  }
+  when name == "size" {
+    canvas.width = args[0]
+    canvas.height = args[1]
+    give nothing
+  }
+  when name == "clear" {
+    rememberOp("clear", [args[0]])
+    give nothing
+  }
+  when name == "color" {
+    canvas.ink = args[0]
+    give nothing
+  }
+  when name == "rect" {
+    rememberOp("rect", [args[0], args[1], args[2], args[3], canvas.ink])
+    give nothing
+  }
+  when name == "circle" {
+    rememberOp("circle", [args[0], args[1], args[2], canvas.ink])
+    give nothing
+  }
+  when name == "line" {
+    rememberOp("line", [args[0], args[1], args[2], args[3], canvas.ink])
+    give nothing
+  }
+  when name == "text" {
+    rememberOp("text", [args[0], args[1], args[2], canvas.ink])
+    give nothing
   }
   when name == "sort" {
     give sort(args[0])
@@ -695,6 +774,8 @@ craft run statements, vars, signal {
     node = statements[i]
     when node.kind == "say" {
       say evaluateExpr(node.expr, vars)
+    } elsewhen node.kind == "expr" {
+      evaluateExpr(node.expr, vars)
     } elsewhen node.kind == "assign" {
       vars = remember(vars, node.name, evaluateExpr(node.expr, vars))
     } elsewhen node.kind == "craft" {
@@ -923,6 +1004,8 @@ craft check statements, scope {
     node = statements[i]
     when node.kind == "say" {
       checkExpr(node.expr, scope)
+    } elsewhen node.kind == "expr" {
+      checkExpr(node.expr, scope)
     } elsewhen node.kind == "assign" {
       checkExpr(node.expr, scope)
     } elsewhen node.kind == "give" {
@@ -996,6 +1079,13 @@ craft builtinScope {
   scope = declare(scope, "ceil", 1)
   scope = declare(scope, "round", 1)
   scope = declare(scope, "fixed", 2)
+  scope = declare(scope, "size", 2)
+  scope = declare(scope, "clear", 1)
+  scope = declare(scope, "color", 1)
+  scope = declare(scope, "rect", 4)
+  scope = declare(scope, "circle", 3)
+  scope = declare(scope, "line", 4)
+  scope = declare(scope, "text", 3)
   give scope
 }
 
@@ -1007,6 +1097,10 @@ craft interpret source {
   statements = parseStatements(tokens, [0], false)
   check(statements, collect(statements, builtinScope()))
   run(statements, [], record { returned: false, value: nothing, error: nothing, failed: false })
+  when len(canvas.ops) > 0 {
+    write("selfhost/drawn.svg", toSvg())
+    say "wrote selfhost/drawn.svg"
+  }
 }
 
 interpret(read("selfhost/program.om"))

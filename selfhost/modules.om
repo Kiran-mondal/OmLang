@@ -1,0 +1,8 @@
+// A module: another file that a program can bring in.
+craft twice n {
+  give n * 2
+}
+
+craft greet name {
+  give "hello " + name
+}
