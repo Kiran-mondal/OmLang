@@ -291,6 +291,26 @@ def files(folder="."):
     return sorted(entry.name for entry in target.iterdir())
 
 
+def number(value):
+    """Text to a number: "42" -> 42, "3.5" -> 3.5. Nothing when it is not one.
+
+    This is the other half of `+` joining text: a program that reads a number
+    from a file or a person has to say so, and get `nothing` back when the text
+    was not a number, rather than a silent 0.
+    """
+    if isinstance(value, bool):
+        return 1 if value else 0
+    if isinstance(value, (int, float)):
+        return value
+    text = str(value).strip()
+    if not text:
+        return None
+    try:
+        return float(text)
+    except ValueError:
+        return None
+
+
 BUILTINS = {
     "len": _len,
     "upper": upper,
@@ -310,6 +330,7 @@ BUILTINS = {
     "min": min_,
     "random": random_,
     "sqrt": sqrt,
+    "number": number,
     "now": now,
     "copy": copy,
     "fixed": fixed,

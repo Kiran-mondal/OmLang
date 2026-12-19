@@ -231,6 +231,10 @@ class _Compiler:
             self.patch_to_here(end_jump)
             return
 
+        if kind == "Ask":
+            self.emit("ASK", (node["name"], node["prompt"]), node)
+            return
+
         if kind == "Use":
             self.emit("USE", node["path"], node)
             return

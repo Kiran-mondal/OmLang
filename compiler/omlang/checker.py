@@ -96,6 +96,8 @@ class _Checker:
                 self.collect(node["body"], scope)
             elif kind == "MatrixDecl":
                 scope.add(node["name"])
+            elif kind == "Ask":
+                scope.add(node["name"])
             elif kind == "Use":
                 scope.add(module_name(node["path"]))
             elif kind == "FromImport":

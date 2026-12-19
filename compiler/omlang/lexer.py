@@ -7,7 +7,7 @@ KEYWORDS = {
     "func", "return", "throw", "try", "except", "data", "matrix", "else", "in", "use", "from", "import",
     "true", "false", "null", "and", "or", "not", "break", "continue",
     # OmLang's own words, kept alongside the familiar ones.
-    "say", "when", "elsewhen", "loop", "each", "repeat", "craft", "give",
+    "say", "ask", "when", "elsewhen", "loop", "each", "repeat", "craft", "give",
     "halt", "skip", "fling", "guard", "oops", "record", "grid", "bring",
     "take", "yes", "no", "nothing",
 }

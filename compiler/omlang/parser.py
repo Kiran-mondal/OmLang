@@ -69,6 +69,7 @@ class _Parser:
             handler = {
                 "show": self.show,
                 "say": self.show,
+                "ask": self.ask_stmt,
                 "if": self.if_stmt,
                 "when": self.if_stmt,
                 "while": self.while_stmt,
@@ -98,6 +99,16 @@ class _Parser:
             if handler:
                 return handler()
         return self.assignment_or_expression()
+
+    def ask_stmt(self):
+        """`ask name` reads a line of text; `ask "prompt", name` asks first."""
+        tok = self.advance()
+        prompt = None
+        if self.is_("STRING"):
+            prompt = self.advance()["value"]
+            self.eat("PUNCT", ",")
+        name = self.expect("IDENT", None, "Expected a name after 'ask'")["value"]
+        return {"type": "Ask", "name": name, "prompt": prompt, "token": tok}
 
     def show(self):
         tok = self.advance()

@@ -2,6 +2,7 @@
 
 import json
 import math
+import sys
 
 from .errors import OmLangError
 from .builtins import BUILTINS, CALLBACK_BUILTINS, ALL_BUILTIN_NAMES
@@ -192,8 +193,9 @@ def equals(a, b):
 
 
 class VM:
-    def __init__(self, module_loader=None):
+    def __init__(self, module_loader=None, stdin=None):
         self.output = []
+        self.stdin = stdin if stdin is not None else sys.stdin
         self.steps = 0
         self.handlers = []   # (frame_index, target_ip, stack_len)
         self.frames = []
@@ -471,6 +473,26 @@ class VM:
         if op == "THROW":
             value = stack.pop()
             raise OmLangError(format_value(value, 0), token, "Runtime")
+
+        if op == "ASK":
+            name, prompt = arg
+            if prompt is not None:
+                # Anything printed so far comes out first, then the prompt, or
+                # the two appear in the wrong order.
+                if self.output:
+                    sys.stdout.write("\n".join(self.output) + "\n")
+                    self.output = []
+                sys.stdout.flush()
+                sys.stdout.write(str(prompt) + " ")
+                sys.stdout.flush()
+            line = self.stdin.readline()
+            if line == "":
+                raise OmLangError(
+                    f"ask needs a line of input for '{name}', but the input ended",
+                    token, "Runtime",
+                )
+            frame.env.define(name, line.rstrip("\n"))
+            return False
 
         if op == "USE":
             namespace = self.module_loader(arg) if self.module_loader else None
