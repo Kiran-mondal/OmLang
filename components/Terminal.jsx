@@ -61,7 +61,7 @@ export default function Terminal({
   }, [output]);
 
   return (
-    <section className="flex h-60 shrink-0 flex-col border-t border-[#30363d] bg-[#010409] sm:h-72" aria-label="Terminal output">
+    <section className="flex h-52 shrink-0 flex-col border-t border-[#30363d] bg-[#010409] sm:h-72" aria-label="Terminal output">
       <div className="flex items-center gap-2 border-b border-[#30363d] px-4">
         <h2 className="border-b-2 border-[#58a6ff] py-2 text-xs font-semibold uppercase tracking-wider text-[#e6edf3]">
           Terminal Output
