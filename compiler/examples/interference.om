@@ -1,0 +1,29 @@
+// Two wave sources: where their rings meet, the dots grow.
+use "math"
+
+size(720, 720)
+clear("#0d1117")
+
+craft source x1, y1, x2, y2, px, py {
+  a = sqrt((px - x1) * (px - x1) + (py - y1) * (py - y1))
+  b = sqrt((px - x2) * (px - x2) + (py - y2) * (py - y2))
+  give abs(math.sin(a * 0.22) + math.sin(b * 0.22)) / 2
+}
+
+x = 24
+y = 24
+loop y < 700 {
+  x = 24
+  loop x < 700 {
+    energy = source(240, 240, 480, 480, x, y)
+    when energy > 0.62 {
+      color("#58a6ff")
+      circle(x, y, 1.2 + energy * 2.2)
+    } elsewhen energy > 0.3 {
+      color("#1f6feb")
+      circle(x, y, 1.1)
+    }
+    x = x + 12
+  }
+  y = y + 12
+}
