@@ -100,7 +100,7 @@ def number_str(n):
 
 def type_name(value):
     if value is None:
-        return "null"
+        return "nothing"
     if isinstance(value, bool):
         return "boolean"
     if isinstance(value, (int, float)):
@@ -126,7 +126,7 @@ def is_number(value):
 
 def format_value(value, depth=0):
     if value is None:
-        return "null"
+        return "nothing"
     if isinstance(value, bool):
         return "true" if value else "false"
     if isinstance(value, (int, float)):

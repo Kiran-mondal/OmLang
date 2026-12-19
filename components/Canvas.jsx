@@ -73,7 +73,8 @@ export default function Canvas({ scene, expanded = false }) {
           break;
         case 'text': {
           ctx.fillStyle = ink;
-          ctx.font = '14px ui-monospace, SFMono-Regular, Menlo, monospace';
+          const size = args[4] || 14;
+          ctx.font = `${size}px ui-monospace, SFMono-Regular, Menlo, monospace`;
           ctx.textBaseline = 'top';
           const align = args[3] || 'left';
           ctx.textAlign = align === 'right' ? 'right' : align === 'center' ? 'center' : 'left';

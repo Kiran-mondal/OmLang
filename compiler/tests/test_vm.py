@@ -81,7 +81,7 @@ class TestFunctions(unittest.TestCase):
         self.assertEqual(run(code), "8")
 
     def test_no_return_is_null(self):
-        self.assertEqual(run("func noop() {\n  x = 1\n}\nshow noop()"), "null")
+        self.assertEqual(run("func noop() {\n  x = 1\n}\nshow noop()"), "nothing")
 
 
 class TestFunctional(unittest.TestCase):
@@ -661,7 +661,7 @@ class TestTupleSwapAndStrings(unittest.TestCase):
         self.assertEqual(run(code), "2")
 
     def test_too_few_values_become_null(self):
-        self.assertEqual(run("a, b = 1\nshow b"), "null")
+        self.assertEqual(run("a, b = 1\nshow b"), "nothing")
 
     def test_a_string_can_be_changed(self):
         self.assertEqual(run('s = "omlang"\ns[0] = "O"\nshow s'), "Omlang")
@@ -780,7 +780,7 @@ class TestOmLangKeywords(unittest.TestCase):
         self.assertEqual(run(code), "Om\n-2")
 
     def test_yes_no_nothing(self):
-        self.assertEqual(run("say yes\nsay no\nsay nothing"), "true\nfalse\nnull")
+        self.assertEqual(run("say yes\nsay no\nsay nothing"), "true\nfalse\nnothing")
 
     def test_the_old_words_still_work(self):
         code = "func add(a, b) {\n  return a + b\n}\nshow add(2, 3)"
@@ -947,7 +947,7 @@ class TestAskAndNumber(unittest.TestCase):
         self.assertEqual(run("say number(\"42\") + 1"), "43")
         self.assertEqual(run("say number(\"3.5\") * 2"), "7")
         self.assertEqual(run("say number(\" -7 \")"), "-7")
-        self.assertEqual(run("say number(\"abc\")"), "null")
+        self.assertEqual(run("say number(\"abc\")"), "nothing")
         self.assertEqual(run("say number(5) + 1"), "6")
 
     def test_number_makes_the_join_a_choice(self):
@@ -1090,6 +1090,65 @@ class TestSelfHostedAsk(unittest.TestCase):
 
     def test_the_bytecode_machine_reads_a_line(self):
         self.assertIn("hello Kiran", self._run_with_input("bytecode.om", "Kiran"))
+
+
+class TestElementsModule(unittest.TestCase):
+    """The periodic table as a module: 118 elements, looked up every way."""
+
+    def test_it_holds_every_element(self):
+        self.assertEqual(run('use "atoms"\nsay atoms.count()'), "118")
+
+    def test_lookup_by_symbol_number_and_name(self):
+        self.assertEqual(run('use "atoms"\nsay atoms.bySymbol("Fe").name'), "Iron")
+        self.assertEqual(run('use "atoms"\nsay atoms.byNumber(79).symbol'), "Au")
+        self.assertEqual(run('use "atoms"\nsay atoms.byName("oxygen").symbol'), "O")
+
+    def test_a_missing_element_is_nothing_not_an_error(self):
+        self.assertEqual(run('use "atoms"\nsay atoms.bySymbol("Xx")'), "nothing")
+
+    def test_families_and_periods(self):
+        self.assertEqual(run('use "atoms"\nsay len(atoms.inFamily("noble"))'), "7")
+        self.assertEqual(run('use "atoms"\nsay len(atoms.inPeriod(2))'), "8")
+        self.assertEqual(run('use "atoms"\nsay len(atoms.inGroup(1))'), "7")
+
+    def test_details_are_a_report(self):
+        printed = run('use "atoms"\nsay atoms.details("Au")')
+        self.assertIn("Gold (Au)", printed)
+        self.assertIn("number: 79", printed)
+        self.assertIn("block: d", printed)
+        self.assertIn("synthetic: no", printed)
+
+    def test_the_whole_table_comes_back(self):
+        self.assertEqual(run('use "atoms"\nsay len(atoms.all())'), "118")
+
+
+class TestElementDetails(unittest.TestCase):
+    """Configuration, shells, valence and what the atom does with electrons."""
+
+    def test_iron_configuration(self):
+        self.assertEqual(run('use "atoms"\nsay atoms.configuration("Fe")'),
+                         "1s2 2s2 2p6 3s2 3p6 3d6 4s2")
+
+    def test_shells_and_valence(self):
+        self.assertEqual(run('use "atoms"\nsay len(atoms.shells("Au"))'), "6")
+        self.assertEqual(run('use "atoms"\nsay atoms.valence("Na")'), "1")
+
+    def test_tendency(self):
+        self.assertEqual(run('use "atoms"\nsay atoms.tendency("Cl")'), "gains")
+        self.assertEqual(run('use "atoms"\nsay atoms.tendency("Na")'), "loses")
+        self.assertEqual(run('use "atoms"\nsay atoms.tendency("Ne")'), "none")
+
+    def test_noble_gases_have_full_shells(self):
+        self.assertEqual(run('use "atoms"\nsay len(atoms.nobles())'), "7")
+
+    def test_details_carries_the_new_fields(self):
+        printed = run('use "atoms"\nsay atoms.details("Fe")')
+        self.assertIn("configuration:", printed)
+        self.assertIn("shells:", printed)
+        self.assertIn("electrons: loses", printed)
+
+    def test_a_missing_symbol_gives_nothing(self):
+        self.assertEqual(run('use "atoms"\nsay atoms.configuration("Xx")'), "nothing")
 
 
 if __name__ == "__main__":

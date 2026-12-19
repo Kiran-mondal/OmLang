@@ -53,7 +53,7 @@
   },
   "nulls": {
     "ok": true,
-    "output": "null"
+    "output": "nothing"
   },
   "ifchain": {
     "ok": true,

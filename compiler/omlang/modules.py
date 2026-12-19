@@ -183,6 +183,8 @@ ATLAS = {
     "clamp": _fn("atlas.clamp", lambda n, low, high: _clamp(n, low, high)),
 }
 
+from .atoms import ATOMS_MODULE
+
 MODULES = {
     # Names of OmLang's own. Python's standard library already owns "math",
     # "random", "string" and "list", so none of them are borrowed here.
@@ -194,4 +196,5 @@ MODULES = {
     "wander": TURTLE,
     "palette": PALETTE,
     "atlas": ATLAS,
+    "atoms": ATOMS_MODULE,
 }

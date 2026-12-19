@@ -212,8 +212,14 @@ def line(x1, y1, x2, y2):
     return None
 
 
-def text(value, x, y):
-    _scene.push_op("text", [str(value), _num(x), _num(y)])
+def text(value, x, y, *rest):
+    """text(value, x, y[, align[, size]]) - size defaults to 14."""
+    args = [str(value), _num(x), _num(y)]
+    if rest:
+        args.append(rest[0] if isinstance(rest[0], str) else "left")
+    if len(rest) > 1:
+        args.append(_num(rest[1]))
+    _scene.push_op("text", args)
     return None
 
 
