@@ -192,12 +192,12 @@ Modules:
 
 | Module | Contents |
 | --- | --- |
-| `math` | `pi e sqrt abs floor ceil round sin cos tan log exp pow min max percent` |
-| `random` | `random int choice shuffle` |
-| `string` | `upper lower trim split join replace contains startsWith endsWith chars` |
-| `list` | `len push pop sort reverse sum range index contains` |
-| `charts` | `bar line scatter` — a chart with axes, ticks and labels |
-| `turtle` | `forward back turn right pen_up pen_down color go line_to position heading` |
+| `reckon` | `pi e sqrt abs floor ceil round sin cos tan log exp pow min max percent` |
+| `chance` | `random int choice shuffle` |
+| `words` | `upper lower trim split join replace contains startsWith endsWith chars` |
+| `batch` | `len push pop sort reverse sum range index contains` |
+| `mural` | `bar line scatter` — a chart with axes, ticks and labels |
+| `wander` | `forward back turn right pen_up pen_down color go line_to position heading` |
 
 `chitra` and `lekha` are the older names and still resolve to `charts` and `turtle`;
 `chart` is accepted too.

@@ -23,9 +23,9 @@
   "matrixTranspose": "matrix A = [1, 2 | 3, 4]\nshow transpose(A)",
   "matrixIdentity": "show identity(2)",
   "matrixDet": "matrix A = [1, 2 | 3, 4]\nshow determinant(A)",
-  "mathModule": "use \"math\"\nshow math.sqrt(16)\nshow math.round(2.5)\nshow math.floor(2.9)\nshow math.max(1, 5, 3)",
-  "stringModule": "use \"string\"\nshow string.upper(\"om\")\nshow string.split(\"a,b\", \",\")\nshow string.contains(\"omlang\", \"lang\")\nshow string.chars(\"ab\")",
-  "listModule": "use \"list\"\nshow list.range(0, 4)\nshow list.sum([1, 2, 3])\nshow list.sort([3, 1, 2])\nshow list.index([5, 6], 6)",
-  "fromImport": "from \"math\" import sqrt, floor\nshow sqrt(81)\nshow floor(9.8)",
-  "fromImportList": "from \"list\" import range, sum\nshow range(1, 4)\nshow sum([4, 5])"
+  "mathModule": "use \"reckon\"\nshow reckon.sqrt(16)\nshow reckon.round(2.5)\nshow reckon.floor(2.9)\nshow reckon.max(1, 5, 3)",
+  "stringModule": "use \"words\"\nshow words.upper(\"om\")\nshow words.split(\"a,b\", \",\")\nshow words.contains(\"omlang\", \"lang\")\nshow words.chars(\"ab\")",
+  "listModule": "use \"batch\"\nshow batch.range(0, 4)\nshow batch.sum([1, 2, 3])\nshow batch.sort([3, 1, 2])\nshow batch.index([5, 6], 6)",
+  "fromImport": "from \"reckon\" import sqrt, floor\nshow sqrt(81)\nshow floor(9.8)",
+  "fromImportList": "from \"batch\" import range, sum\nshow range(1, 4)\nshow sum([4, 5])"
 }

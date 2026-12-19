@@ -1,5 +1,5 @@
-use "chitra"
+use "mural"
 size(200, 100)
 clear("#000000")
-chitra.bar([1, 2, 3])
+mural.bar([1, 2, 3])
 say "shapes drawn"

@@ -301,16 +301,16 @@ class TestDrawing(unittest.TestCase):
 
 class TestModules(unittest.TestCase):
     def test_math_module(self):
-        code = 'use "math"\nshow math.sqrt(16)\nshow math.round(2.5)\nshow math.floor(2.9)'
+        code = 'use "reckon"\nshow reckon.sqrt(16)\nshow reckon.round(2.5)\nshow reckon.floor(2.9)'
         self.assertEqual(run(code), "4\n3\n2")
 
     def test_string_module(self):
-        code = ('use "string"\nshow string.upper("om")\nshow string.split("a,b", ",")\n'
-                'show string.contains("omlang", "lang")')
+        code = ('use "words"\nshow words.upper("om")\nshow words.split("a,b", ",")\n'
+                'show words.contains("omlang", "lang")')
         self.assertEqual(run(code), 'OM\n["a", "b"]\ntrue')
 
     def test_list_module(self):
-        code = 'use "list"\nshow list.range(0, 4)\nshow list.sum([1, 2, 3])\nshow list.sort([3, 1, 2])'
+        code = 'use "batch"\nshow batch.range(0, 4)\nshow batch.sum([1, 2, 3])\nshow batch.sort([3, 1, 2])'
         self.assertEqual(run(code), "[0, 1, 2, 3]\n6\n[1, 2, 3]")
 
     def test_unknown_module(self):
@@ -319,7 +319,7 @@ class TestModules(unittest.TestCase):
         self.assertIn("Unknown module 'nope'", str(caught.exception))
 
     def test_module_name_is_defined_for_the_checker(self):
-        self.assertEqual(run('use "math"\nshow math.pi > 3'), "true")
+        self.assertEqual(run('use "reckon"\nshow reckon.pi > 3'), "true")
 
     def test_user_module_from_disk(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -337,12 +337,12 @@ class TestModules(unittest.TestCase):
 
 class TestModuleLoading(unittest.TestCase):
     def test_from_import(self):
-        code = 'from "math" import sqrt, pi\nshow sqrt(81)\nshow pi > 3'
+        code = 'from "reckon" import sqrt, pi\nshow sqrt(81)\nshow pi > 3'
         self.assertEqual(run(code), "9\ntrue")
 
     def test_from_import_unknown_name(self):
         with self.assertRaises(OmLangError) as caught:
-            run('from "math" import nope')
+            run('from "reckon" import nope')
         self.assertIn("has no name 'nope'", str(caught.exception))
 
     def test_module_is_loaded_once(self):
@@ -401,12 +401,12 @@ class TestLargePrograms(unittest.TestCase):
 
 class TestCharts(unittest.TestCase):
     def test_bar_draws_rectangles(self):
-        _, drawn = run_with_scene('use "chart"\nchart.bar([3, 7, 2])')
+        _, drawn = run_with_scene('use "mural"\nmural.bar([3, 7, 2])')
         rects = [op for op in drawn["ops"] if op["op"] == "rect"]
         self.assertEqual(len(rects), 3)
 
     def test_line_draws_a_polyline(self):
-        _, drawn = run_with_scene('use "chart"\nchart.line([1, 4, 2, 8])')
+        _, drawn = run_with_scene('use "mural"\nmural.line([1, 4, 2, 8])')
         ops = drawn["ops"]
         # the axes and ticks come first; the series is drawn after the last colour change
         last_colour = max(i for i, op in enumerate(ops) if op["op"] == "color")
@@ -414,41 +414,41 @@ class TestCharts(unittest.TestCase):
         self.assertEqual(len(segments), 3)
 
     def test_scatter_draws_dots(self):
-        _, drawn = run_with_scene('use "chart"\nchart.scatter([1, 2], [5, 2])')
+        _, drawn = run_with_scene('use "mural"\nmural.scatter([1, 2], [5, 2])')
         dots = [op for op in drawn["ops"] if op["op"] == "circle"]
         self.assertEqual(len(dots), 2)
 
     def test_axis_labels_are_right_aligned(self):
-        _, drawn = run_with_scene('use "chart"\nchart.bar([1, 2])')
+        _, drawn = run_with_scene('use "mural"\nmural.bar([1, 2])')
         labels = [op for op in drawn["ops"] if op["op"] == "text"]
         self.assertTrue(labels)
         self.assertTrue(all(len(op["args"]) == 4 and op["args"][3] == "right" for op in labels))
 
     def test_empty_data_draws_nothing(self):
-        _, drawn = run_with_scene('use "chart"\nchart.bar([])')
+        _, drawn = run_with_scene('use "mural"\nmural.bar([])')
         self.assertEqual(drawn["ops"], [])
 
 
 class TestTurtle(unittest.TestCase):
     def test_forward_draws_a_line(self):
-        _, drawn = run_with_scene('use "turtle"\nturtle.forward(50)')
+        _, drawn = run_with_scene('use "wander"\nwander.forward(50)')
         lines = [op for op in drawn["ops"] if op["op"] == "line"]
         self.assertEqual(len(lines), 1)
         self.assertEqual(lines[0]["args"][1], lines[0]["args"][3])   # straight right: y unchanged
         self.assertGreater(lines[0]["args"][2], lines[0]["args"][0]) # and x grows
 
     def test_turn_changes_direction(self):
-        _, drawn = run_with_scene('use "turtle"\nturtle.turn(90)\nturtle.forward(50)')
+        _, drawn = run_with_scene('use "wander"\nwander.turn(90)\nwander.forward(50)')
         line = [op for op in drawn["ops"] if op["op"] == "line"][0]["args"]
         self.assertAlmostEqual(line[0], line[2], places=1)            # no horizontal move
         self.assertLess(line[3], line[1])                             # moved up
 
     def test_pen_up_draws_nothing(self):
-        _, drawn = run_with_scene('use "turtle"\nturtle.pen_up()\nturtle.forward(50)')
+        _, drawn = run_with_scene('use "wander"\nwander.pen_up()\nwander.forward(50)')
         self.assertEqual([op for op in drawn["ops"] if op["op"] == "line"], [])
 
     def test_position_and_heading(self):
-        printed, _ = run_with_scene('use "turtle"\nturtle.forward(10)\nshow turtle.heading()')
+        printed, _ = run_with_scene('use "wander"\nwander.forward(10)\nshow wander.heading()')
         self.assertEqual(printed, "0")
 
 
@@ -589,15 +589,15 @@ class TestNoParentheses(unittest.TestCase):
 
 class TestOwnModuleNames(unittest.TestCase):
     def test_chitra_draws_a_bar_chart(self):
-        _, drawn = run_with_scene('use "chitra"\nchitra.bar([1, 2, 3])')
+        _, drawn = run_with_scene('use "mural"\nmural.bar([1, 2, 3])')
         self.assertEqual(len([op for op in drawn["ops"] if op["op"] == "rect"]), 3)
 
     def test_lekha_draws_a_line(self):
-        _, drawn = run_with_scene('use "lekha"\nlekha.forward(50)')
+        _, drawn = run_with_scene('use "wander"\nwander.forward(50)')
         self.assertEqual(len([op for op in drawn["ops"] if op["op"] == "line"]), 1)
 
     def test_the_old_aliases_still_work(self):
-        _, drawn = run_with_scene('use "chart"\nchart.bar([1, 2])')
+        _, drawn = run_with_scene('use "mural"\nmural.bar([1, 2])')
         self.assertEqual(len([op for op in drawn["ops"] if op["op"] == "rect"]), 2)
 
 
@@ -631,19 +631,19 @@ class TestDecimalsAndArithmetic(unittest.TestCase):
         self.assertEqual(run("show fixed(7, 3)"), "7.000")
 
     def test_round_takes_a_place_count(self):
-        self.assertEqual(run('use "math"\nshow math.round(3.14159, 2)'), "3.14")
+        self.assertEqual(run('use "reckon"\nshow reckon.round(3.14159, 2)'), "3.14")
 
     def test_round_without_places_is_whole(self):
-        self.assertEqual(run('use "math"\nshow math.round(7 / 2)'), "4")
+        self.assertEqual(run('use "reckon"\nshow reckon.round(7 / 2)'), "4")
 
     def test_percent(self):
-        self.assertEqual(run('use "math"\nshow math.percent(45, 200)'), "22.5")
+        self.assertEqual(run('use "reckon"\nshow reckon.percent(45, 200)'), "22.5")
 
     def test_the_four_operations_and_modulo(self):
         self.assertEqual(run("show 2 + 3 * 4 - 6 / 2\nshow 10 % 4"), "11\n2")
 
     def test_line_to_draws_a_line(self):
-        _, drawn = run_with_scene('use "lekha"\nlekha.go(10, 10)\nlekha.line_to(60, 40)')
+        _, drawn = run_with_scene('use "wander"\nwander.go(10, 10)\nwander.line_to(60, 40)')
         lines = [op for op in drawn["ops"] if op["op"] == "line"]
         self.assertEqual(len(lines), 1)
         self.assertEqual(lines[0]["args"], [10.0, 10.0, 60, 40])
@@ -969,7 +969,7 @@ class TestSelfHostedTurtle(unittest.TestCase):
         original = (root / "selfhost" / "program.om").read_text(encoding="utf-8")
         try:
             (root / "selfhost" / "program.om").write_text(
-                (root / "selfhost" / "turtle.om").read_text(encoding="utf-8"),
+                (root / "selfhost" / "wander.om").read_text(encoding="utf-8"),
                 encoding="utf-8",
             )
             mini = (root / "selfhost" / "mini.om").read_text(encoding="utf-8")

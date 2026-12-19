@@ -729,7 +729,7 @@ craft compile statements, code {
       // the addresses of its functions are addresses in this program. Running
       // it in a separate list would leave every call pointing at the wrong
       // place.
-      when node.path != "math" {
+      when node.path != "reckon" {
         text = read(node.path + ".om")
         moduleStatements = parseStatements(tokenize(text), [0], false)
         code = compile(moduleStatements, code)

@@ -23,7 +23,7 @@ omlang run examples/hello.om
 cd compiler
 python3 -m omlang run examples/hello.om
 python3 -m omlang compile examples/hello.om     # print the bytecode
-python3 -m omlang render examples/drawing.om -o chart.svg
+python3 -m omlang render examples/drawing.om -o mural.svg
 python3 -m omlang version
 ```
 
@@ -104,20 +104,20 @@ total = reduce(func (a, b) { return a + b }, nums, 0)
 ## Modules
 
 ```omlang
-use "math"
-show math.sqrt(16)      // 4
-show math.pi
+use "reckon"
+show reckon.sqrt(16)      // 4
+show reckon.pi
 
-use "string"
-show string.upper("omlang")
-show string.split("a,b", ",")
+use "words"
+show words.upper("omlang")
+show words.split("a,b", ",")
 
-use "list"
-show list.range(0, 4)   // [0, 1, 2, 3]
-show list.sum([1, 2, 3])
+use "batch"
+show batch.range(0, 4)   // [0, 1, 2, 3]
+show batch.sum([1, 2, 3])
 ```
 
-A module is a plain record of values, so `math.sqrt` is ordinary member access
+A module is a plain record of values, so `reckon.sqrt` is ordinary member access
 and the language needed no new expression syntax.
 
 ```omlang
@@ -147,12 +147,12 @@ show helpers.greeting     // hello
 
 | Module | Contents |
 | --- | --- |
-| `math` | `pi`, `e`, `sqrt`, `abs`, `floor`, `ceil`, `round`, `sin`, `cos`, `tan`, `log`, `exp`, `pow`, `min`, `max` |
-| `random` | `random`, `int`, `choice`, `shuffle` |
-| `string` | `upper`, `lower`, `trim`, `split`, `join`, `replace`, `contains`, `startsWith`, `endsWith`, `chars` |
-| `list` | `len`, `push`, `pop`, `sort`, `reverse`, `sum`, `range`, `index`, `contains` |
-| `charts` | `bar`, `line`, `scatter` — draw axes, ticks and labels, then the data |
-| `turtle` | `forward`, `back`, `turn`, `right`, `pen_up`, `pen_down`, `color`, `go`, `position`, `heading` |
+| `reckon` | `pi`, `e`, `sqrt`, `abs`, `floor`, `ceil`, `round`, `sin`, `cos`, `tan`, `log`, `exp`, `pow`, `min`, `max` |
+| `chance` | `random`, `int`, `choice`, `shuffle` |
+| `words` | `upper`, `lower`, `trim`, `split`, `join`, `replace`, `contains`, `startsWith`, `endsWith`, `chars` |
+| `batch` | `len`, `push`, `pop`, `sort`, `reverse`, `sum`, `range`, `index`, `contains` |
+| `mural` | `bar`, `line`, `scatter` — draw axes, ticks and labels, then the data |
+| `wander` | `forward`, `back`, `turn`, `right`, `pen_up`, `pen_down`, `color`, `go`, `position`, `heading` |
 
 In the browser IDE, `use "name"` resolves to another open tab with that name,
 so a program and its modules can live side by side in the editor.
@@ -172,18 +172,18 @@ values and draws rectangles, lines or dots; the turtle keeps a position and a he
 a line per step.
 
 ```omlang
-use "charts"
+use "mural"
 size(360, 240)
 clear("#0d1117")
-charts.bar([3, 7, 2, 9])
+mural.bar([3, 7, 2, 9])
 ```
 
 ```omlang
-use "turtle"
+use "wander"
 size(300, 300)
-turtle.forward(120)
-turtle.turn(90)
-turtle.forward(80)
+wander.forward(120)
+wander.turn(90)
+wander.forward(80)
 ```
 
 The JavaScript engine implements the same arithmetic, and a test compares the
@@ -234,7 +234,7 @@ line(10, 180, 300, 180)
 ```
 
 ```bash
-python3 -m omlang render examples/drawing.om -o chart.svg
+python3 -m omlang render examples/drawing.om -o mural.svg
 ```
 
 From Python, `run_with_scene(source)` returns `(printed output, scene)`.

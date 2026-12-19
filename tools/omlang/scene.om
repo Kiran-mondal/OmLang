@@ -1,6 +1,6 @@
 // A night lake, drawn with nothing but rectangles, circles and lines.
 // tools/render-assets.sh turns it into public/omlang-scene.svg.
-bring "math"
+bring "reckon"
 
 size(520, 520)
 
@@ -44,7 +44,7 @@ circle(392, 88, 32)
 // Mountains: a column at a time, so the ridge can bend.
 x = 0
 loop x < 520 {
-  ridge = 300 - abs(math.sin(x * 0.011) * 90) - abs(math.sin(x * 0.037) * 26)
+  ridge = 300 - abs(reckon.sin(x * 0.011) * 90) - abs(reckon.sin(x * 0.037) * 26)
   color("#0a0f1e")
   rect(x, ridge, 2, 300 - ridge)
   x = x + 2
@@ -57,7 +57,7 @@ rect(0, 300, 520, 220)
 // The moon's reflection: short lines that fade as they go down.
 r = 0
 loop r < 26 {
-  wobble = math.sin(r * 0.9) * 14
+  wobble = reckon.sin(r * 0.9) * 14
   color("#5a6ba8")
   rect(392 - 30 + wobble, 306 + r * 8, 60 - r, 3)
   r = r + 1
