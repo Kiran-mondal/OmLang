@@ -1,12 +1,12 @@
-bring "math"
-bring "string"
-bring "list"
+bring "reckon"
+bring "words"
+bring "batch"
 
-say math.sqrt(144)
-say math.round(2.5)
+say reckon.sqrt(144)
+say reckon.round(2.5)
 
-say string.upper("omlang")
-say string.split("a,b,c", ",")
+say words.upper("omlang")
+say words.split("a,b,c", ",")
 
-say list.range(1, 5)
-say list.sum([10, 20, 30])
+say batch.range(1, 5)
+say batch.sum([10, 20, 30])

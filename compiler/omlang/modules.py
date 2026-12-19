@@ -124,17 +124,12 @@ LIST = {
 }
 
 MODULES = {
-    "math": MATH,
-    # OmLang's own names; "chart" and "turtle" stay as aliases so older
-    # programs keep running.
-    # English names are the ones to teach; the old names still resolve.
-    "charts": CHART,
-    "turtle": TURTLE,
-    "chitra": CHART,
-    "lekha": TURTLE,
-    "chart": CHART,
-    "turtle": TURTLE,
-    "random": RANDOM,
-    "string": STRING,
-    "list": LIST,
+    # Names of OmLang's own. Python's standard library already owns "math",
+    # "random", "string" and "list", so none of them are borrowed here.
+    "reckon": MATH,
+    "chance": RANDOM,
+    "words": STRING,
+    "batch": LIST,
+    "mural": CHART,
+    "wander": TURTLE,
 }

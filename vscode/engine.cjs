@@ -16,7 +16,7 @@ var __copyProps = (to, from, except, desc) => {
 };
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
-// lib/omlang/Engine.js
+// ../lib/omlang/Engine.js
 var Engine_exports = {};
 __export(Engine_exports, {
   checkSource: () => checkSource,
@@ -26,7 +26,7 @@ __export(Engine_exports, {
 });
 module.exports = __toCommonJS(Engine_exports);
 
-// lib/omlang/Errors.js
+// ../lib/omlang/Errors.js
 var OmlangError = class extends Error {
   /**
    * @param {string} message
@@ -44,7 +44,7 @@ var OmlangError = class extends Error {
   }
 };
 
-// lib/omlang/Lexer.js
+// ../lib/omlang/Lexer.js
 var KEYWORDS = /* @__PURE__ */ new Set([
   "show",
   "if",
@@ -75,6 +75,7 @@ var KEYWORDS = /* @__PURE__ */ new Set([
   "break",
   "continue",
   "say",
+  "ask",
   "when",
   "elsewhen",
   "loop",
@@ -228,7 +229,7 @@ function tokenize(source) {
   return tokens;
 }
 
-// lib/omlang/Parser.js
+// ../lib/omlang/Parser.js
 function parse(tokens) {
   return new Parser(tokens).parseProgram();
 }
@@ -290,6 +291,8 @@ var Parser = class {
       switch (token.value) {
         case "show":
           return this.parseShow();
+        case "ask":
+          return this.parseAsk();
         case "say":
           return this.parseShow();
         case "if":
@@ -347,6 +350,16 @@ var Parser = class {
       }
     }
     return this.parseAssignmentOrExpression();
+  }
+  parseAsk() {
+    const token = this.next();
+    let prompt = null;
+    if (this.peek().type === "STRING") {
+      prompt = this.next().value;
+      this.eat("PUNCT", ",");
+    }
+    const nameToken = this.expect("IDENT", void 0, "Expected a name after 'ask'");
+    return { type: "Ask", name: nameToken.value, prompt, token };
   }
   parseShow() {
     const token = this.next();
@@ -741,7 +754,7 @@ var Parser = class {
   }
 };
 
-// lib/omlang/Values.js
+// ../lib/omlang/Values.js
 var MATRIX_MARK = "__omlangMatrix__";
 var BUILTIN = /* @__PURE__ */ Symbol("builtin");
 var isMatrix = (value) => Array.isArray(value) && value[MATRIX_MARK] === true;
@@ -760,7 +773,7 @@ function sameShape(a, b) {
   return ar === br && ac === bc;
 }
 
-// lib/omlang/Scene.js
+// ../lib/omlang/Scene.js
 var DEFAULT_WIDTH = 480;
 var DEFAULT_HEIGHT = 320;
 var active = null;
@@ -782,7 +795,7 @@ function resetScene() {
   return active;
 }
 
-// lib/omlang/StandardLibrary.js
+// ../lib/omlang/StandardLibrary.js
 var markMatrix = (rows) => makeMatrix(rows);
 var std = {
   len: (item) => {
@@ -923,6 +936,14 @@ var std = {
   max: (...args) => Math.max(...args),
   min: (...args) => Math.min(...args),
   random: () => Math.random(),
+  number: (value) => {
+    if (typeof value === "number") return value;
+    if (typeof value === "boolean") return value ? 1 : 0;
+    const text = String(value).trim();
+    if (!text) return null;
+    const parsed = Number(text);
+    return Number.isNaN(parsed) ? null : parsed;
+  },
   sqrt: (n) => Math.sqrt(n),
   // --- matrix helpers ---
   transpose: (matrix) => {
@@ -1044,7 +1065,7 @@ var std = {
   sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 };
 
-// lib/omlang/Charts.js
+// ../lib/omlang/Charts.js
 var DEFAULT_INK = "#58a6ff";
 var AXIS_INK = "#8b949e";
 var MARGIN_LEFT = 44;
@@ -1162,7 +1183,7 @@ var CHART = {
   scatter: fn("chart.scatter", scatter)
 };
 
-// lib/omlang/Turtle.js
+// ../lib/omlang/Turtle.js
 var DEFAULT_INK2 = "#58a6ff";
 var START_OFFSET = 24;
 var state = {
@@ -1272,7 +1293,7 @@ var TURTLE = {
   heading: fn2("turtle.heading", heading)
 };
 
-// lib/omlang/Modules.js
+// ../lib/omlang/Modules.js
 var fn3 = (name, call) => ({ [BUILTIN]: true, name, fn: call });
 var isNum2 = (value) => typeof value === "number" && Number.isFinite(value);
 var roundHalfUp = (value, places = null) => {
@@ -1368,14 +1389,13 @@ var LIST = {
   contains: fn3("list.contains", (items, value) => Array.isArray(items) ? items.includes(value) : false)
 };
 var MODULES = {
-  math: MATH,
-  random: RANDOM,
-  string: STRING,
-  list: LIST,
-  chitra: CHART,
-  lekha: TURTLE,
-  chart: CHART,
-  turtle: TURTLE
+  // OmLang's own names, none of them borrowed from another language.
+  reckon: MATH,
+  chance: RANDOM,
+  words: STRING,
+  batch: LIST,
+  mural: CHART,
+  wander: TURTLE
 };
 function resolveModule(path) {
   const base = String(path).replace(/\\/g, "/").split("/").pop();
@@ -1387,7 +1407,7 @@ function moduleName(path) {
   return base.endsWith(".om") ? base.slice(0, -3) : base;
 }
 
-// lib/omlang/Interpreter.js
+// ../lib/omlang/Interpreter.js
 var MAX_STEPS = 1e6;
 var MAX_CALL_DEPTH = 200;
 var MAX_OUTPUT_LINES = 5e3;
@@ -1491,6 +1511,8 @@ var Interpreter = class {
     this.depth = 0;
     this.globals = new Environment(null);
     this.options = options;
+    this.stdin = Array.isArray(options.stdin) ? options.stdin : [];
+    this.stdinAt = 0;
   }
   loadModule(path) {
     const name = moduleName(path);
@@ -1520,6 +1542,24 @@ var Interpreter = class {
   }
   execStatement(node, env) {
     switch (node.type) {
+      case "Ask": {
+        const promptText = node.prompt ? String(node.prompt) : "";
+        const lines = this.stdin || [];
+        if (this.stdinAt >= lines.length) {
+          const needed = new OmlangError(
+            promptText || "input",
+            node.token,
+            "Input"
+          );
+          needed.needsInput = true;
+          needed.prompt = promptText;
+          needed.consumed = this.stdinAt;
+          throw needed;
+        }
+        env.define(node.name, lines[this.stdinAt]);
+        this.stdinAt += 1;
+        return;
+      }
       case "Show": {
         const value = this.evalExpr(node.expr, env);
         if (this.output.length >= MAX_OUTPUT_LINES) {
@@ -1978,7 +2018,7 @@ var Interpreter = class {
   }
 };
 
-// lib/omlang/Checker.js
+// ../lib/omlang/Checker.js
 var BUILTIN_NAMES = new Set(Object.keys(std).concat(["map", "filter", "reduce"]));
 function check(program) {
   const checker = new Checker();
@@ -2035,6 +2075,9 @@ var Checker = class {
       switch (node.type) {
         case "Assign":
           if (node.target.type === "Var") scope.add(node.target.name);
+          break;
+        case "Ask":
+          scope.add(node.name);
           break;
         case "MultiAssign":
           for (const target of node.targets) {
@@ -2222,7 +2265,7 @@ var Checker = class {
   }
 };
 
-// lib/omlang/Engine.js
+// ../lib/omlang/Engine.js
 function createModuleLoader(resolve) {
   const cache = /* @__PURE__ */ new Map();
   const loading = [];
@@ -2258,6 +2301,15 @@ function runOmLang(code, options = {}) {
     return { success: true, result, scene: currentScene() };
   } catch (error) {
     if (error instanceof OmlangError) {
+      if (error.needsInput) {
+        return {
+          success: false,
+          needsInput: true,
+          prompt: error.prompt || "",
+          consumed: error.consumed || 0,
+          scene: currentScene()
+        };
+      }
       return { success: false, error: error.message, scene: currentScene() };
     }
     if (error instanceof RangeError) {

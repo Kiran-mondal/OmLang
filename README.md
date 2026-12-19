@@ -76,7 +76,7 @@ deliberate: the extension is the official way to use the language.
 `and`, `or`, `not` are the only keywords shared with another language.
 
 ```omlang
-use "math"
+use "reckon"
 
 grid M = [1, 2 | 3, 4]
 say determinant(M)          // -2
@@ -88,7 +88,7 @@ ask "How old?", age
 say "next year: " + (number(age) + 1)
 
 when 3 > 2 {
-  say math.sqrt(16)
+  say reckon.sqrt(16)
 }
 ```
 

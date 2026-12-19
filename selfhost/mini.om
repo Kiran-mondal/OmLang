@@ -6,7 +6,7 @@
 // repeat loops. It is not the whole language yet; the roadmap lists what is
 // missing.
 
-use "math"
+use "reckon"
 
 // ---------------------------------------------------------------- lexer
 
@@ -453,14 +453,14 @@ craft parseStatements tokens, pos, stopAtBrace {
         kind: "each", name: nameToken.text, list: source, body: body
       })
     } elsewhen token.kind == "name" and aheadIsSign(tokens, pos, 1, ".") and aheadIsName(tokens, pos, 2) and aheadIsSign(tokens, pos, 3, "(") {
-      // module.call(...) as a statement: lekha.go(1, 2)
+      // module.call(...) as a statement: pen.go(1, 2)
       statements = append(statements, record { kind: "expr", expr: parseExpression(tokens, pos) })
     } elsewhen token.kind == "name" and nextIsSign(tokens, pos, "(") {
       statements = append(statements, record { kind: "expr", expr: parseExpression(tokens, pos) })
     } elsewhen token.kind == "name" {
       pos[0] = pos[0] + 1
       when isSign(tokens, pos, ".") {
-        // A member call on its own line: lekha.go(1, 2). Step back onto the
+        // A member call on its own line: pen.go(1, 2). Step back onto the
         // name and let the expression parser take the whole thing.
         pos[0] = pos[0] - 1
         statements = append(statements, record { kind: "expr", expr: parseExpression(tokens, pos) })
@@ -649,7 +649,7 @@ craft evaluateExpr node, vars {
 // library at all.
 
 canvas = record { width: 400, height: 300, ink: "#e6edf3", ops: [] }
-turtle = record { x: 200, y: 150, heading: 0, down: true }
+pen = record { x: 200, y: 150, heading: 0, down: true }
 
 craft rememberOp op, args {
   canvas.ops = append(canvas.ops, record { op: op, args: args })
@@ -658,21 +658,21 @@ craft rememberOp op, args {
 // The turtle: a position, a heading, and a pen. Every move that happens with
 // the pen down becomes a line in the same scene the shapes use.
 craft turtleMove nx, ny {
-  when turtle.down {
-    rememberOp("line", [turtle.x, turtle.y, nx, ny, canvas.ink])
+  when pen.down {
+    rememberOp("line", [pen.x, pen.y, nx, ny, canvas.ink])
   }
-  turtle.x = nx
-  turtle.y = ny
+  pen.x = nx
+  pen.y = ny
 }
 
 craft turtleForward n {
-  radians = turtle.heading * math.pi / 180
-  turtleMove(turtle.x + n * math.cos(radians), turtle.y + n * math.sin(radians))
+  radians = pen.heading * reckon.pi / 180
+  turtleMove(pen.x + n * reckon.cos(radians), pen.y + n * reckon.sin(radians))
 }
 
 craft turtleGo nx, ny {
-  turtle.x = nx
-  turtle.y = ny
+  pen.x = nx
+  pen.y = ny
 }
 
 craft chartBar values {
@@ -800,19 +800,19 @@ craft applyBuiltin name, args {
     give nothing
   }
   when name == "turn" {
-    turtle.heading = turtle.heading + args[0]
+    pen.heading = pen.heading + args[0]
     give nothing
   }
   when name == "right" {
-    turtle.heading = turtle.heading - args[0]
+    pen.heading = pen.heading - args[0]
     give nothing
   }
   when name == "pen_up" {
-    turtle.down = false
+    pen.down = false
     give nothing
   }
   when name == "pen_down" {
-    turtle.down = true
+    pen.down = true
     give nothing
   }
   when name == "bar" {
@@ -869,13 +869,13 @@ craft applyBuiltin name, args {
     give fixed(args[0], args[1])
   }
   when name == "sin" {
-    give math.sin(args[0])
+    give reckon.sin(args[0])
   }
   when name == "cos" {
-    give math.cos(args[0])
+    give reckon.cos(args[0])
   }
   when name == "pi" {
-    give math.pi
+    give reckon.pi
   }
   fling "unknown function '" + name + "'"
 }
@@ -1013,8 +1013,8 @@ craft run statements, vars, signal {
       vars = remember(vars, node.name, built)
     } elsewhen node.kind == "bring" {
       // A module is another file, run in this scope. The maths names are
-      // already builtins, so bring "math" needs no file.
-      when node.path != "math" and node.path != "turtle" and node.path != "charts" and node.path != "lekha" and node.path != "chitra" {
+      // already builtins, so bring "reckon" needs no file.
+      when node.path != "reckon" and node.path != "wander" and node.path != "mural" and node.path != "chance" and node.path != "words" and node.path != "batch" {
         loaded = parseStatements(tokenize(read(node.path + ".om")), [0], false)
         outcome = run(loaded, vars, signal)
         vars = outcome.vars
