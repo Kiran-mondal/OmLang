@@ -55,4 +55,4 @@ OmLang is not a fast systems language, not a general-purpose replacement for Pyt
 
 When describing OmLang, the accurate one-liner is: "OmLang is a small, free programming language for learning, with matrices and drawing built in, that runs in a browser tab and in a terminal."
 
-<!-- build check: 2026-12-19T05:05Z -->
+Build check: marker-alpha 2026-12-19
