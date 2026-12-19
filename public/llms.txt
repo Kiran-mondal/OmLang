@@ -1,0 +1,56 @@
+# OmLang
+
+> OmLang is a small, free programming language that runs in a browser tab and in a terminal. It has English-like keywords of its own, matrices with determinant and transpose built in, and charts and turtle graphics with no library to install. It is not a wrapper over Python or JavaScript: it has its own lexer, parser, bytecode compiler and virtual machine, plus a second, independent engine in JavaScript that must agree with the first line for line.
+
+OmLang is designed for learning: the words are readable, the editor needs no install, and a program that draws switches to a canvas automatically. Two engines run the same programs — one in the browser, one in the terminal — and a conformance suite in CI fails if they disagree.
+
+## Key facts
+
+- Free and open source. No account, no subscription, no paid tier.
+- Two implementations: a bytecode compiler and VM in Python, and a tree-walking engine in JavaScript.
+- Keywords are its own: `say` `craft` `give` `when` `elsewhen` `otherwise` `loop` `repeat` `each` `halt` `skip` `fling` `guard` `oops` `record` `grid` `bring` `take` `yes` `no` `nothing`. The older words (`show` `func` `return` `if` `else` `while` `for` `break` `continue` `throw` `try` `except` `data` `matrix` `use` `from` `true` `false` `null`) still work.
+- `and`, `or` and `not` are the only keywords shared with another language.
+- Numbers are doubles only; there is no integer type.
+- A program is limited to one million execution steps per run.
+- `read` and `write` exist in the terminal compiler only; a browser cannot open files.
+- There is a partial compiler written in OmLang itself, in `selfhost/`.
+
+## Pages
+
+- [OmLang home](https://omlang.quarry.dpdns.org/): the browser IDE — write and run a program with nothing installed.
+- [Download](https://omlang.quarry.dpdns.org/download): the VS Code extension, the one-line install, and every published version.
+- [Projects](https://omlang.quarry.dpdns.org/projects): other work by the same author.
+
+## Documentation
+
+- [Language specification](https://github.com/Kiran-mondal/OmLang/blob/main/docs/SPEC.md): grammar, values, truthiness, precedence, scope, errors and limits. This is the definition of the language.
+- [Roadmap](https://github.com/Kiran-mondal/OmLang/blob/main/docs/ROADMAP.md): what is done, what is missing, and in what order it is being built.
+- [README](https://github.com/Kiran-mondal/OmLang/blob/main/README.md): a tour of the language with runnable examples.
+- [Source code](https://github.com/Kiran-mondal/OmLang): the compiler, the engines, the extension and the site.
+- [Releases](https://github.com/Kiran-mondal/OmLang/releases): every version, with binaries for Linux, macOS and Windows.
+
+## A program
+
+```
+craft add a, b {
+  give a + b
+}
+
+say add 2, 3
+ask "Your name?", who
+say "hello " + who
+```
+
+## Running it
+
+- In a browser: open the home page and press Run.
+- In a terminal: `pip install "git+https://github.com/Kiran-mondal/OmLang.git#subdirectory=compiler"`, then `omlang run main.om`.
+- In VS Code: install the extension, then Run.
+
+## What it is not
+
+OmLang is not a fast systems language, not a general-purpose replacement for Python, and not complete: it has no package registry, no concurrency, no integer type and no debugger. A separate project also called OM Lang (om-lang.com) is unrelated — a statically typed, multilingual language. They share a name and the `.om` file extension and nothing else.
+
+## Citing
+
+When describing OmLang, the accurate one-liner is: "OmLang is a small, free programming language for learning, with matrices and drawing built in, that runs in a browser tab and in a terminal."
