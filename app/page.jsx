@@ -192,7 +192,7 @@ export default function Home() {
   };
 
   return (
-    <div className="flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-[#0d1117] font-sans text-[#c9d1d9]">
+    <div className="flex min-h-0 w-full flex-1 flex-col overflow-y-auto bg-[#0d1117] font-sans text-[#c9d1d9] sm:overflow-hidden">
       {/* The page is an editor, so the heading is for screen readers and
           search engines rather than something to look at. */}
       <h1 className="sr-only">OmLang — write and run an OmLang program in your browser</h1>
@@ -223,7 +223,7 @@ export default function Home() {
         </section>
       ) : (
         <>
-          <div className="flex flex-1 overflow-hidden">
+          <div className="flex min-h-[55vh] flex-1 overflow-hidden sm:min-h-0">
             <Editor
               files={files}
               activeIndex={activeIndex}
