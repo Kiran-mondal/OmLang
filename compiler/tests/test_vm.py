@@ -920,5 +920,41 @@ class TestSelfHostedDrawing(unittest.TestCase):
         self.assertIn('>hi</text>', drawn)
 
 
+class TestAskAndNumber(unittest.TestCase):
+    """Input from a person, and text turned into a number on purpose."""
+
+    def _run_with_input(self, source, text):
+        import io as _io
+        from omlang import compile_source
+        from omlang.vm import VM
+
+        return VM(stdin=_io.StringIO(text)).run(compile_source(source))
+
+    def test_ask_reads_a_line(self):
+        out = self._run_with_input('ask name\nsay "hello " + name\n', "Kiran\n")
+        self.assertEqual(out.strip(), "hello Kiran")
+
+    def test_ask_takes_a_prompt(self):
+        out = self._run_with_input('ask "age?", n\nsay n\n', "21\n")
+        self.assertEqual(out.strip(), "21")
+
+    def test_ask_reports_the_end_of_input(self):
+        with self.assertRaises(OmLangError) as caught:
+            self._run_with_input('ask name\nsay name\n', "")
+        self.assertIn("input ended", str(caught.exception))
+
+    def test_number_parses_text(self):
+        self.assertEqual(run("say number(\"42\") + 1"), "43")
+        self.assertEqual(run("say number(\"3.5\") * 2"), "7")
+        self.assertEqual(run("say number(\" -7 \")"), "-7")
+        self.assertEqual(run("say number(\"abc\")"), "null")
+        self.assertEqual(run("say number(5) + 1"), "6")
+
+    def test_number_makes_the_join_a_choice(self):
+        # "+" still joins text; number() is how you say you meant a number
+        self.assertEqual(run('say "42" + 1'), "421")
+        self.assertEqual(run('say number("42") + 1'), "43")
+
+
 if __name__ == "__main__":
     unittest.main()

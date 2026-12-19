@@ -108,6 +108,13 @@ or
   decides the answer.
 - `+` adds numbers, joins strings, and adds matrices element-wise. Mixing a
   number with a string is an error; use `fixed` or `+` on two strings.
+- `number(text)` turns text into a number: `"42"` becomes 42, `"3.5"` becomes
+  3.5, and text that is not a number becomes `nothing`. This is how a program
+  says it meant a number; `+` alone will always join.
+- `ask` reads one line from the terminal and stores it as **text**. A program
+  that wants a number back has to call `number()` on it. In the browser the
+  line comes from a prompt box; with no one to ask, `ask` fails with a clear
+  message instead of hanging.
 - `*` multiplies numbers; on matrices it is the matrix product; a number times a
   matrix scales it.
 - `/` is always fractional. Division by zero gives `Infinity`, not an error.
@@ -119,6 +126,8 @@ or
 
 ```
 show expr                       // print one value
+ask name                        // read a line of text into name
+ask "prompt", name              // show a prompt first
 name = expr
 a, b = expr1, expr2
 matrix M = [...]                // a grid, not a list
@@ -175,6 +184,7 @@ message for an undefined name suggests the nearest known name when it is close.
 
 Global functions:
 `len append pop sort reverse join split upper lower replace sqrt floor ceil abs
+number
 max min pow random now copy fixed size clear color rect circle line text
 transpose identity determinant`
 

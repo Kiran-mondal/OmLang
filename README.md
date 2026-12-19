@@ -119,6 +119,9 @@ craft add a, b {          // a function
 
 say add 2, 3              // print
 
+ask "Your name?", who     // read a line from the person
+say "hello " + who
+
 when add(1, 1) == 2 {     // if
   say "two"
 } elsewhen add(1, 1) == 3 {   // else if
