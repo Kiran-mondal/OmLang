@@ -501,7 +501,10 @@ craft parseStatements tokens, pos, stopAtBrace {
       pos[0] = pos[0] + 1
       pathToken = peek(tokens, pos)
       pos[0] = pos[0] + 1
-      statements = append(statements, record { kind: "bring", path: pathToken.text })
+      // use gives a namespace, bring merges the names into this scope
+      statements = append(statements, record {
+        kind: "bring", path: pathToken.text, mode: token.text
+      })
     } elsewhen token.kind == "name" and (token.text == "loop" or token.text == "while") {
       pos[0] = pos[0] + 1
       condition = parseExpression(tokens, pos)

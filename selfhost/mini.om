@@ -226,6 +226,13 @@ craft evaluateExpr node, vars {
   }
   when node.kind == "member" {
     target = evaluateExpr(node.object, vars)
+    // a namespace is a list of name/value entries: look the field up
+    when type(target) == "list" and len(target) > 0 {
+      last = target[len(target) - 1]
+      when type(last) == "record" and type(last.name) == "string" {
+        give namespaceValue(target, node.field)
+      }
+    }
     give target[node.field]
   }
   when node.kind == "call" {
@@ -752,6 +759,18 @@ craft isTrue value {
   give true
 }
 
+craft namespaceValue entries, key {
+  i = len(entries) - 1
+  while i >= 0 {
+    entry = entries[i]
+    when entry.name == key {
+      give entry.value
+    }
+    i = i - 1
+  }
+  give nothing
+}
+
 craft run statements, vars, signal {
   i = 0
   while i < len(statements) and not signal.returned and signal.loop == "" {
@@ -849,9 +868,17 @@ craft run statements, vars, signal {
           source = read("selfhost/" + node.path + ".om")
         }
         loaded = parseStatements(bootstrapTokens(source), [0], false)
-        outcome = run(loaded, vars, signal)
-        vars = outcome.vars
-        signal = outcome.signal
+        when node.mode == "use" {
+          // a namespace: the module runs in its own scope, and its entries are
+          // bound under the module's name, so parser.tokenize resolves
+          fresh = record { returned: false, value: nothing, error: nothing, failed: false, loop: "" }
+          outcome = run(loaded, [], fresh)
+          vars = remember(vars, node.path, outcome.vars)
+        } otherwise {
+          outcome = run(loaded, vars, signal)
+          vars = outcome.vars
+          signal = outcome.signal
+        }
       }
     } elsewhen node.kind == "loop" {
       keep = isTrue(evaluateExpr(node.cond, vars))
@@ -920,7 +947,11 @@ craft collect statements, scope {
   i = 0
   while i < len(statements) {
     node = statements[i]
-    when node.kind == "assign" {
+    when node.kind == "bring" {
+      // a module brings its own names; for the checker it is enough to know
+      // the module name itself, so `parser.tokenize` is not "undefined"
+      scope = declare(scope, node.path, -1)
+    } elsewhen node.kind == "assign" {
       scope = declare(scope, node.name, -1)
     } elsewhen node.kind == "craft" {
       scope = declare(scope, node.name, len(node.params))

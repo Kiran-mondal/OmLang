@@ -797,7 +797,9 @@ function resetScene() {
 
 // ../lib/omlang/StandardLibrary.js
 var markMatrix = (rows) => makeMatrix(rows);
+var clock = () => typeof performance !== "undefined" ? performance.timeOrigin + performance.now() : Date.now();
 var std = {
+  elapsed: (start) => Math.round((clock() - start) * 1e3) / 1e6,
   // the kind of a value, in the language's own words
   type: (value) => {
     if (value === null || value === void 0) return "nothing";

@@ -2,6 +2,7 @@
 
 import argparse
 import sys
+import time
 
 import os
 
@@ -66,6 +67,7 @@ def main(argv=None):
 
     run_cmd = sub.add_parser("run", help="compile and run a program")
     run_cmd.add_argument("file")
+    run_cmd.add_argument("-q", "--quiet", action="store_true", help="do not print how long the run took")
 
     compile_cmd = sub.add_parser("compile", help="compile a program and print its bytecode")
     compile_cmd.add_argument("file")
@@ -112,9 +114,13 @@ def main(argv=None):
                 print(svg)
             return 0
 
+        started = time.perf_counter()
         output = run_source(source, loader)
+        took = time.perf_counter() - started
         if output:
             print(output)
+        if not getattr(args, "quiet", False):
+            print(f"ran in {took:.3f} s", file=sys.stderr)
         return 0
     except OmLangError as err:
         print(str(err), file=sys.stderr)

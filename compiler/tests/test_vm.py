@@ -1279,5 +1279,24 @@ class TestTypeBuiltin(unittest.TestCase):
         self.assertEqual(run('say type(yes)'), "boolean")
 
 
+class TestTiming(unittest.TestCase):
+    """A program can measure how long its own work takes."""
+
+    def test_now_is_a_number(self):
+        self.assertEqual(run('say type(now())'), "number")
+
+    def test_elapsed_counts_up(self):
+        self.assertEqual(run('start = now()\nsay elapsed(start) >= 0'), "true")
+
+    def test_elapsed_grows_with_the_work(self):
+        code = ('start = now()\n'
+                'i = 0\n'
+                'loop i < 200000 {\n'
+                '  i = i + 1\n'
+                '}\n'
+                'say elapsed(start) > 0')
+        self.assertEqual(run(code), "true")
+
+
 if __name__ == "__main__":
     unittest.main()

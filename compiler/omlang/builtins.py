@@ -321,6 +321,11 @@ def number(value):
         return None
 
 
+def _elapsed(start):
+    """Seconds between a value from now() and this moment."""
+    return (time.time() * 1000 - start) / 1000
+
+
 def _type(value):
     """The kind of a value, in the language's own words."""
     if value is None:
@@ -341,6 +346,7 @@ def _type(value):
 BUILTINS = {
     "len": _len,
     "type": _type,
+    "elapsed": _elapsed,
     "upper": upper,
     "lower": lower,
     "append": append,
