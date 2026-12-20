@@ -1267,5 +1267,17 @@ class TestHeritage(unittest.TestCase):
         self.assertIn("no text called", run('use "heritage"\nsay heritage.text("Nope")'))
 
 
+class TestTypeBuiltin(unittest.TestCase):
+    """type() answers in the language's own words, in both engines."""
+
+    def test_the_kinds(self):
+        self.assertEqual(run('say type(1)'), "number")
+        self.assertEqual(run('say type("a")'), "string")
+        self.assertEqual(run('say type([1])'), "list")
+        self.assertEqual(run('say type(record { a: 1 })'), "record")
+        self.assertEqual(run('say type(nothing)'), "nothing")
+        self.assertEqual(run('say type(yes)'), "boolean")
+
+
 if __name__ == "__main__":
     unittest.main()

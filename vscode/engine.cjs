@@ -798,6 +798,16 @@ function resetScene() {
 // ../lib/omlang/StandardLibrary.js
 var markMatrix = (rows) => makeMatrix(rows);
 var std = {
+  // the kind of a value, in the language's own words
+  type: (value) => {
+    if (value === null || value === void 0) return "nothing";
+    if (typeof value === "boolean") return "boolean";
+    if (typeof value === "number") return "number";
+    if (typeof value === "string") return "string";
+    if (Array.isArray(value)) return "list";
+    if (typeof value === "function") return "function";
+    return "record";
+  },
   len: (item) => {
     if (item === void 0 || item === null) return 0;
     let count = 0;
