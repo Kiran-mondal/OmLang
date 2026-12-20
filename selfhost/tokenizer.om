@@ -9,7 +9,9 @@ craft isDigit ch {
 }
 
 craft isLetter ch {
-  give (ch >= "a" and ch <= "z") or (ch >= "A" and ch <= "Z") or ch == "_"
+  // no brackets needed: and binds tighter than or, so this reads the
+  // same way the compiler reads it
+  give ch >= "a" and ch <= "z" or ch >= "A" and ch <= "Z" or ch == "_"
 }
 
 craft tokenize text {
@@ -30,8 +32,14 @@ craft tokenize text {
       tokens = append(tokens, "number " + word)
     } elsewhen isLetter(ch) {
       word = ""
-      loop i < len(text) and (isLetter(text[i]) or isDigit(text[i])) {
-        word = word + text[i]
+      // no brackets: the loop stops when the character is neither a letter
+      // nor a digit, which reads the same and parses without grouping
+      loop i < len(text) {
+        ch2 = text[i]
+        when not isLetter(ch2) and not isDigit(ch2) {
+          halt
+        }
+        word = word + ch2
         i = i + 1
       }
       tokens = append(tokens, "name " + word)

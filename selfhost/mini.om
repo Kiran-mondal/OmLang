@@ -120,6 +120,12 @@ craft evaluateExpr node, vars {
     where = evaluateExpr(node.index, vars)
     give target[where]
   }
+  when node.kind == "unary" {
+    when node.op == "neg" {
+      give 0 - evaluateExpr(node.expr, vars)
+    }
+    give not isTrue(evaluateExpr(node.expr, vars))
+  }
   when node.kind == "member" {
     target = evaluateExpr(node.object, vars)
     give target[node.field]
@@ -144,6 +150,12 @@ craft evaluateExpr node, vars {
     }
     when node.op == "%" {
       give left % right
+    }
+    when node.op == "and" {
+      give isTrue(left) and isTrue(right)
+    }
+    when node.op == "or" {
+      give isTrue(left) or isTrue(right)
     }
     when node.op == "<" {
       give left < right
@@ -399,6 +411,9 @@ craft applyBuiltin name, args {
     pen.down = true
     give nothing
   }
+  when name == "read" {
+    give read(args[0])
+  }
   when name == "bySymbol" {
     give atoms.bySymbol(args[0])
   }
@@ -609,7 +624,7 @@ craft callFunction node, vars {
         inner = remember(inner, target.params[k], values[k])
         k = k + 1
       }
-      outcome = run(target.body, inner, record { returned: false, value: nothing, error: nothing, failed: false })
+      outcome = run(target.body, inner, record { returned: false, value: nothing, error: nothing, failed: false, loop: "" })
       give outcome.signal.value
     }
     fling "'" + node.callee.name + "' is not a function"
@@ -635,7 +650,7 @@ craft isTrue value {
 
 craft run statements, vars, signal {
   i = 0
-  while i < len(statements) and not signal.returned {
+  while i < len(statements) and not signal.returned and signal.loop == "" {
     node = statements[i]
     when node.kind == "say" {
       say evaluateExpr(node.expr, vars)
@@ -661,17 +676,24 @@ craft run statements, vars, signal {
       signal.failed = true
     } elsewhen node.kind == "guard" {
       attempt = run(node.body, vars, record {
-        returned: false, value: nothing, error: nothing, failed: false
+        returned: false, value: nothing, error: nothing, failed: false, loop: ""
       })
       vars = attempt.vars
       when attempt.signal.failed {
         vars = remember(vars, node.error, attempt.signal.error)
         outcome = run(node.handler, vars, record {
-          returned: false, value: nothing, error: nothing, failed: false
+          returned: false, value: nothing, error: nothing, failed: false, loop: ""
         })
         vars = outcome.vars
         signal = outcome.signal
       }
+    } elsewhen node.kind == "setmember" {
+      holder = lookup(vars, node.name)
+      holder[node.field] = evaluateExpr(node.expr, vars)
+    } elsewhen node.kind == "halt" {
+      signal.loop = "halt"
+    } elsewhen node.kind == "skip" {
+      signal.loop = "skip"
     } elsewhen node.kind == "give" {
       signal.returned = true
       signal.value = evaluateExpr(node.expr, vars)
@@ -726,7 +748,15 @@ craft run statements, vars, signal {
         outcome = run(node.body, vars, signal)
         vars = outcome.vars
         signal = outcome.signal
-        keep = isTrue(evaluateExpr(node.cond, vars))
+        when signal.loop == "halt" {
+          signal.loop = ""
+          keep = false
+        } otherwise {
+          when signal.loop == "skip" {
+            signal.loop = ""
+          }
+          keep = isTrue(evaluateExpr(node.cond, vars))
+        }
       }
     } elsewhen node.kind == "each" {
       walked = evaluateExpr(node.list, vars)
@@ -971,6 +1001,7 @@ craft builtinScope {
   scope = declare(scope, "right", 1)
   scope = declare(scope, "pen_up", 0)
   scope = declare(scope, "pen_down", 0)
+  scope = declare(scope, "read", 1)
   scope = declare(scope, "bySymbol", 1)
   scope = declare(scope, "byNumber", 1)
   scope = declare(scope, "byName", 1)
@@ -1022,7 +1053,7 @@ craft interpret source {
   tokens = tokenize(source)
   statements = parseStatements(tokens, [0], false)
   check(statements, collect(statements, builtinScope()))
-  run(statements, [], record { returned: false, value: nothing, error: nothing, failed: false })
+  run(statements, [], record { returned: false, value: nothing, error: nothing, failed: false, loop: "" })
   when len(canvas.ops) > 0 {
     write("selfhost/drawn.svg", toSvg())
     say "wrote selfhost/drawn.svg"

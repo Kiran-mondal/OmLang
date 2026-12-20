@@ -347,6 +347,16 @@ craft compileExpr node, code {
     code = compileExpr(node.index, code)
     give emit(code, "INDEX", nothing)
   }
+  when node.kind == "unary" {
+    when node.op == "neg" {
+      // zero first, then the operand, so SUB reads 0 - x and not x - 0
+      code = emit(code, "CONST", 0)
+      code = compileExpr(node.expr, code)
+      give emit(code, "SUB", nothing)
+    }
+    code = compileExpr(node.expr, code)
+    give emit(code, "NOT", nothing)
+  }
   when node.kind == "member" {
     code = compileExpr(node.object, code)
     give emit(code, "MEMBER", node.field)
@@ -388,6 +398,12 @@ craft compileExpr node, code {
     }
     when node.op == "%" {
       give emit(code, "MOD", nothing)
+    }
+    when node.op == "and" {
+      give emit(code, "AND", nothing)
+    }
+    when node.op == "or" {
+      give emit(code, "OR", nothing)
     }
     when node.op == "<" {
       give emit(code, "LT", nothing)
@@ -744,6 +760,16 @@ craft executeFrom code, start, vars {
       }
     } elsewhen ins.op == "LEN" {
       pushValue(state, len(popValue(state)))
+    } elsewhen ins.op == "NOT" {
+      pushValue(state, not isTrue(popValue(state)))
+    } elsewhen ins.op == "AND" {
+      right = popValue(state)
+      left = popValue(state)
+      pushValue(state, isTrue(left) and isTrue(right))
+    } elsewhen ins.op == "OR" {
+      right = popValue(state)
+      left = popValue(state)
+      pushValue(state, isTrue(left) or isTrue(right))
     } elsewhen ins.op == "LE" {
       right = popValue(state)
       left = popValue(state)
