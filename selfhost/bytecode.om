@@ -42,6 +42,99 @@ parseStatements = parser.parseStatements
 
 // ------------------------------------------------------------- helpers
 
+// ------------------------------------------------------- bootstrap lexer
+// A module has to be tokenized before parser.om is loaded, and tokenize
+// lives inside parser.om. That is a cycle, so the loader below uses this
+// small copy instead. It is the only duplicated code left, and it exists
+// for the first load only; everything after that uses the shared parser.
+
+craft bootDigit ch {
+  give ch >= "0" and ch <= "9"
+}
+
+craft bootLetter ch {
+  give ch >= "a" and ch <= "z" or ch >= "A" and ch <= "Z" or ch == "_"
+}
+
+craft bootstrapTokens text {
+  tokens = []
+  i = 0
+  while i < len(text) {
+    ch = text[i]
+    when ch == " " or ch == "\t" or ch == "\r" or ch == "\n" {
+      i = i + 1
+    } elsewhen ch == "/" and i + 1 < len(text) and text[i + 1] == "/" {
+      loop i < len(text) and text[i] != "\n" {
+        i = i + 1
+      }
+    } elsewhen bootDigit(ch) {
+      word = ""
+      loop i < len(text) and bootDigit(text[i]) {
+        word = word + text[i]
+        i = i + 1
+      }
+      when i < len(text) and text[i] == "." {
+        word = word + "."
+        i = i + 1
+        loop i < len(text) and bootDigit(text[i]) {
+          word = word + text[i]
+          i = i + 1
+        }
+      }
+      tokens = append(tokens, record { kind: "number", text: word })
+    } elsewhen bootLetter(ch) {
+      word = ""
+      loop i < len(text) {
+        ch2 = text[i]
+        when not bootLetter(ch2) and not bootDigit(ch2) {
+          halt
+        }
+        word = word + ch2
+        i = i + 1
+      }
+      tokens = append(tokens, record { kind: "name", text: word })
+    } elsewhen ch == "\"" {
+      word = ""
+      i = i + 1
+      loop i < len(text) and text[i] != "\"" {
+        when text[i] == "\\" and i + 1 < len(text) {
+          next = text[i + 1]
+          when next == "n" {
+            word = word + "\n"
+          } elsewhen next == "t" {
+            word = word + "\t"
+          } elsewhen next == "\"" {
+            word = word + "\""
+          } elsewhen next == "\\" {
+            word = word + "\\"
+          } otherwise {
+            word = word + next
+          }
+          i = i + 2
+        } otherwise {
+          word = word + text[i]
+          i = i + 1
+        }
+      }
+      i = i + 1
+      tokens = append(tokens, record { kind: "string", text: word })
+    } else {
+      next = ""
+      when i + 1 < len(text) {
+        next = text[i + 1]
+      }
+      when (ch == "<" or ch == ">" or ch == "=" or ch == "!") and next == "=" {
+        tokens = append(tokens, record { kind: "sign", text: ch + next })
+        i = i + 2
+      } otherwise {
+        tokens = append(tokens, record { kind: "sign", text: ch })
+        i = i + 1
+      }
+    }
+  }
+  give tokens
+}
+
 craft digitValue ch {
   digits = "0123456789"
   i = 0

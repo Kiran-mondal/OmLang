@@ -321,8 +321,26 @@ def number(value):
         return None
 
 
+def _type(value):
+    """The kind of a value, in the language's own words."""
+    if value is None:
+        return "nothing"
+    if isinstance(value, bool):
+        return "boolean"
+    if isinstance(value, (int, float)):
+        return "number"
+    if isinstance(value, str):
+        return "string"
+    if isinstance(value, list):
+        return "list"
+    if isinstance(value, dict):
+        return "record"
+    return "function"
+
+
 BUILTINS = {
     "len": _len,
+    "type": _type,
     "upper": upper,
     "lower": lower,
     "append": append,
