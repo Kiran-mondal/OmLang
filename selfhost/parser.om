@@ -260,6 +260,18 @@ craft parseAtom tokens, pos {
     pos[0] = pos[0] + 1
     give record { kind: "string", text: token.text }
   }
+  when token.kind == "name" and (token.text == "yes" or token.text == "true") {
+    pos[0] = pos[0] + 1
+    give record { kind: "literal", value: true }
+  }
+  when token.kind == "name" and (token.text == "no" or token.text == "false") {
+    pos[0] = pos[0] + 1
+    give record { kind: "literal", value: false }
+  }
+  when token.kind == "name" and (token.text == "nothing" or token.text == "null") {
+    pos[0] = pos[0] + 1
+    give record { kind: "literal", value: nothing }
+  }
   when token.kind == "sign" and (token.text == "-" or token.text == "+") {
     // unary minus, and unary plus which changes nothing
     pos[0] = pos[0] + 1
@@ -362,13 +374,22 @@ craft parseStatements tokens, pos, stopAtBrace {
       pos[0] = pos[0] + 1
       statements = append(statements, record { kind: "say", expr: parseExpression(tokens, pos) })
     } elsewhen token.kind == "name" and token.text == "ask" {
-      // ask "Your name?", who
+      // ask "Your name?", who  — or the bare form, ask who
       pos[0] = pos[0] + 1
-      prompt = parseExpression(tokens, pos)
-      expectSign(tokens, pos, ",")
-      target = peek(tokens, pos)
-      pos[0] = pos[0] + 1
-      statements = append(statements, record { kind: "ask", prompt: prompt, name: target.text })
+      first = peek(tokens, pos)
+      afterFirst = [pos[0] + 1]
+      when isSign(tokens, afterFirst, ",") {
+        prompt = parseExpression(tokens, pos)
+        expectSign(tokens, pos, ",")
+        target = peek(tokens, pos)
+        pos[0] = pos[0] + 1
+        statements = append(statements, record { kind: "ask", prompt: prompt, name: target.text })
+      } otherwise {
+        pos[0] = pos[0] + 1
+        statements = append(statements, record {
+          kind: "ask", prompt: record { kind: "string", text: "" }, name: first.text
+        })
+      }
     } elsewhen token.kind == "name" and (token.text == "halt" or token.text == "skip") {
       // halt leaves the loop, skip jumps to its next turn
       pos[0] = pos[0] + 1

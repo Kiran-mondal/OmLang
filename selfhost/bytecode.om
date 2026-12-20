@@ -29,6 +29,8 @@ use "atoms"
 // repeat loops. It is not the whole language yet; the roadmap lists what is
 // missing.
 
+// use, not bring: the host resolves a file module for use, and the
+// aliases below put the names in this scope.
 use "parser"
 tokenize = parser.tokenize
 peek = parser.peek
@@ -346,6 +348,9 @@ craft compileExpr node, code {
     code = compileExpr(node.object, code)
     code = compileExpr(node.index, code)
     give emit(code, "INDEX", nothing)
+  }
+  when node.kind == "literal" {
+    give emit(code, "CONST", node.value)
   }
   when node.kind == "unary" {
     when node.op == "neg" {

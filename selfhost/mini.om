@@ -13,6 +13,8 @@ use "tally"
 use "heritage"
 use "wire"
 
+// use, not bring: the host resolves a file module for use, and the
+// aliases below put the names in this scope.
 use "parser"
 tokenize = parser.tokenize
 peek = parser.peek
@@ -119,6 +121,9 @@ craft evaluateExpr node, vars {
     target = evaluateExpr(node.object, vars)
     where = evaluateExpr(node.index, vars)
     give target[where]
+  }
+  when node.kind == "literal" {
+    give node.value
   }
   when node.kind == "unary" {
     when node.op == "neg" {
@@ -737,7 +742,14 @@ craft run statements, vars, signal {
       // A module is another file, run in this scope. The maths names are
       // already builtins, so bring "reckon" needs no file.
       when node.path != "reckon" and node.path != "wander" and node.path != "mural" and node.path != "chance" and node.path != "words" and node.path != "batch" and node.path != "palette" and node.path != "atlas" and node.path != "atoms" and node.path != "quanta" and node.path != "tally" and node.path != "heritage" and node.path != "wire" {
-        loaded = parseStatements(tokenize(read(node.path + ".om")), [0], false)
+        // the file may sit beside the program or under selfhost/
+        source = ""
+        when exists(node.path + ".om") {
+          source = read(node.path + ".om")
+        } otherwise {
+          source = read("selfhost/" + node.path + ".om")
+        }
+        loaded = parseStatements(tokenize(source), [0], false)
         outcome = run(loaded, vars, signal)
         vars = outcome.vars
         signal = outcome.signal
