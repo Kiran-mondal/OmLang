@@ -2,7 +2,7 @@
   "name": "omlang",
   "displayName": "OmLang",
   "description": "OmLang: highlighting, red squiggles, suggestions and a Run command",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "publisher": "kiran-mondal",
   "license": "MIT",
   "engines": {

@@ -78,7 +78,9 @@ deliberate: the extension is the official way to use the language.
 **Modules**, each named so no other language's standard library owns the word:
 `reckon` (numbers, trigonometry), `chance` (random), `words` (text), `batch` (lists),
 `mural` (charts), `wander` (the turtle), `palette` (colour), `atlas` (geometry),
-`atoms` (the periodic table — 118 elements with electron configuration).
+`glyph` (stars, rings, wedges, arrows), `lattice` (matrix maths),
+`atoms` (the periodic table — 118 elements with electron configuration),
+`quanta` (physics), `tally` (statistics), `heritage` (texts and periods).
 
 ```omlang
 use "reckon"

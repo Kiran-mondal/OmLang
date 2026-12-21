@@ -201,6 +201,12 @@ Modules:
 | `palette` | `mix lighten darken hex parts` — shades of a colour |
 | `atlas` | `distance angle point_on midpoint clamp` — geometry |
 | `atoms` | the periodic table: `count all byNumber bySymbol byName inFamily inGroup inPeriod nobles configuration shells valence tendency details` |
+| `quanta` | physics: `kinetic potential force weight work power density pressure ohm voltage wave photon gravity escape` |
+| `tally` | statistics: `mean median variance stddev percentile correlation spread commonest buckets` |
+| `heritage` | texts, periods and contributions, with dates kept as text |
+| `wire` | `get` — http and https only, a ten second timeout, a one megabyte cap, refused in the browser |
+| `lattice` | matrices: `multiply bias scale mapCells` — the product, a bias row, a scale, a function per cell |
+| `glyph` | shapes: `polygon star arc wedge ring arrow grid`, built from line and circle |
 
 Every module name is a word no other language's standard library owns. The older names
 `chitra` and `lekha` are gone, not aliased.
