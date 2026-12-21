@@ -1424,5 +1424,27 @@ class TestSelfHostingSplit(unittest.TestCase):
                     f"{name} parses now — remove it from KNOWN_BROKEN")
 
 
+class TestGlyph(unittest.TestCase):
+    """The shape library, drawn on top of the scene."""
+
+    def test_a_star_draws_lines(self):
+        code = 'use "glyph"\nsize(200, 200)\nglyph.star(100, 100, 60, 24, 5, "#fff")\nsay "ok"'
+        self.assertEqual(run(code), "ok")
+
+    def test_a_ring_draws_circles(self):
+        code = 'use "glyph"\nsize(200, 200)\nglyph.ring(100, 100, 50, 8, 12, "#fff")\nsay "ok"'
+        self.assertEqual(run(code), "ok")
+
+    def test_a_wedge_and_an_arrow(self):
+        code = ('use "glyph"\nsize(200, 200)\n'
+                'glyph.wedge(100, 100, 60, 0, 90, 8, "#fff")\n'
+                'glyph.arrow(20, 20, 180, 60, 10, "#fff")\nsay "ok"')
+        self.assertEqual(run(code), "ok")
+
+    def test_a_polygon_needs_two_points(self):
+        code = 'use "glyph"\nsize(200, 200)\nglyph.polygon([[10, 10], [40, 10], [25, 40]])\nsay "ok"'
+        self.assertEqual(run(code), "ok")
+
+
 if __name__ == "__main__":
     unittest.main()

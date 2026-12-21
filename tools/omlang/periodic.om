@@ -1,0 +1,94 @@
+// The whole periodic table, laid out from the atoms module.
+// Every position comes from the element's own group and period, not a table
+// typed by hand. tools/render-assets.sh turns it into an SVG.
+
+bring "atoms"
+
+size(1120, 700)
+
+color("#0d1117")
+rect(0, 0, 1120, 700)
+
+cell = 52
+gap = 4
+left = 24
+top = 84
+
+// the eighteen groups along the top
+g = 1
+loop g <= 18 {
+  color("#484f58")
+  text(fixed(g, 0), left + (g - 1) * (cell + gap) + cell / 2, top - 16, "center", 11)
+  g = g + 1
+}
+
+// the seven periods down the left
+p = 1
+loop p <= 7 {
+  color("#484f58")
+  text(fixed(p, 0), left - 12, top + (p - 1) * (cell + gap) + cell / 2 + 4, "center", 11)
+  p = p + 1
+}
+
+craft inkFor family {
+  when family == "noble" {
+    give "#a371f7"
+  }
+  when family == "halogen" {
+    give "#f778ba"
+  }
+  when family == "alkali" {
+    give "#ffa657"
+  }
+  when family == "alkaline" {
+    give "#7ee787"
+  }
+  when family == "metalloid" {
+    give "#79c0ff"
+  }
+  when family == "transition" {
+    give "#d2a8ff"
+  }
+  when family == "lanthanide" {
+    give "#ff7b72"
+  }
+  when family == "actinide" {
+    give "#ffa198"
+  }
+  when family == "nonmetal" {
+    give "#58a6ff"
+  }
+  give "#8b949e"
+}
+
+// every element, placed by its own group and period
+all = atoms.all()
+i = 0
+loop i < len(all) {
+  e = all[i]
+  period = e.period
+  group = e.group
+  // the f-block sits in its own two rows under the table, as it does on
+  // every printed periodic table
+  when e.block == "f" {
+    when e.family == "lanthanide" {
+      period = 9
+    } otherwise {
+      period = 10
+    }
+  }
+  x = left + (group - 1) * (cell + gap)
+  y = top + (period - 1) * (cell + gap)
+  color(inkFor(e.family))
+  rect(x, y, cell, cell)
+  color("#0d1117")
+  text(e.symbol, x + cell / 2, y + 22, "center", 15)
+  color("#161b22")
+  text(fixed(e.mass, 2), x + cell / 2, y + 40, "center", 8)
+  i = i + 1
+}
+
+color("#e6edf3")
+text("118 elements, placed by their own group and period", 24, 30, "left", 17)
+color("#8b949e")
+text("drawn by OmLang from its atoms module", 24, 56, "left", 12)

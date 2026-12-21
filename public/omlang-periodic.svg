@@ -1,0 +1,385 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="700" viewBox="0 0 1120 700">
+  <rect width="1120" height="700" fill="#0d1117"/>
+  <rect x="0" y="0" width="1120" height="700" fill="#0d1117"/>
+  <text x="50" y="68" fill="#484f58" font-size="11" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">1</text>
+  <text x="106" y="68" fill="#484f58" font-size="11" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">2</text>
+  <text x="162" y="68" fill="#484f58" font-size="11" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">3</text>
+  <text x="218" y="68" fill="#484f58" font-size="11" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">4</text>
+  <text x="274" y="68" fill="#484f58" font-size="11" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">5</text>
+  <text x="330" y="68" fill="#484f58" font-size="11" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">6</text>
+  <text x="386" y="68" fill="#484f58" font-size="11" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">7</text>
+  <text x="442" y="68" fill="#484f58" font-size="11" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">8</text>
+  <text x="498" y="68" fill="#484f58" font-size="11" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">9</text>
+  <text x="554" y="68" fill="#484f58" font-size="11" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">10</text>
+  <text x="610" y="68" fill="#484f58" font-size="11" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">11</text>
+  <text x="666" y="68" fill="#484f58" font-size="11" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">12</text>
+  <text x="722" y="68" fill="#484f58" font-size="11" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">13</text>
+  <text x="778" y="68" fill="#484f58" font-size="11" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">14</text>
+  <text x="834" y="68" fill="#484f58" font-size="11" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">15</text>
+  <text x="890" y="68" fill="#484f58" font-size="11" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">16</text>
+  <text x="946" y="68" fill="#484f58" font-size="11" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">17</text>
+  <text x="1002" y="68" fill="#484f58" font-size="11" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">18</text>
+  <text x="12" y="114" fill="#484f58" font-size="11" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">1</text>
+  <text x="12" y="170" fill="#484f58" font-size="11" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">2</text>
+  <text x="12" y="226" fill="#484f58" font-size="11" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">3</text>
+  <text x="12" y="282" fill="#484f58" font-size="11" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">4</text>
+  <text x="12" y="338" fill="#484f58" font-size="11" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">5</text>
+  <text x="12" y="394" fill="#484f58" font-size="11" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">6</text>
+  <text x="12" y="450" fill="#484f58" font-size="11" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">7</text>
+  <rect x="24" y="84" width="52" height="52" fill="#58a6ff"/>
+  <text x="50" y="106" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">H</text>
+  <text x="50" y="124" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">1.01</text>
+  <rect x="976" y="84" width="52" height="52" fill="#a371f7"/>
+  <text x="1002" y="106" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">He</text>
+  <text x="1002" y="124" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">4.00</text>
+  <rect x="24" y="140" width="52" height="52" fill="#ffa657"/>
+  <text x="50" y="162" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Li</text>
+  <text x="50" y="180" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">6.94</text>
+  <rect x="80" y="140" width="52" height="52" fill="#7ee787"/>
+  <text x="106" y="162" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Be</text>
+  <text x="106" y="180" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">9.01</text>
+  <rect x="696" y="140" width="52" height="52" fill="#79c0ff"/>
+  <text x="722" y="162" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">B</text>
+  <text x="722" y="180" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">10.81</text>
+  <rect x="752" y="140" width="52" height="52" fill="#58a6ff"/>
+  <text x="778" y="162" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">C</text>
+  <text x="778" y="180" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">12.01</text>
+  <rect x="808" y="140" width="52" height="52" fill="#58a6ff"/>
+  <text x="834" y="162" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">N</text>
+  <text x="834" y="180" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">14.01</text>
+  <rect x="864" y="140" width="52" height="52" fill="#58a6ff"/>
+  <text x="890" y="162" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">O</text>
+  <text x="890" y="180" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">16.00</text>
+  <rect x="920" y="140" width="52" height="52" fill="#f778ba"/>
+  <text x="946" y="162" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">F</text>
+  <text x="946" y="180" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">19.00</text>
+  <rect x="976" y="140" width="52" height="52" fill="#a371f7"/>
+  <text x="1002" y="162" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Ne</text>
+  <text x="1002" y="180" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">20.18</text>
+  <rect x="24" y="196" width="52" height="52" fill="#ffa657"/>
+  <text x="50" y="218" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Na</text>
+  <text x="50" y="236" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">22.99</text>
+  <rect x="80" y="196" width="52" height="52" fill="#7ee787"/>
+  <text x="106" y="218" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Mg</text>
+  <text x="106" y="236" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">24.30</text>
+  <rect x="696" y="196" width="52" height="52" fill="#8b949e"/>
+  <text x="722" y="218" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Al</text>
+  <text x="722" y="236" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">26.98</text>
+  <rect x="752" y="196" width="52" height="52" fill="#79c0ff"/>
+  <text x="778" y="218" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Si</text>
+  <text x="778" y="236" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">28.09</text>
+  <rect x="808" y="196" width="52" height="52" fill="#58a6ff"/>
+  <text x="834" y="218" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">P</text>
+  <text x="834" y="236" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">30.97</text>
+  <rect x="864" y="196" width="52" height="52" fill="#58a6ff"/>
+  <text x="890" y="218" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">S</text>
+  <text x="890" y="236" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">32.07</text>
+  <rect x="920" y="196" width="52" height="52" fill="#f778ba"/>
+  <text x="946" y="218" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Cl</text>
+  <text x="946" y="236" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">35.45</text>
+  <rect x="976" y="196" width="52" height="52" fill="#a371f7"/>
+  <text x="1002" y="218" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Ar</text>
+  <text x="1002" y="236" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">39.95</text>
+  <rect x="24" y="252" width="52" height="52" fill="#ffa657"/>
+  <text x="50" y="274" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">K</text>
+  <text x="50" y="292" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">39.10</text>
+  <rect x="80" y="252" width="52" height="52" fill="#7ee787"/>
+  <text x="106" y="274" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Ca</text>
+  <text x="106" y="292" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">40.08</text>
+  <rect x="136" y="252" width="52" height="52" fill="#d2a8ff"/>
+  <text x="162" y="274" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Sc</text>
+  <text x="162" y="292" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">44.96</text>
+  <rect x="192" y="252" width="52" height="52" fill="#d2a8ff"/>
+  <text x="218" y="274" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Ti</text>
+  <text x="218" y="292" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">47.88</text>
+  <rect x="248" y="252" width="52" height="52" fill="#d2a8ff"/>
+  <text x="274" y="274" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">V</text>
+  <text x="274" y="292" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">50.94</text>
+  <rect x="304" y="252" width="52" height="52" fill="#d2a8ff"/>
+  <text x="330" y="274" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Cr</text>
+  <text x="330" y="292" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">52.00</text>
+  <rect x="360" y="252" width="52" height="52" fill="#d2a8ff"/>
+  <text x="386" y="274" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Mn</text>
+  <text x="386" y="292" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">54.94</text>
+  <rect x="416" y="252" width="52" height="52" fill="#d2a8ff"/>
+  <text x="442" y="274" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Fe</text>
+  <text x="442" y="292" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">55.84</text>
+  <rect x="472" y="252" width="52" height="52" fill="#d2a8ff"/>
+  <text x="498" y="274" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Co</text>
+  <text x="498" y="292" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">58.93</text>
+  <rect x="528" y="252" width="52" height="52" fill="#d2a8ff"/>
+  <text x="554" y="274" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Ni</text>
+  <text x="554" y="292" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">58.69</text>
+  <rect x="584" y="252" width="52" height="52" fill="#d2a8ff"/>
+  <text x="610" y="274" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Cu</text>
+  <text x="610" y="292" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">63.55</text>
+  <rect x="640" y="252" width="52" height="52" fill="#d2a8ff"/>
+  <text x="666" y="274" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Zn</text>
+  <text x="666" y="292" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">65.38</text>
+  <rect x="696" y="252" width="52" height="52" fill="#8b949e"/>
+  <text x="722" y="274" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Ga</text>
+  <text x="722" y="292" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">69.72</text>
+  <rect x="752" y="252" width="52" height="52" fill="#79c0ff"/>
+  <text x="778" y="274" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Ge</text>
+  <text x="778" y="292" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">72.63</text>
+  <rect x="808" y="252" width="52" height="52" fill="#79c0ff"/>
+  <text x="834" y="274" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">As</text>
+  <text x="834" y="292" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">74.92</text>
+  <rect x="864" y="252" width="52" height="52" fill="#58a6ff"/>
+  <text x="890" y="274" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Se</text>
+  <text x="890" y="292" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">78.97</text>
+  <rect x="920" y="252" width="52" height="52" fill="#f778ba"/>
+  <text x="946" y="274" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Br</text>
+  <text x="946" y="292" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">79.90</text>
+  <rect x="976" y="252" width="52" height="52" fill="#a371f7"/>
+  <text x="1002" y="274" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Kr</text>
+  <text x="1002" y="292" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">83.80</text>
+  <rect x="24" y="308" width="52" height="52" fill="#ffa657"/>
+  <text x="50" y="330" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Rb</text>
+  <text x="50" y="348" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">85.47</text>
+  <rect x="80" y="308" width="52" height="52" fill="#7ee787"/>
+  <text x="106" y="330" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Sr</text>
+  <text x="106" y="348" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">87.62</text>
+  <rect x="136" y="308" width="52" height="52" fill="#d2a8ff"/>
+  <text x="162" y="330" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Y</text>
+  <text x="162" y="348" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">88.91</text>
+  <rect x="192" y="308" width="52" height="52" fill="#d2a8ff"/>
+  <text x="218" y="330" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Zr</text>
+  <text x="218" y="348" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">91.22</text>
+  <rect x="248" y="308" width="52" height="52" fill="#d2a8ff"/>
+  <text x="274" y="330" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Nb</text>
+  <text x="274" y="348" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">92.91</text>
+  <rect x="304" y="308" width="52" height="52" fill="#d2a8ff"/>
+  <text x="330" y="330" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Mo</text>
+  <text x="330" y="348" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">95.95</text>
+  <rect x="360" y="308" width="52" height="52" fill="#d2a8ff"/>
+  <text x="386" y="330" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Tc</text>
+  <text x="386" y="348" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">98.91</text>
+  <rect x="416" y="308" width="52" height="52" fill="#d2a8ff"/>
+  <text x="442" y="330" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Ru</text>
+  <text x="442" y="348" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">101.07</text>
+  <rect x="472" y="308" width="52" height="52" fill="#d2a8ff"/>
+  <text x="498" y="330" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Rh</text>
+  <text x="498" y="348" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">102.91</text>
+  <rect x="528" y="308" width="52" height="52" fill="#d2a8ff"/>
+  <text x="554" y="330" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Pd</text>
+  <text x="554" y="348" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">106.42</text>
+  <rect x="584" y="308" width="52" height="52" fill="#d2a8ff"/>
+  <text x="610" y="330" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Ag</text>
+  <text x="610" y="348" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">107.87</text>
+  <rect x="640" y="308" width="52" height="52" fill="#d2a8ff"/>
+  <text x="666" y="330" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Cd</text>
+  <text x="666" y="348" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">112.41</text>
+  <rect x="696" y="308" width="52" height="52" fill="#8b949e"/>
+  <text x="722" y="330" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">In</text>
+  <text x="722" y="348" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">114.82</text>
+  <rect x="752" y="308" width="52" height="52" fill="#8b949e"/>
+  <text x="778" y="330" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Sn</text>
+  <text x="778" y="348" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">118.71</text>
+  <rect x="808" y="308" width="52" height="52" fill="#79c0ff"/>
+  <text x="834" y="330" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Sb</text>
+  <text x="834" y="348" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">121.76</text>
+  <rect x="864" y="308" width="52" height="52" fill="#79c0ff"/>
+  <text x="890" y="330" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Te</text>
+  <text x="890" y="348" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">127.60</text>
+  <rect x="920" y="308" width="52" height="52" fill="#f778ba"/>
+  <text x="946" y="330" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">I</text>
+  <text x="946" y="348" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">126.90</text>
+  <rect x="976" y="308" width="52" height="52" fill="#a371f7"/>
+  <text x="1002" y="330" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Xe</text>
+  <text x="1002" y="348" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">131.29</text>
+  <rect x="24" y="364" width="52" height="52" fill="#ffa657"/>
+  <text x="50" y="386" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Cs</text>
+  <text x="50" y="404" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">132.91</text>
+  <rect x="80" y="364" width="52" height="52" fill="#7ee787"/>
+  <text x="106" y="386" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Ba</text>
+  <text x="106" y="404" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">137.33</text>
+  <rect x="136" y="532" width="52" height="52" fill="#ff7b72"/>
+  <text x="162" y="554" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">La</text>
+  <text x="162" y="572" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">138.91</text>
+  <rect x="192" y="532" width="52" height="52" fill="#ff7b72"/>
+  <text x="218" y="554" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Ce</text>
+  <text x="218" y="572" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">140.12</text>
+  <rect x="248" y="532" width="52" height="52" fill="#ff7b72"/>
+  <text x="274" y="554" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Pr</text>
+  <text x="274" y="572" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">140.91</text>
+  <rect x="304" y="532" width="52" height="52" fill="#ff7b72"/>
+  <text x="330" y="554" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Nd</text>
+  <text x="330" y="572" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">144.24</text>
+  <rect x="360" y="532" width="52" height="52" fill="#ff7b72"/>
+  <text x="386" y="554" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Pm</text>
+  <text x="386" y="572" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">144.91</text>
+  <rect x="416" y="532" width="52" height="52" fill="#ff7b72"/>
+  <text x="442" y="554" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Sm</text>
+  <text x="442" y="572" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">150.36</text>
+  <rect x="472" y="532" width="52" height="52" fill="#ff7b72"/>
+  <text x="498" y="554" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Eu</text>
+  <text x="498" y="572" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">151.96</text>
+  <rect x="528" y="532" width="52" height="52" fill="#ff7b72"/>
+  <text x="554" y="554" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Gd</text>
+  <text x="554" y="572" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">157.25</text>
+  <rect x="584" y="532" width="52" height="52" fill="#ff7b72"/>
+  <text x="610" y="554" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Tb</text>
+  <text x="610" y="572" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">158.93</text>
+  <rect x="640" y="532" width="52" height="52" fill="#ff7b72"/>
+  <text x="666" y="554" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Dy</text>
+  <text x="666" y="572" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">162.50</text>
+  <rect x="696" y="532" width="52" height="52" fill="#ff7b72"/>
+  <text x="722" y="554" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Ho</text>
+  <text x="722" y="572" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">164.93</text>
+  <rect x="752" y="532" width="52" height="52" fill="#ff7b72"/>
+  <text x="778" y="554" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Er</text>
+  <text x="778" y="572" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">167.26</text>
+  <rect x="808" y="532" width="52" height="52" fill="#ff7b72"/>
+  <text x="834" y="554" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Tm</text>
+  <text x="834" y="572" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">168.93</text>
+  <rect x="864" y="532" width="52" height="52" fill="#ff7b72"/>
+  <text x="890" y="554" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Yb</text>
+  <text x="890" y="572" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">173.06</text>
+  <rect x="920" y="532" width="52" height="52" fill="#ff7b72"/>
+  <text x="946" y="554" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Lu</text>
+  <text x="946" y="572" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">174.97</text>
+  <rect x="192" y="364" width="52" height="52" fill="#d2a8ff"/>
+  <text x="218" y="386" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Hf</text>
+  <text x="218" y="404" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">178.49</text>
+  <rect x="248" y="364" width="52" height="52" fill="#d2a8ff"/>
+  <text x="274" y="386" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Ta</text>
+  <text x="274" y="404" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">180.95</text>
+  <rect x="304" y="364" width="52" height="52" fill="#d2a8ff"/>
+  <text x="330" y="386" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">W</text>
+  <text x="330" y="404" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">183.85</text>
+  <rect x="360" y="364" width="52" height="52" fill="#d2a8ff"/>
+  <text x="386" y="386" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Re</text>
+  <text x="386" y="404" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">186.21</text>
+  <rect x="416" y="364" width="52" height="52" fill="#d2a8ff"/>
+  <text x="442" y="386" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Os</text>
+  <text x="442" y="404" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">190.23</text>
+  <rect x="472" y="364" width="52" height="52" fill="#d2a8ff"/>
+  <text x="498" y="386" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Ir</text>
+  <text x="498" y="404" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">192.22</text>
+  <rect x="528" y="364" width="52" height="52" fill="#d2a8ff"/>
+  <text x="554" y="386" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Pt</text>
+  <text x="554" y="404" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">195.08</text>
+  <rect x="584" y="364" width="52" height="52" fill="#d2a8ff"/>
+  <text x="610" y="386" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Au</text>
+  <text x="610" y="404" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">196.97</text>
+  <rect x="640" y="364" width="52" height="52" fill="#d2a8ff"/>
+  <text x="666" y="386" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Hg</text>
+  <text x="666" y="404" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">200.59</text>
+  <rect x="696" y="364" width="52" height="52" fill="#8b949e"/>
+  <text x="722" y="386" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Tl</text>
+  <text x="722" y="404" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">204.38</text>
+  <rect x="752" y="364" width="52" height="52" fill="#8b949e"/>
+  <text x="778" y="386" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Pb</text>
+  <text x="778" y="404" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">207.20</text>
+  <rect x="808" y="364" width="52" height="52" fill="#8b949e"/>
+  <text x="834" y="386" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Bi</text>
+  <text x="834" y="404" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">208.98</text>
+  <rect x="864" y="364" width="52" height="52" fill="#8b949e"/>
+  <text x="890" y="386" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Po</text>
+  <text x="890" y="404" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">208.98</text>
+  <rect x="920" y="364" width="52" height="52" fill="#f778ba"/>
+  <text x="946" y="386" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">At</text>
+  <text x="946" y="404" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">209.99</text>
+  <rect x="976" y="364" width="52" height="52" fill="#a371f7"/>
+  <text x="1002" y="386" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Rn</text>
+  <text x="1002" y="404" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">222.02</text>
+  <rect x="24" y="420" width="52" height="52" fill="#ffa657"/>
+  <text x="50" y="442" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Fr</text>
+  <text x="50" y="460" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">223.02</text>
+  <rect x="80" y="420" width="52" height="52" fill="#7ee787"/>
+  <text x="106" y="442" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Ra</text>
+  <text x="106" y="460" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">226.03</text>
+  <rect x="136" y="588" width="52" height="52" fill="#ffa198"/>
+  <text x="162" y="610" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Ac</text>
+  <text x="162" y="628" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">227.03</text>
+  <rect x="192" y="588" width="52" height="52" fill="#ffa198"/>
+  <text x="218" y="610" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Th</text>
+  <text x="218" y="628" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">232.04</text>
+  <rect x="248" y="588" width="52" height="52" fill="#ffa198"/>
+  <text x="274" y="610" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Pa</text>
+  <text x="274" y="628" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">231.04</text>
+  <rect x="304" y="588" width="52" height="52" fill="#ffa198"/>
+  <text x="330" y="610" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">U</text>
+  <text x="330" y="628" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">238.03</text>
+  <rect x="360" y="588" width="52" height="52" fill="#ffa198"/>
+  <text x="386" y="610" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Np</text>
+  <text x="386" y="628" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">237.05</text>
+  <rect x="416" y="588" width="52" height="52" fill="#ffa198"/>
+  <text x="442" y="610" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Pu</text>
+  <text x="442" y="628" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">244.06</text>
+  <rect x="472" y="588" width="52" height="52" fill="#ffa198"/>
+  <text x="498" y="610" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Am</text>
+  <text x="498" y="628" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">243.06</text>
+  <rect x="528" y="588" width="52" height="52" fill="#ffa198"/>
+  <text x="554" y="610" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Cm</text>
+  <text x="554" y="628" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">247.07</text>
+  <rect x="584" y="588" width="52" height="52" fill="#ffa198"/>
+  <text x="610" y="610" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Bk</text>
+  <text x="610" y="628" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">247.07</text>
+  <rect x="640" y="588" width="52" height="52" fill="#ffa198"/>
+  <text x="666" y="610" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Cf</text>
+  <text x="666" y="628" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">251.08</text>
+  <rect x="696" y="588" width="52" height="52" fill="#ffa198"/>
+  <text x="722" y="610" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Es</text>
+  <text x="722" y="628" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">254.00</text>
+  <rect x="752" y="588" width="52" height="52" fill="#ffa198"/>
+  <text x="778" y="610" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Fm</text>
+  <text x="778" y="628" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">257.10</text>
+  <rect x="808" y="588" width="52" height="52" fill="#ffa198"/>
+  <text x="834" y="610" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Md</text>
+  <text x="834" y="628" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">258.10</text>
+  <rect x="864" y="588" width="52" height="52" fill="#ffa198"/>
+  <text x="890" y="610" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">No</text>
+  <text x="890" y="628" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">259.10</text>
+  <rect x="920" y="588" width="52" height="52" fill="#ffa198"/>
+  <text x="946" y="610" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Lr</text>
+  <text x="946" y="628" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">262.00</text>
+  <rect x="192" y="420" width="52" height="52" fill="#d2a8ff"/>
+  <text x="218" y="442" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Rf</text>
+  <text x="218" y="460" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">261.00</text>
+  <rect x="248" y="420" width="52" height="52" fill="#d2a8ff"/>
+  <text x="274" y="442" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Db</text>
+  <text x="274" y="460" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">262.00</text>
+  <rect x="304" y="420" width="52" height="52" fill="#d2a8ff"/>
+  <text x="330" y="442" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Sg</text>
+  <text x="330" y="460" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">266.00</text>
+  <rect x="360" y="420" width="52" height="52" fill="#d2a8ff"/>
+  <text x="386" y="442" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Bh</text>
+  <text x="386" y="460" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">264.00</text>
+  <rect x="416" y="420" width="52" height="52" fill="#d2a8ff"/>
+  <text x="442" y="442" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Hs</text>
+  <text x="442" y="460" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">269.00</text>
+  <rect x="472" y="420" width="52" height="52" fill="#d2a8ff"/>
+  <text x="498" y="442" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Mt</text>
+  <text x="498" y="460" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">278.00</text>
+  <rect x="528" y="420" width="52" height="52" fill="#d2a8ff"/>
+  <text x="554" y="442" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Ds</text>
+  <text x="554" y="460" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">281.00</text>
+  <rect x="584" y="420" width="52" height="52" fill="#d2a8ff"/>
+  <text x="610" y="442" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Rg</text>
+  <text x="610" y="460" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">280.00</text>
+  <rect x="640" y="420" width="52" height="52" fill="#d2a8ff"/>
+  <text x="666" y="442" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Cn</text>
+  <text x="666" y="460" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">285.00</text>
+  <rect x="696" y="420" width="52" height="52" fill="#8b949e"/>
+  <text x="722" y="442" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Nh</text>
+  <text x="722" y="460" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">286.00</text>
+  <rect x="752" y="420" width="52" height="52" fill="#8b949e"/>
+  <text x="778" y="442" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Fl</text>
+  <text x="778" y="460" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">289.00</text>
+  <rect x="808" y="420" width="52" height="52" fill="#8b949e"/>
+  <text x="834" y="442" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Mc</text>
+  <text x="834" y="460" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">289.00</text>
+  <rect x="864" y="420" width="52" height="52" fill="#8b949e"/>
+  <text x="890" y="442" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Lv</text>
+  <text x="890" y="460" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">293.00</text>
+  <rect x="920" y="420" width="52" height="52" fill="#f778ba"/>
+  <text x="946" y="442" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Ts</text>
+  <text x="946" y="460" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">294.00</text>
+  <rect x="976" y="420" width="52" height="52" fill="#a371f7"/>
+  <text x="1002" y="442" fill="#0d1117" font-size="15" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">Og</text>
+  <text x="1002" y="460" fill="#161b22" font-size="8" font-family="monospace" text-anchor="middle" dominant-baseline="text-before-edge">294.00</text>
+  <text x="24" y="30" fill="#e6edf3" font-size="17" font-family="monospace" text-anchor="start" dominant-baseline="text-before-edge">118 elements, placed by their own group and period</text>
+  <text x="24" y="56" fill="#8b949e" font-size="12" font-family="monospace" text-anchor="start" dominant-baseline="text-before-edge">drawn by OmLang from its atoms module</text>
+</svg>

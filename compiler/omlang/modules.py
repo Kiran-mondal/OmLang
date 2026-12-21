@@ -191,6 +191,7 @@ from .quanta import QUANTA, TALLY
 from .heritage import HERITAGE
 from .wire import WIRE
 from .lattice import LATTICE
+from .glyph import GLYPH
 
 MODULES = {
     # Names of OmLang's own. Python's standard library already owns "math",
@@ -209,4 +210,5 @@ MODULES = {
     "heritage": HERITAGE,
     "wire": WIRE,
     "lattice": LATTICE,
+    "glyph": GLYPH,
 }
