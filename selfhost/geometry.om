@@ -1,15 +1,19 @@
 // Geometry, written in OmLang: the same answers as compiler/omlang/atlas.py.
+// The trigonometry comes from reckon, which the compiler provides.
+
+use "reckon"
 
 craft distance x1, y1, x2, y2 {
   dx = x2 - x1
   dy = y2 - y1
-  give sqrt(dx * dx + dy * dy)
+  give reckon.sqrt(dx * dx + dy * dy)
 }
 
 craft angle x1, y1, x2, y2 {
   dx = x2 - x1
   dy = y2 - y1
-  give atan2(dy, dx) * 180 / pi
+  // reckon.atan2 answers in degrees, so no conversion here
+  give reckon.atan2(dy, dx)
 }
 
 craft midpoint x1, y1, x2, y2 {
@@ -17,6 +21,6 @@ craft midpoint x1, y1, x2, y2 {
 }
 
 craft pointOn x, y, heading, length {
-  radians = heading * pi / 180
-  give [x + cos(radians) * length, y + sin(radians) * length]
+  radians = heading * reckon.pi / 180
+  give [x + reckon.cos(radians) * length, y + reckon.sin(radians) * length]
 }

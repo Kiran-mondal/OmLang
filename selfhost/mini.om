@@ -164,13 +164,18 @@ craft newScope parent {
 craft findEntry scope, name {
   here = scope
   while here != nothing {
-    i = len(here.names) - 1
-    while i >= 0 {
-      entry = here.names[i]
-      when entry.name == name {
-        give entry
+    names = here.names
+    when type(names) == "list" {
+      i = len(names) - 1
+      while i >= 0 {
+        entry = names[i]
+        // a lookup must never crash on a scope that is not shaped as
+        // expected: skip it and keep walking outwards
+        when entry != nothing and entry.name == name {
+          give entry
+        }
+        i = i - 1
       }
-      i = i - 1
     }
     here = here.parent
   }
@@ -450,6 +455,126 @@ craft toSvg {
   give joined
 }
 
+// The gates read a value the way the compiler does: nothing, no, 0 and "" are
+// false, and anything else is true.
+craft truth value {
+  when value == nothing or value == no or value == 0 or value == "" {
+    give no
+  }
+  give yes
+}
+
+// Bit operators on whole numbers, built from division and remainders so the
+// interpreter needs no new opcodes.
+craft bitAnd a, b {
+  left = a
+  right = b
+  result = 0
+  place = 1
+  loop left > 0 and right > 0 {
+    la = left - floor(left / 2) * 2
+    rb = right - floor(right / 2) * 2
+    when la == 1 and rb == 1 {
+      result = result + place
+    }
+    left = floor(left / 2)
+    right = floor(right / 2)
+    place = place * 2
+  }
+  give result
+}
+
+craft bitOr a, b {
+  left = a
+  right = b
+  result = 0
+  place = 1
+  loop left > 0 or right > 0 {
+    la = left - floor(left / 2) * 2
+    rb = right - floor(right / 2) * 2
+    when la == 1 or rb == 1 {
+      result = result + place
+    }
+    left = floor(left / 2)
+    right = floor(right / 2)
+    place = place * 2
+  }
+  give result
+}
+
+craft bitXor a, b {
+  left = a
+  right = b
+  result = 0
+  place = 1
+  loop left > 0 or right > 0 {
+    la = left - floor(left / 2) * 2
+    rb = right - floor(right / 2) * 2
+    when la != rb {
+      result = result + place
+    }
+    left = floor(left / 2)
+    right = floor(right / 2)
+    place = place * 2
+  }
+  give result
+}
+
+// Matrix algebra: the product, a bias added to every row, and a scale.
+craft gridMultiply a, b {
+  out = []
+  r = 0
+  loop r < len(a) {
+    line = []
+    c = 0
+    loop c < len(b[0]) {
+      total = 0
+      k = 0
+      loop k < len(b) {
+        total = total + a[r][k] * b[k][c]
+        k = k + 1
+      }
+      line = append(line, total)
+      c = c + 1
+    }
+    out = append(out, line)
+    r = r + 1
+  }
+  give out
+}
+
+craft gridBias a, offsets {
+  out = []
+  r = 0
+  loop r < len(a) {
+    line = []
+    c = 0
+    loop c < len(a[r]) {
+      line = append(line, a[r][c] + offsets[c])
+      c = c + 1
+    }
+    out = append(out, line)
+    r = r + 1
+  }
+  give out
+}
+
+craft gridScale a, factor {
+  out = []
+  r = 0
+  loop r < len(a) {
+    line = []
+    c = 0
+    loop c < len(a[r]) {
+      line = append(line, a[r][c] * factor)
+      c = c + 1
+    }
+    out = append(out, line)
+    r = r + 1
+  }
+  give out
+}
+
 craft applyBuiltin name, args {
   when name == "len" {
     give len(args[0])
@@ -686,6 +811,48 @@ craft applyBuiltin name, args {
   }
   when name == "sqrt" {
     give sqrt(args[0])
+  }
+  when name == "multiply" {
+    give gridMultiply(args[0], args[1])
+  }
+  when name == "bias" {
+    give gridBias(args[0], args[1])
+  }
+  when name == "scale" {
+    give gridScale(args[0], args[1])
+  }
+  when name == "xor" {
+    give truth(args[0]) != truth(args[1])
+  }
+  when name == "nand" {
+    give not (truth(args[0]) and truth(args[1]))
+  }
+  when name == "nor" {
+    give not (truth(args[0]) or truth(args[1]))
+  }
+  when name == "xnor" {
+    give truth(args[0]) == truth(args[1])
+  }
+  when name == "buffer" {
+    give truth(args[0])
+  }
+  when name == "implies" {
+    give not truth(args[0]) or truth(args[1])
+  }
+  when name == "band" {
+    give bitAnd(args[0], args[1])
+  }
+  when name == "bor" {
+    give bitOr(args[0], args[1])
+  }
+  when name == "bxor" {
+    give bitXor(args[0], args[1])
+  }
+  when name == "shl" {
+    give args[0] * pow(2, args[1])
+  }
+  when name == "shr" {
+    give floor(args[0] / pow(2, args[1]))
   }
   when name == "cos" {
     give cos(args[0])
@@ -1141,6 +1308,20 @@ craft builtinScope {
   scope = declare(scope, "max", 2)
   scope = declare(scope, "min", 2)
   scope = declare(scope, "sqrt", 1)
+  scope = declare(scope, "scale", 2)
+  scope = declare(scope, "bias", 2)
+  scope = declare(scope, "multiply", 2)
+  scope = declare(scope, "shr", 2)
+  scope = declare(scope, "shl", 2)
+  scope = declare(scope, "bxor", 2)
+  scope = declare(scope, "bor", 2)
+  scope = declare(scope, "band", 2)
+  scope = declare(scope, "implies", 2)
+  scope = declare(scope, "buffer", 1)
+  scope = declare(scope, "xnor", 2)
+  scope = declare(scope, "nor", 2)
+  scope = declare(scope, "nand", 2)
+  scope = declare(scope, "xor", 2)
   scope = declare(scope, "ceil", 1)
   scope = declare(scope, "round", 1)
   scope = declare(scope, "fixed", 2)

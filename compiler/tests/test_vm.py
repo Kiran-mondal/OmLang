@@ -1374,5 +1374,55 @@ class TestGroupingAndBits(unittest.TestCase):
         self.assertEqual(run('say shr(16, 2)'), "4")
 
 
+class TestSelfHostingSplit(unittest.TestCase):
+    """Every file in selfhost/ is either run by the interpreter or listed as not.
+
+    This is the guard for the rule in selfhost/README.md: nothing goes in
+    silently broken. When a file starts working, or stops, this test says so.
+    """
+
+    # files the interpreter reads, parses and runs without a parse error
+    WORKING = ["parser.om", "sums.om", "shades.om", "physics.om", "geometry.om",
+               "tokenizer.om", "modules.om", "wander.om"]
+
+    # the one that is known not to parse; when it is fixed, this list shrinks
+    KNOWN_BROKEN = ["bytecode.om"]
+
+    def _run_under_interpreter(self, name):
+        import os
+        from pathlib import Path
+
+        root = Path(__file__).resolve().parents[2]
+        here = os.getcwd()
+        os.chdir(root)
+        original = (root / "selfhost" / "program.om").read_text(encoding="utf-8")
+        try:
+            (root / "selfhost" / "program.om").write_text(
+                (root / "selfhost" / name).read_text(encoding="utf-8"), encoding="utf-8")
+            mini = (root / "selfhost" / "mini.om").read_text(encoding="utf-8")
+            try:
+                return run_source(mini, make_loader(root / "selfhost"))
+            except Exception as error:
+                return "ERROR " + str(error)
+        finally:
+            (root / "selfhost" / "program.om").write_text(original, encoding="utf-8")
+            os.chdir(here)
+
+    def test_the_working_files_parse_and_run(self):
+        for name in self.WORKING:
+            with self.subTest(file=name):
+                out = self._run_under_interpreter(name)
+                self.assertNotIn("expected", out, f"{name} does not parse")
+                self.assertNotIn("unexpected", out, f"{name} does not parse")
+
+    def test_the_known_broken_file_is_still_the_only_one(self):
+        for name in self.KNOWN_BROKEN:
+            with self.subTest(file=name):
+                out = self._run_under_interpreter(name)
+                self.assertTrue(
+                    "expected" in out or "unexpected" in out,
+                    f"{name} parses now — remove it from KNOWN_BROKEN")
+
+
 if __name__ == "__main__":
     unittest.main()

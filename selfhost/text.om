@@ -1,0 +1,184 @@
+// Text, written in OmLang: the same answers as compiler/omlang/modules.py's
+// string table. Every function works on plain strings and returns strings.
+
+craft upper text {
+  out = ""
+  i = 0
+  loop i < len(text) {
+    ch = text[i]
+    when ch >= "a" and ch <= "z" {
+      out = out + charsAt("ABCDEFGHIJKLMNOPQRSTUVWXYZ", ch)
+    } otherwise {
+      out = out + ch
+    }
+    i = i + 1
+  }
+  give out
+}
+
+craft lower text {
+  out = ""
+  i = 0
+  loop i < len(text) {
+    ch = text[i]
+    when ch >= "A" and ch <= "Z" {
+      out = out + charsAt("abcdefghijklmnopqrstuvwxyz", ch)
+    } otherwise {
+      out = out + ch
+    }
+    i = i + 1
+  }
+  give out
+}
+
+// the letter at the same position in the other alphabet
+craft charsAt alphabet, ch {
+  upperCase = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+  lowerCase = "abcdefghijklmnopqrstuvwxyz"
+  i = 0
+  loop i < 26 {
+    when upperCase[i] == ch or lowerCase[i] == ch {
+      give alphabet[i]
+    }
+    i = i + 1
+  }
+  give ch
+}
+
+craft trim text {
+  start = 0
+  finish = len(text)
+  loop start < finish and text[start] == " " {
+    start = start + 1
+  }
+  loop finish > start and text[finish - 1] == " " {
+    finish = finish - 1
+  }
+  out = ""
+  i = start
+  loop i < finish {
+    out = out + text[i]
+    i = i + 1
+  }
+  give out
+}
+
+craft split text, mark {
+  parts = []
+  word = ""
+  i = 0
+  loop i < len(text) {
+    when text[i] == mark {
+      parts = append(parts, word)
+      word = ""
+    } otherwise {
+      word = word + text[i]
+    }
+    i = i + 1
+  }
+  parts = append(parts, word)
+  give parts
+}
+
+craft join items, mark {
+  out = ""
+  i = 0
+  loop i < len(items) {
+    when i > 0 {
+      out = out + mark
+    }
+    out = out + items[i]
+    i = i + 1
+  }
+  give out
+}
+
+craft contains text, part {
+  when len(part) == 0 {
+    give yes
+  }
+  i = 0
+  loop i + len(part) <= len(text) {
+    same = yes
+    j = 0
+    loop j < len(part) {
+      when text[i + j] != part[j] {
+        same = no
+      }
+      j = j + 1
+    }
+    when same {
+      give yes
+    }
+    i = i + 1
+  }
+  give no
+}
+
+craft startsWith text, part {
+  when len(part) > len(text) {
+    give no
+  }
+  i = 0
+  loop i < len(part) {
+    when text[i] != part[i] {
+      give no
+    }
+    i = i + 1
+  }
+  give yes
+}
+
+craft endsWith text, part {
+  when len(part) > len(text) {
+    give no
+  }
+  offset = len(text) - len(part)
+  i = 0
+  loop i < len(part) {
+    when text[offset + i] != part[i] {
+      give no
+    }
+    i = i + 1
+  }
+  give yes
+}
+
+craft chars text {
+  out = []
+  i = 0
+  loop i < len(text) {
+    out = append(out, text[i])
+    i = i + 1
+  }
+  give out
+}
+
+craft replace text, old, fresh {
+  when len(old) == 0 {
+    give text
+  }
+  out = ""
+  i = 0
+  loop i < len(text) {
+    when i + len(old) <= len(text) and slice(text, i, i + len(old)) == old {
+      out = out + fresh
+      i = i + len(old)
+    } otherwise {
+      out = out + text[i]
+      i = i + 1
+    }
+  }
+  give out
+}
+
+// `from` is a reserved word in OmLang, so the ends are begin and finish
+craft slice text, begin, finish {
+  out = ""
+  i = begin
+  loop i < finish and i < len(text) {
+    out = out + text[i]
+    i = i + 1
+  }
+  give out
+}

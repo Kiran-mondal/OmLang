@@ -478,6 +478,11 @@ class _Parser:
                 pairs.append({"key": str(key_tok["value"]), "value": self.expression()})
                 self.skip_newlines()
                 if self.eat("PUNCT", ","):
+                    # a trailing comma before the brace is allowed, so a record
+                    # can be written one key per line without a special case
+                    self.skip_newlines()
+                    if self.is_punct("}"):
+                        break
                     continue
                 break
         self.skip_newlines()

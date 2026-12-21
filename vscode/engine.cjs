@@ -187,6 +187,23 @@ function tokenize(source) {
           col += 1;
         }
       }
+      if (source[i] === "e" || source[i] === "E") {
+        let j = i + 1;
+        let exponent = "e";
+        if (source[j] === "+" || source[j] === "-") {
+          exponent += source[j];
+          j += 1;
+        }
+        if (isDigit(source[j] || "")) {
+          while (j < length && isDigit(source[j])) {
+            exponent += source[j];
+            j += 1;
+          }
+          col += j - i;
+          i = j;
+          raw += exponent;
+        }
+      }
       push("NUMBER", Number(raw), startLine, startCol);
       continue;
     }
@@ -744,7 +761,11 @@ var Parser = class {
         const value = this.parseExpression();
         pairs.push({ key: String(keyToken.value), value });
         this.skipNewlines();
-        if (this.eat("PUNCT", ",")) continue;
+        if (this.eat("PUNCT", ",")) {
+          this.skipNewlines();
+          if (this.isPunct("}")) break;
+          continue;
+        }
         break;
       }
     }

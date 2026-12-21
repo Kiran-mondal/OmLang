@@ -97,6 +97,17 @@ def tokenize(source):
                 while i < n and source[i].isdigit():
                     i += 1
                     col += 1
+            # Exponent form, so a physics constant can be written as 6.626e-34
+            # rather than thirty zeroes.
+            if i < n and source[i] in ("e", "E"):
+                j = i + 1
+                if j < n and source[j] in ("+", "-"):
+                    j += 1
+                if j < n and source[j].isdigit():
+                    while j < n and source[j].isdigit():
+                        j += 1
+                    col += j - i
+                    i = j
             raw = source[start:i]
             # One number type: doubles, exactly as the browser engine parses
             # them, so a literal like 9007199254740993 rounds the same way.

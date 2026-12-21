@@ -1,0 +1,84 @@
+// Physics, written in OmLang: the same answers as compiler/omlang/quanta.py.
+// The constants are the SI values.
+
+craft kinetic m, v {
+  give 0.5 * m * v * v
+}
+
+craft potential m, height {
+  give m * 9.80665 * height
+}
+
+craft force m, a {
+  give m * a
+}
+
+craft weight m {
+  give m * 9.80665
+}
+
+craft work f, d {
+  give f * d
+}
+
+craft power w, t {
+  when t == 0 {
+    give 0
+  }
+  give w / t
+}
+
+craft density m, v {
+  when v == 0 {
+    give 0
+  }
+  give m / v
+}
+
+craft pressure f, a {
+  when a == 0 {
+    give 0
+  }
+  give f / a
+}
+
+craft ohm v, r {
+  when r == 0 {
+    give 0
+  }
+  give v / r
+}
+
+craft voltage i, r {
+  give i * r
+}
+
+craft wave f, wavelength {
+  give f * wavelength
+}
+
+craft photon f {
+  give 6.62607015e-34 * f
+}
+
+craft gravity m1, m2, r {
+  when r == 0 {
+    give 0
+  }
+  give 6.6743e-11 * m1 * m2 / (r * r)
+}
+
+craft escape m, r {
+  when r == 0 {
+    give 0
+  }
+  give sqrt(2 * 6.6743e-11 * m / r)
+}
+
+craft celsius k {
+  give k - 273.15
+}
+
+craft kelvin c {
+  give c + 273.15
+}

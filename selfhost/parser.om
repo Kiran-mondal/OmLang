@@ -40,6 +40,23 @@ craft tokenize text {
           i = i + 1
         }
       }
+      // exponent form, so 6.626e-34 reads as one number
+      when i < len(text) and (text[i] == "e" or text[i] == "E") {
+        mark = i + 1
+        sign = ""
+        when mark < len(text) and (text[mark] == "+" or text[mark] == "-") {
+          sign = text[mark]
+          mark = mark + 1
+        }
+        when mark < len(text) and isDigit(text[mark]) {
+          word = word + "e" + sign
+          i = mark
+          loop i < len(text) and isDigit(text[i]) {
+            word = word + text[i]
+            i = i + 1
+          }
+        }
+      }
       tokens = append(tokens, record { kind: "number", text: word })
     } elsewhen isLetter(ch) {
       word = ""
