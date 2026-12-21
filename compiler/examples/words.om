@@ -1,0 +1,25 @@
+// Cleaning up text, without a regular expression.
+//
+// Splitting, trimming, replacing and counting are all in the language.
+
+use "words"
+
+line = "  the quick brown fox jumps over the lazy dog  "
+clean = words.trim(line)
+say clean
+
+parts = words.split(clean, " ")
+say "words: " + len(parts)
+
+long = []
+i = 0
+loop i < len(parts) {
+  when len(parts[i]) > 4 {
+    long = append(long, parts[i])
+  }
+  i = i + 1
+}
+say "longer than four letters: " + words.join(long, ", ")
+
+say "starts with 'the': " + words.startsWith(clean, "the")
+say "shouting: " + words.upper(clean)

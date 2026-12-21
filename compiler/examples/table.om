@@ -1,0 +1,20 @@
+// The periodic table, without a table in the program.
+//
+// Every element comes from the atoms module, so there is no list of 118 rows
+// to keep right by hand.
+
+use "atoms"
+
+say "elements: " + atoms.count()
+
+iron = atoms.bySymbol("Fe")
+say iron.name + " is element " + iron.number + ", group " + iron.group
+say "mass " + iron.mass + ", shells " + iron.shells
+
+say "the noble gases:"
+noble = atoms.inFamily("noble")
+i = 0
+loop i < len(noble) {
+  say "  " + noble[i].symbol + "  " + noble[i].name
+  i = i + 1
+}
