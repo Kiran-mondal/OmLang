@@ -8,4 +8,5 @@ mkdir -p public
 
 PYTHONPATH=compiler python3 -m omlang render tools/omlang/simple.om -o public/omlang-simple.svg
 PYTHONPATH=compiler python3 -m omlang render tools/omlang/scene.om -o public/omlang-scene.svg
-echo "wrote public/omlang-simple.svg and public/omlang-scene.svg"
+PYTHONPATH=compiler python3 -m omlang render tools/omlang/atoms.om -o public/omlang-atoms.svg
+echo "wrote public/omlang-simple.svg, public/omlang-scene.svg and public/omlang-atoms.svg"

@@ -19,6 +19,7 @@ ALLOWED_PICTURES=(
   "public/og.png"
   "public/omlang-simple.svg"
   "public/omlang-scene.svg"
+  "public/omlang-atoms.svg"
   "vscode/icon.png"
   "docs/images/ide.png"
   "docs/images/visual-mode.png"

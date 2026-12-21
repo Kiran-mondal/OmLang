@@ -277,6 +277,14 @@ export default function Home() {
             geometry, the periodic table with 118 elements, physics constants, and the
             common molecules and chemical reactions.
           </p>
+          {/* Drawn by OmLang itself, from its own atoms module. */}
+          <img
+            src="/omlang-atoms.svg"
+            alt="Sixteen elements drawn from OmLang's periodic table module, coloured by family"
+            className="w-full rounded-lg border border-[#30363d]"
+            width="760"
+            height="300"
+          />
           <h2 className="pt-2 text-xl font-bold text-[#e6edf3] md:text-2xl">
             Two engines, one answer
           </h2>

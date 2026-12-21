@@ -1,0 +1,47 @@
+// The periodic table, drawn by the language from its own atoms module.
+// tools/render-assets.sh turns it into public/omlang-atoms.svg.
+
+bring "atoms"
+bring "palette"
+
+size(760, 300)
+
+color("#0d1117")
+rect(0, 0, 760, 300)
+
+// One row of elements, coloured by family, each with its symbol and mass.
+row = ["H", "C", "N", "O", "Na", "Mg", "Al", "Si", "P", "S", "Cl", "K", "Ca", "Fe", "Cu", "Zn"]
+x = 24
+i = 0
+loop i < len(row) {
+  symbol = row[i]
+  element = atoms.bySymbol(symbol)
+  family = element.family
+  ink = "#58a6ff"
+  when family == "noble" {
+    ink = "#a371f7"
+  } elsewhen family == "halogen" {
+    ink = "#f778ba"
+  } elsewhen family == "alkali" {
+    ink = "#ffa657"
+  } elsewhen family == "alkaline" {
+    ink = "#7ee787"
+  } elsewhen family == "metalloid" {
+    ink = "#79c0ff"
+  } elsewhen family == "transition" {
+    ink = "#d2a8ff"
+  }
+  color(ink)
+  rect(x, 90, 40, 40)
+  color("#0d1117")
+  text(symbol, x + 20, 115, "center", 16)
+  color("#8b949e")
+  text(fixed(element.mass, 0), x + 20, 150, "center", 9)
+  x = x + 44
+  i = i + 1
+}
+
+color("#e6edf3")
+text("16 elements, from the atoms module", 24, 200, "left", 15)
+color("#8b949e")
+text("118 in all, with electron configuration, shells and valence", 24, 224, "left", 11)
