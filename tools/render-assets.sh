@@ -11,4 +11,4 @@ PYTHONPATH=compiler python3 -m omlang render tools/omlang/scene.om -o public/oml
 PYTHONPATH=compiler python3 -m omlang render tools/omlang/atoms.om -o public/omlang-atoms.svg
 PYTHONPATH=compiler python3 -m omlang render tools/omlang/glyph.om -o public/omlang-glyph.svg
 PYTHONPATH=compiler python3 -m omlang render tools/omlang/periodic.om -o public/omlang-periodic.svg
-echo "wrote public/omlang-simple.svg, public/omlang-scene.svg and public/omlang-atoms.svg"
+echo "wrote five pictures: simple, scene, atoms, glyph and periodic"
