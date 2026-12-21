@@ -10,7 +10,7 @@ from . import run_source, run_with_scene, compile_source, make_loader, scene as 
 from .gate import require_extension
 from .errors import OmLangError
 
-VERSION = "0.10.0"
+VERSION = "0.10.1"
 
 
 def _read(path):
