@@ -248,6 +248,11 @@ craft evaluateExpr node, vars {
     when type(target) == "record" and type(target.names) == "list" {
       give namespaceValue(target, node.field)
     }
+    // a builtin module is a marker, so the value comes from the builtins:
+    // reckon.pi is a number, and the call path handles reckon.sqrt itself
+    when type(target) == "record" and target.builtin == yes {
+      give applyBuiltin(node.field, [])
+    }
     give target[node.field]
   }
   when node.kind == "call" {

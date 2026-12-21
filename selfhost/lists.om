@@ -1,0 +1,182 @@
+// Lists, written in OmLang: the same answers as the batch module in
+// compiler/omlang/modules.py. The file is lists.om because `use "batch"`
+// loads the compiler's own module.
+
+craft total items {
+  sum = 0
+  i = 0
+  loop i < len(items) {
+    sum = sum + items[i]
+    i = i + 1
+  }
+  give sum
+}
+
+craft smallest items {
+  when len(items) == 0 {
+    give nothing
+  }
+  best = items[0]
+  i = 1
+  loop i < len(items) {
+    when items[i] < best {
+      best = items[i]
+    }
+    i = i + 1
+  }
+  give best
+}
+
+craft largest items {
+  when len(items) == 0 {
+    give nothing
+  }
+  best = items[0]
+  i = 1
+  loop i < len(items) {
+    when items[i] > best {
+      best = items[i]
+    }
+    i = i + 1
+  }
+  give best
+}
+
+craft reversed items {
+  out = []
+  i = len(items) - 1
+  loop i >= 0 {
+    out = append(out, items[i])
+    i = i - 1
+  }
+  give out
+}
+
+craft sortedAscending items {
+  ordered = []
+  i = 0
+  loop i < len(items) {
+    ordered = append(ordered, items[i])
+    i = i + 1
+  }
+  a = 1
+  loop a < len(ordered) {
+    key = ordered[a]
+    b = a - 1
+    moving = yes
+    loop b >= 0 and moving {
+      when ordered[b] > key {
+        ordered[b + 1] = ordered[b]
+        b = b - 1
+      } otherwise {
+        moving = no
+      }
+    }
+    ordered[b + 1] = key
+    a = a + 1
+  }
+  give ordered
+}
+
+craft unique items {
+  out = []
+  i = 0
+  loop i < len(items) {
+    seen = no
+    j = 0
+    loop j < len(out) {
+      when out[j] == items[i] {
+        seen = yes
+      }
+      j = j + 1
+    }
+    when not seen {
+      out = append(out, items[i])
+    }
+    i = i + 1
+  }
+  give out
+}
+
+craft flat items {
+  out = []
+  i = 0
+  loop i < len(items) {
+    when type(items[i]) == "list" {
+      inner = items[i]
+      j = 0
+      loop j < len(inner) {
+        out = append(out, inner[j])
+        j = j + 1
+      }
+    } otherwise {
+      out = append(out, items[i])
+    }
+    i = i + 1
+  }
+  give out
+}
+
+craft firstOf items, count {
+  out = []
+  i = 0
+  loop i < count and i < len(items) {
+    out = append(out, items[i])
+    i = i + 1
+  }
+  give out
+}
+
+craft lastOf items, count {
+  out = []
+  start = len(items) - count
+  when start < 0 {
+    start = 0
+  }
+  i = start
+  loop i < len(items) {
+    out = append(out, items[i])
+    i = i + 1
+  }
+  give out
+}
+
+craft containsItem items, wanted {
+  i = 0
+  loop i < len(items) {
+    when items[i] == wanted {
+      give yes
+    }
+    i = i + 1
+  }
+  give no
+}
+
+craft indexOf items, wanted {
+  i = 0
+  loop i < len(items) {
+    when items[i] == wanted {
+      give i
+    }
+    i = i + 1
+  }
+  give -1
+}
+
+craft chunk items, size {
+  out = []
+  current = []
+  i = 0
+  loop i < len(items) {
+    current = append(current, items[i])
+    when len(current) == size {
+      out = append(out, current)
+      current = []
+    }
+    i = i + 1
+  }
+  when len(current) > 0 {
+    out = append(out, current)
+  }
+  give out
+}
