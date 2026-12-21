@@ -149,6 +149,14 @@ function refreshDiagnostics(document, collection) {
 }
 
 function activate(context) {
+  // Ask GitHub once a day whether a newer release exists. Silent on failure,
+  // and nothing about the user leaves the machine.
+  try {
+    require('./updater').checkForUpdate(context, vscode);
+  } catch (error) {
+    // an update check must never stop the extension from starting
+  }
+
   const collection = vscode.languages.createDiagnosticCollection('omlang');
   context.subscriptions.push(collection);
 
