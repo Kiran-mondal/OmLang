@@ -270,12 +270,15 @@ export default function Home() {
             What it can do without a library
           </h2>
           <p>
-            Matrices with determinant and transpose are part of the language, not a
-            package. Charts and turtle graphics draw straight to the canvas, so a
-            program can plot a sine wave or a fractal in a few lines. There are
-            modules for numbers and trigonometry, random numbers, text, lists, colour,
-            geometry, the periodic table with 118 elements, physics constants, and the
-            common molecules and chemical reactions.
+            Matrices are part of the language, not a package: the product, a bias
+            added to every row, a scale, and a function applied to every cell. That is
+            enough to write a small neural network in a dozen lines. Charts, turtle
+            graphics and a shape library draw straight to the canvas — stars, rings,
+            wedges and arrows, so a program can plot a sine wave or build a rosette
+            without trigonometry of its own. There are modules for numbers and
+            trigonometry, random numbers, text, lists, colour, geometry, the periodic
+            table with 118 elements, physics constants, statistics, and the common
+            molecules and chemical reactions.
           </p>
           {/* Drawn by OmLang itself, from its own atoms module. */}
           <img
@@ -284,6 +287,14 @@ export default function Home() {
             className="w-full rounded-lg border border-[#30363d]"
             width="760"
             height="300"
+          />
+          {/* Drawn by OmLang with its own shape library: stars, rings and wedges. */}
+          <img
+            src="/omlang-glyph.svg"
+            alt="A rosette of twelve stars, three rings and eight wedges, drawn with OmLang's shape module"
+            className="w-full max-w-md rounded-lg border border-[#30363d]"
+            width="560"
+            height="560"
           />
           <h2 className="pt-2 text-xl font-bold text-[#e6edf3] md:text-2xl">
             Two engines, one answer
