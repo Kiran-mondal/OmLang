@@ -1,0 +1,116 @@
+// Shapes, written in OmLang: the same answers as compiler/omlang/glyph.py.
+// The file is shapes.om because `use "glyph"` loads the builtin module.
+// Every shape is built from line and circle, so no new drawing op is needed.
+
+use "reckon"
+
+craft shapeLine x1, y1, x2, y2 {
+  line(x1, y1, x2, y2)
+  give nothing
+}
+
+craft shapePolygon points, ink {
+  when ink != nothing {
+    color(ink)
+  }
+  i = 0
+  loop i < len(points) - 1 {
+    shapeLine(points[i][0], points[i][1], points[i + 1][0], points[i + 1][1])
+    i = i + 1
+  }
+  first = points[0]
+  last = points[len(points) - 1]
+  shapeLine(last[0], last[1], first[0], first[1])
+  give nothing
+}
+
+craft shapeStar cx, cy, outer, inner, points, ink {
+  when ink != nothing {
+    color(ink)
+  }
+  count = points
+  path = []
+  i = 0
+  loop i < count * 2 {
+    radius = inner
+    when i - floor(i / 2) * 2 == 0 {
+      radius = outer
+    }
+    heading = reckon.pi * i / count - reckon.pi / 2
+    x = cx + reckon.cos(heading) * radius
+    y = cy + reckon.sin(heading) * radius
+    path = append(path, [x, y])
+    i = i + 1
+  }
+  shapePolygon(path, nothing)
+  give nothing
+}
+
+craft shapeRing cx, cy, radius, thickness, steps, ink {
+  when ink != nothing {
+    color(ink)
+  }
+  i = 0
+  loop i < steps {
+    heading = 2 * reckon.pi * i / steps
+    x = cx + reckon.cos(heading) * radius
+    y = cy + reckon.sin(heading) * radius
+    circle(x, y, thickness / 2)
+    i = i + 1
+  }
+  give nothing
+}
+
+craft shapeWedge cx, cy, radius, begin, finish, steps, ink {
+  when ink != nothing {
+    color(ink)
+  }
+  span = (finish - begin) / steps
+  previousX = cx
+  previousY = cy
+  first = yes
+  i = 0
+  loop i <= steps {
+    heading = (begin + span * i) * reckon.pi / 180
+    x = cx + reckon.cos(heading) * radius
+    y = cy + reckon.sin(heading) * radius
+    when first {
+      shapeLine(cx, cy, x, y)
+      first = no
+    } otherwise {
+      shapeLine(previousX, previousY, x, y)
+    }
+    previousX = x
+    previousY = y
+    i = i + 1
+  }
+  shapeLine(cx, cy, previousX, previousY)
+  give nothing
+}
+
+craft shapeArrow x1, y1, x2, y2, head, ink {
+  when ink != nothing {
+    color(ink)
+  }
+  shapeLine(x1, y1, x2, y2)
+  heading = reckon.atan2(y2 - y1, x2 - x1) * reckon.pi / 180
+  shapeLine(x2, y2, x2 + reckon.cos(heading + 2.618) * head, y2 + reckon.sin(heading + 2.618) * head)
+  shapeLine(x2, y2, x2 + reckon.cos(heading - 2.618) * head, y2 + reckon.sin(heading - 2.618) * head)
+  give nothing
+}
+
+craft shapeGrid cols, rows, left, top, cell, gap, ink {
+  when ink != nothing {
+    color(ink)
+  }
+  r = 0
+  loop r < rows {
+    c = 0
+    loop c < cols {
+      circle(left + c * (cell + gap), top + r * (cell + gap), cell / 6)
+      c = c + 1
+    }
+    r = r + 1
+  }
+  give nothing
+}

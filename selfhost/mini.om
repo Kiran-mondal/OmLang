@@ -906,6 +906,26 @@ craft callFunction node, vars {
   }
 
   when node.callee.kind == "member" {
+    // A module's own function lives in the namespace, so look there first.
+    // Going straight to the builtins meant sums.gcd worked only because gcd
+    // is also a builtin name, and every module function of its own failed.
+    holder = evaluateExpr(node.callee.object, vars)
+    when holder != nothing and holder.builtin == yes {
+      give applyBuiltin(node.callee.field, values)
+    }
+    target = namespaceValue(holder, node.callee.field)
+    when target != nothing and target.kind == "function" {
+      inner = newScope(target.scope)
+      inner = remember(inner, target.name, target)
+      k = 0
+      while k < len(target.params) {
+        inner = remember(inner, target.params[k], values[k])
+        k = k + 1
+      }
+      fresh = record { returned: false, value: nothing, error: nothing, failed: false, loop: "" }
+      outcome = run(target.body, inner, fresh)
+      give outcome.signal.value
+    }
     give applyBuiltin(node.callee.field, values)
   }
   when node.callee.kind == "var" {
@@ -955,6 +975,12 @@ craft isTrue value {
 }
 
 craft namespaceValue scope, key {
+  // A builtin module is a marker. Only its constants are read here; a call
+  // goes through the member-call path, which knows the arguments.
+  when scope != nothing and scope.builtin == yes {
+    // a value, not a call: the member-call path handles calls itself
+    give applyBuiltin(key, [])
+  }
   entry = findEntry(scope, key)
   when entry != nothing {
     give entry.value
@@ -1050,25 +1076,44 @@ craft run statements, vars, signal {
     } elsewhen node.kind == "bring" {
       // A module is another file, run in this scope. The maths names are
       // already builtins, so bring "reckon" needs no file.
-      when node.path != "reckon" and node.path != "wander" and node.path != "mural" and node.path != "chance" and node.path != "words" and node.path != "batch" and node.path != "palette" and node.path != "atlas" and node.path != "atoms" and node.path != "quanta" and node.path != "tally" and node.path != "heritage" and node.path != "wire" {
+      when node.path != "reckon" and node.path != "wander" and node.path != "mural" and node.path != "chance" and node.path != "words" and node.path != "batch" and node.path != "palette" and node.path != "atlas" and node.path != "atoms" and node.path != "quanta" and node.path != "tally" and node.path != "heritage" and node.path != "wire" and node.path != "lattice" and node.path != "glyph" {
         // the file may sit beside the program or under selfhost/
         source = ""
+        isBuiltin = no
         when exists(node.path + ".om") {
           source = read(node.path + ".om")
         } otherwise {
-          source = read("selfhost/" + node.path + ".om")
+          when exists("selfhost/" + node.path + ".om") {
+            source = read("selfhost/" + node.path + ".om")
+          } otherwise {
+            // not a file: one of the compiler's own modules, which the
+            // interpreter reaches through the builtins it already has
+            isBuiltin = yes
+            source = ""
+          }
         }
-        loaded = parseStatements(bootstrapTokens(source), [0], false)
-        when node.mode == "use" {
-          // a namespace: the module runs in its own scope, and its entries are
-          // bound under the module's name, so parser.tokenize resolves
-          fresh = record { returned: false, value: nothing, error: nothing, failed: false, loop: "" }
-          outcome = run(loaded, newScope(nothing), fresh)
-          vars = remember(vars, node.path, outcome.vars)
+        when isBuiltin {
+          vars = remember(vars, node.path, record { builtin: yes, module: node.path })
         } otherwise {
-          outcome = run(loaded, vars, signal)
-          vars = outcome.vars
-          signal = outcome.signal
+          loaded = parseStatements(bootstrapTokens(source), [0], false)
+          when node.mode == "use" {
+            // a namespace: the module runs in its own scope, and its entries
+            // are bound under the module's name, so parser.tokenize resolves
+            fresh = record { returned: false, value: nothing, error: nothing, failed: false, loop: "" }
+            outcome = run(loaded, newScope(nothing), fresh)
+            vars = remember(vars, node.path, outcome.vars)
+          } otherwise {
+            outcome = run(loaded, vars, signal)
+            vars = outcome.vars
+            signal = outcome.signal
+          }
+        }
+      } otherwise {
+        // A module the compiler provides. `bring` needs nothing, because the
+        // names are builtins; `use` needs the namespace bound, or every
+        // reckon.sqrt in the program is an undefined variable.
+        when node.mode == "use" {
+          vars = remember(vars, node.path, record { builtin: yes, module: node.path })
         }
       }
     } elsewhen node.kind == "loop" {
