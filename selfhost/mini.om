@@ -153,32 +153,45 @@ craft toNumber text {
   give whole + part / scale
 }
 
-craft lookup vars, name {
-  i = len(vars) - 1
-  while i >= 0 {
-    entry = vars[i]
-    when entry.name == name {
-      give entry.value
+// A scope is a small record: its own names, and a pointer to the scope
+// outside it. Reading a name walks outwards until it is found. Nothing is
+// copied, so a name defined later is still visible, and a lookup does not
+// scan the whole program.
+craft newScope parent {
+  give record { names: [], parent: parent }
+}
+
+craft findEntry scope, name {
+  here = scope
+  while here != nothing {
+    i = len(here.names) - 1
+    while i >= 0 {
+      entry = here.names[i]
+      when entry.name == name {
+        give entry
+      }
+      i = i - 1
     }
-    i = i - 1
+    here = here.parent
+  }
+  give nothing
+}
+
+craft lookup vars, name {
+  entry = findEntry(vars, name)
+  when entry != nothing {
+    give entry.value
   }
   fling "undefined variable '" + name + "'"
 }
 
 craft remember vars, name, value {
-  i = 0
-  found = false
-  while i < len(vars) and not found {
-    entry = vars[i]
-    when entry.name == name {
-      entry.value = value
-      found = true
-    }
-    i = i + 1
+  entry = findEntry(vars, name)
+  when entry != nothing {
+    entry.value = value
+    give vars
   }
-  when not found {
-    vars = append(vars, record { name: name, value: value })
-  }
+  vars.names = append(vars.names, record { name: name, value: value })
   give vars
 }
 
@@ -226,12 +239,9 @@ craft evaluateExpr node, vars {
   }
   when node.kind == "member" {
     target = evaluateExpr(node.object, vars)
-    // a namespace is a list of name/value entries: look the field up
-    when type(target) == "list" and len(target) > 0 {
-      last = target[len(target) - 1]
-      when type(last) == "record" and type(last.name) == "string" {
-        give namespaceValue(target, node.field)
-      }
+    // a module bound by use is a scope: its own names, and a parent
+    when type(target) == "record" and type(target.names) == "list" {
+      give namespaceValue(target, node.field)
     }
     give target[node.field]
   }
@@ -677,6 +687,27 @@ craft applyBuiltin name, args {
   when name == "sqrt" {
     give sqrt(args[0])
   }
+  when name == "cos" {
+    give cos(args[0])
+  }
+  when name == "sin" {
+    give sin(args[0])
+  }
+  when name == "round" {
+    give round(args[0])
+  }
+  when name == "atan2" {
+    give atan2(args[0], args[1])
+  }
+  when name == "pow" {
+    give pow(args[0], args[1])
+  }
+  when name == "max" {
+    give max(args[0], args[1])
+  }
+  when name == "min" {
+    give min(args[0], args[1])
+  }
   when name == "ceil" {
     give ceil(args[0])
   }
@@ -711,24 +742,21 @@ craft callFunction node, vars {
     give applyBuiltin(node.callee.field, values)
   }
   when node.callee.kind == "var" {
-    target = nothing
-    found = false
-    j = len(vars) - 1
-    while j >= 0 {
-      entry = vars[j]
-      when entry.name == node.callee.name {
-        target = entry.value
-        found = true
-        j = -1
-      } otherwise {
-        j = j - 1
-      }
+    // the same chain walk every other name uses, so a function defined in an
+    // outer scope is found from anywhere inside it
+    entry = findEntry(vars, node.callee.name)
+    when entry == nothing {
+      give applyBuiltin(node.callee.name, values)
     }
-    when not found {
+    target = entry.value
+    // a name can be bound to nothing, so ask before reading a field of it
+    when target == nothing {
       give applyBuiltin(node.callee.name, values)
     }
     when target.kind == "function" {
-      inner = target.scope
+      // a child of the scope the function was defined in: the chain gives it
+      // every outer name, and nothing is copied
+      inner = newScope(target.scope)
       inner = remember(inner, target.name, target)
       k = 0
       while k < len(target.params) {
@@ -759,14 +787,10 @@ craft isTrue value {
   give true
 }
 
-craft namespaceValue entries, key {
-  i = len(entries) - 1
-  while i >= 0 {
-    entry = entries[i]
-    when entry.name == key {
-      give entry.value
-    }
-    i = i - 1
+craft namespaceValue scope, key {
+  entry = findEntry(scope, key)
+  when entry != nothing {
+    give entry.value
   }
   give nothing
 }
@@ -872,7 +896,7 @@ craft run statements, vars, signal {
           // a namespace: the module runs in its own scope, and its entries are
           // bound under the module's name, so parser.tokenize resolves
           fresh = record { returned: false, value: nothing, error: nothing, failed: false, loop: "" }
-          outcome = run(loaded, [], fresh)
+          outcome = run(loaded, newScope(nothing), fresh)
           vars = remember(vars, node.path, outcome.vars)
         } otherwise {
           outcome = run(loaded, vars, signal)
@@ -929,18 +953,12 @@ craft run statements, vars, signal {
 // the wrong number of arguments. This is what the real compiler does too.
 
 craft known scope, name {
-  i = len(scope) - 1
-  while i >= 0 {
-    when scope[i].name == name {
-      give scope[i]
-    }
-    i = i - 1
-  }
-  give nothing
+  give findEntry(scope, name)
 }
 
 craft declare scope, name, arity {
-  give append(scope, record { name: name, arity: arity })
+  scope.names = append(scope.names, record { name: name, arity: arity })
+  give scope
 }
 
 craft collect statements, scope {
@@ -1108,7 +1126,7 @@ craft check statements, scope {
 }
 
 craft builtinScope {
-  scope = []
+  scope = newScope(nothing)
   scope = declare(scope, "len", 1)
   scope = declare(scope, "upper", 1)
   scope = declare(scope, "lower", 1)
@@ -1197,7 +1215,7 @@ craft interpret source {
   tokens = tokenize(source)
   statements = parseStatements(tokens, [0], false)
   check(statements, collect(statements, builtinScope()))
-  run(statements, [], record { returned: false, value: nothing, error: nothing, failed: false, loop: "" })
+  run(statements, newScope(nothing), record { returned: false, value: nothing, error: nothing, failed: false, loop: "" })
   when len(canvas.ops) > 0 {
     write("selfhost/drawn.svg", toSvg())
     say "wrote selfhost/drawn.svg"

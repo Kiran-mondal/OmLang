@@ -1,0 +1,190 @@
+// The maths module, written in OmLang instead of called from Python.
+//
+// Every function here answers exactly what compiler/omlang/quanta.py answers,
+// so the self-hosted interpreter no longer needs the host for this work.
+
+craft gcd a, b {
+  x = abs(a)
+  y = abs(b)
+  loop y > 0 {
+    rest = x % y
+    x = y
+    y = rest
+  }
+  give x
+}
+
+craft lcm a, b {
+  when a == 0 or b == 0 {
+    give 0
+  }
+  give abs(a * b) / gcd(a, b)
+}
+
+craft factorial n {
+  when n < 0 {
+    give 0
+  }
+  total = 1
+  i = 2
+  loop i <= n {
+    total = total * i
+    i = i + 1
+  }
+  give total
+}
+
+craft fibonacci n {
+  a = 0
+  b = 1
+  i = 0
+  loop i < n {
+    next = a + b
+    a = b
+    b = next
+    i = i + 1
+  }
+  give a
+}
+
+craft isPrime n {
+  when n < 2 {
+    give no
+  }
+  when n == 2 {
+    give yes
+  }
+  when n % 2 == 0 {
+    give no
+  }
+  d = 3
+  loop d * d <= n {
+    when n % d == 0 {
+      give no
+    }
+    d = d + 2
+  }
+  give yes
+}
+
+craft primes limit {
+  found = []
+  n = 2
+  loop n <= limit {
+    when isPrime(n) {
+      found = append(found, n)
+    }
+    n = n + 1
+  }
+  give found
+}
+
+craft mean values {
+  when len(values) == 0 {
+    give 0
+  }
+  total = 0
+  i = 0
+  loop i < len(values) {
+    total = total + values[i]
+    i = i + 1
+  }
+  give total / len(values)
+}
+
+// a small insertion sort, so median does not depend on a builtin the
+// self-hosted interpreter may not have
+craft sortCopy values {
+  ordered = []
+  i = 0
+  loop i < len(values) {
+    ordered = append(ordered, values[i])
+    i = i + 1
+  }
+  a = 1
+  loop a < len(ordered) {
+    key = ordered[a]
+    b = a - 1
+    moved = true
+    loop b >= 0 and moved {
+      when ordered[b] > key {
+        ordered[b + 1] = ordered[b]
+        b = b - 1
+      } otherwise {
+        moved = false
+      }
+    }
+    ordered[b + 1] = key
+    a = a + 1
+  }
+  give ordered
+}
+
+craft median values {
+  when len(values) == 0 {
+    give 0
+  }
+  ordered = sortCopy(values)
+  middle = len(ordered) / 2
+  middle = floor(middle)
+  when len(ordered) % 2 == 1 {
+    give ordered[middle]
+  }
+  give (ordered[middle - 1] + ordered[middle]) / 2
+}
+
+craft variance values {
+  when len(values) < 2 {
+    give 0
+  }
+  average = mean(values)
+  total = 0
+  i = 0
+  loop i < len(values) {
+    gap = values[i] - average
+    total = total + gap * gap
+    i = i + 1
+  }
+  give total / len(values)
+}
+
+craft stddev values {
+  give sqrt(variance(values))
+}
+
+craft choose n, k {
+  when k < 0 or k > n {
+    give 0
+  }
+  give factorial(n) / (factorial(k) * factorial(n - k))
+}
+
+craft clamp value, low, high {
+  when value < low {
+    give low
+  }
+  when value > high {
+    give high
+  }
+  give value
+}
+
+craft lerp a, b, t {
+  give a + (b - a) * t
+}
+
+craft kinetic m, v {
+  give 0.5 * m * v * v
+}
+
+craft kelvin c {
+  give c + 273.15
+}
+
+craft celsius k {
+  give k - 273.15
+}
+
+craft quantaForce m, a {
+  give m * a
+}

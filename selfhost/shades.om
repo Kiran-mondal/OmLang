@@ -1,0 +1,78 @@
+// Colour, written in OmLang: the same answers as compiler/omlang/palette.py.
+// Colours are hex strings, so a program can pass "#ff8800" anywhere.
+
+craft hexDigit n {
+  digits = "0123456789abcdef"
+  give digits[n]
+}
+
+craft toHexByte n {
+  value = n
+  when value < 0 {
+    value = 0
+  }
+  when value > 255 {
+    value = 255
+  }
+  high = value / 16
+  high = floor(high)
+  low = value - high * 16
+  give hexDigit(high) + hexDigit(low)
+}
+
+craft hex r, g, b {
+  give "#" + toHexByte(r) + toHexByte(g) + toHexByte(b)
+}
+
+craft digitValue ch {
+  digits = "0123456789abcdef"
+  i = 0
+  loop i < len(digits) {
+    when digits[i] == ch {
+      give i
+    }
+    i = i + 1
+  }
+  give 0
+}
+
+craft parts colour {
+  text = colour
+  when len(text) == 7 {
+    text = text[1] + text[2] + text[3] + text[4] + text[5] + text[6]
+  }
+  when len(text) < 6 {
+    give [0, 0, 0]
+  }
+  r = digitValue(text[0]) * 16 + digitValue(text[1])
+  g = digitValue(text[2]) * 16 + digitValue(text[3])
+  b = digitValue(text[4]) * 16 + digitValue(text[5])
+  give [r, g, b]
+}
+
+// round, because the self-hosted interpreter has no round builtin
+craft roundTo value {
+  below = floor(value)
+  gap = value - below
+  when gap >= 0.5 {
+    give below + 1
+  }
+  give below
+}
+
+craft mix a, b, amount {
+  left = parts(a)
+  right = parts(b)
+  r = left[0] + (right[0] - left[0]) * amount
+  g = left[1] + (right[1] - left[1]) * amount
+  bl = left[2] + (right[2] - left[2]) * amount
+  give hex(roundTo(r), roundTo(g), roundTo(bl))
+}
+
+craft lighten colour, amount {
+  give mix(colour, "#ffffff", amount)
+}
+
+craft darken colour, amount {
+  give mix(colour, "#000000", amount)
+}

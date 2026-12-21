@@ -1298,5 +1298,81 @@ class TestTiming(unittest.TestCase):
         self.assertEqual(run(code), "true")
 
 
+class TestLattice(unittest.TestCase):
+    """Matrix algebra, so a network needs no numpy."""
+
+    def test_matrix_product(self):
+        printed = run('use "lattice"\nsay lattice.multiply([0,0 | 0,1 | 1,0 | 1,1], [0.5,0.1 | 0.2,0.7])')
+        self.assertIn("0.2", printed)
+
+    def test_bias_reaches_every_row(self):
+        printed = run('use "lattice"\nsay lattice.bias([1,2 | 3,4], [0.5,0.5])')
+        self.assertIn("1.5", printed)
+        self.assertIn("3.5", printed)
+
+    def test_scale(self):
+        printed = run('use "lattice"\nsay lattice.scale([1,2 | 3,4], 2)')
+        self.assertIn("2", printed)
+        self.assertIn("8", printed)
+
+    def test_a_function_reaches_every_cell(self):
+        code = ('use "lattice"\n'
+                'craft double x {\n  give x * 2\n}\n'
+                'say lattice.mapCells([1,2 | 3,4], double)')
+        printed = run(code)
+        self.assertIn("2", printed)
+        self.assertIn("8", printed)
+
+    def test_a_wrong_shape_is_refused(self):
+        with self.assertRaises(Exception):
+            run('use "lattice"\nsay lattice.multiply([1,2 | 3,4], [1,2 | 3,4 | 5,6])')
+
+
+class TestGates(unittest.TestCase):
+    """Every logic gate answers its truth table."""
+
+    def test_the_operators(self):
+        self.assertEqual(run('say yes and no'), "false")
+        self.assertEqual(run('say yes or no'), "true")
+        self.assertEqual(run('say not yes'), "false")
+
+    def test_the_complements(self):
+        self.assertEqual(run('say xor(yes, no)'), "true")
+        self.assertEqual(run('say xor(yes, yes)'), "false")
+        self.assertEqual(run('say nand(yes, yes)'), "false")
+        self.assertEqual(run('say nand(yes, no)'), "true")
+        self.assertEqual(run('say nor(no, no)'), "true")
+        self.assertEqual(run('say nor(yes, no)'), "false")
+        self.assertEqual(run('say xnor(yes, yes)'), "true")
+        self.assertEqual(run('say xnor(yes, no)'), "false")
+
+    def test_not_and_buffer(self):
+        self.assertEqual(run('say not no'), "true")
+        self.assertEqual(run('say buffer(yes)'), "true")
+        self.assertEqual(run('say buffer(no)'), "false")
+        self.assertEqual(run('say buffer(0)'), "false")
+
+
+class TestGroupingAndBits(unittest.TestCase):
+    """Brackets force a grouping, and the bit operators work."""
+
+    def test_brackets_change_the_answer(self):
+        self.assertEqual(run('say (1 + 2) * 3'), "9")
+        self.assertEqual(run('say 1 + 2 * 3'), "7")
+        self.assertEqual(run('say yes and (no or yes)'), "true")
+
+    def test_implies(self):
+        self.assertEqual(run('say implies(yes, no)'), "false")
+        self.assertEqual(run('say implies(no, no)'), "true")
+        self.assertEqual(run('say implies(yes, yes)'), "true")
+
+    def test_bit_operators(self):
+        self.assertEqual(run('say band(12, 10)'), "8")
+        self.assertEqual(run('say bor(12, 10)'), "14")
+        self.assertEqual(run('say bxor(12, 10)'), "6")
+        self.assertEqual(run('say shl(1, 4)'), "16")
+        self.assertEqual(run('say shr(16, 2)'), "4")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -380,6 +380,13 @@ class _Parser:
     def primary(self):
         tok = self.peek()
 
+        # Grouping. The language is paren-free by style, but a program must be
+        # able to force a grouping when precedence is not what it wants.
+        if tok["type"] == "PUNCT" and tok["value"] == "(":
+            self.advance()
+            inner = self.expression()
+            self.expect("PUNCT", ")", "expected ) to close the group")
+            return inner
         if tok["type"] == "NUMBER":
             self.advance()
             return {"type": "Number", "value": tok["value"], "token": tok}

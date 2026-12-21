@@ -244,6 +244,60 @@ export default function Home() {
         onInputChange={setInputValue}
         onInputSubmit={handleInputSubmit}
       />
+
+      {/* Real text, not just an editor: a search engine sees a page about a
+          language only if the page says something about it. */}
+      <section className="border-t border-[#30363d] bg-[#010409] px-4 py-10 md:px-8">
+        <div className="mx-auto max-w-3xl space-y-6 text-sm leading-relaxed text-[#8b949e] md:text-base">
+          <h2 className="text-xl font-bold text-[#e6edf3] md:text-2xl">
+            What OmLang is
+          </h2>
+          <p>
+            OmLang is a small programming language you can run in a browser tab or
+            from a terminal. It has no install step in the browser: the editor above
+            compiles and runs your program as you type, and the same language runs on
+            your machine through one command.
+          </p>
+          <p>
+            Every keyword is its own word. Where other languages say <code className="text-[#e6edf3]">if</code>,
+            OmLang says <code className="text-[#e6edf3]">when</code>; where they say <code className="text-[#e6edf3]">print</code>,
+            it says <code className="text-[#e6edf3]">say</code>; a function is a <code className="text-[#e6edf3]">craft</code> and it
+            returns with <code className="text-[#e6edf3]">give</code>. Only <code className="text-[#e6edf3]">and</code>, <code className="text-[#e6edf3]">or</code> and
+            <code className="text-[#e6edf3]">not</code> are shared with other languages, because there is no honest
+            alternative for them.
+          </p>
+          <h2 className="pt-2 text-xl font-bold text-[#e6edf3] md:text-2xl">
+            What it can do without a library
+          </h2>
+          <p>
+            Matrices with determinant and transpose are part of the language, not a
+            package. Charts and turtle graphics draw straight to the canvas, so a
+            program can plot a sine wave or a fractal in a few lines. There are
+            modules for numbers and trigonometry, random numbers, text, lists, colour,
+            geometry, the periodic table with 118 elements, physics constants, and the
+            common molecules and chemical reactions.
+          </p>
+          <h2 className="pt-2 text-xl font-bold text-[#e6edf3] md:text-2xl">
+            Two engines, one answer
+          </h2>
+          <p>
+            OmLang runs on two independent engines: one in your browser and one in the
+            terminal. Both are tested against the same conformance programs on every
+            change, so a program that works in the editor works on your machine, and
+            the other way round.
+          </p>
+          <p>
+            Part of the language is now written in OmLang itself. An interpreter
+            written in OmLang reads and runs OmLang programs, and its output is
+            compared with the compiler's line by line.
+          </p>
+          <p className="pt-2">
+            <a className="text-[#58a6ff] underline" href="/download">Download the editor extension</a>
+            {' · '}
+            <a className="text-[#58a6ff] underline" href="/projects">See what has been built with it</a>
+          </p>
+        </div>
+      </section>
     </div>
   );
 }

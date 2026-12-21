@@ -798,7 +798,20 @@ function resetScene() {
 // ../lib/omlang/StandardLibrary.js
 var markMatrix = (rows) => makeMatrix(rows);
 var clock = () => typeof performance !== "undefined" ? performance.timeOrigin + performance.now() : Date.now();
+var truth = (value) => !(value === null || value === void 0 || value === false || value === 0 || value === "");
 var std = {
+  xor: (a, b) => truth(a) !== truth(b),
+  nand: (a, b) => !(truth(a) && truth(b)),
+  nor: (a, b) => !(truth(a) || truth(b)),
+  xnor: (a, b) => truth(a) === truth(b),
+  buffer: (value) => truth(value),
+  implies: (a, b) => !truth(a) || truth(b),
+  band: (a, b) => a & b,
+  bor: (a, b) => a | b,
+  bxor: (a, b) => a ^ b,
+  bnot: (a) => ~a,
+  shl: (a, b) => a << b,
+  shr: (a, b) => a >> b,
   elapsed: (start) => Math.round((clock() - start) * 1e3) / 1e6,
   // the kind of a value, in the language's own words
   type: (value) => {
@@ -1910,6 +1923,38 @@ var WIRE = {
   maxBytes: 1e6
 };
 
+// ../lib/omlang/lattice.js
+var fn5 = (name, call) => ({ [BUILTIN]: true, name, fn: call });
+var asGrid = (value, side) => {
+  if (!Array.isArray(value) || !value.length || !Array.isArray(value[0])) {
+    throw new Error(`lattice needs a grid on the ${side}`);
+  }
+  return value;
+};
+var LATTICE = {
+  multiply: fn5("lattice.multiply", (a, b) => {
+    asGrid(a, "left");
+    asGrid(b, "right");
+    if (a[0].length !== b.length) {
+      throw new Error(`Cannot multiply a ${a.length}x${a[0].length} grid by a ${b.length}x${b[0].length} one`);
+    }
+    return makeMatrix(a.map((row) => b[0].map((_, column) => row.reduce((total, cell, k) => total + cell * b[k][column], 0))));
+  }),
+  bias: fn5("lattice.bias", (a, offsets) => {
+    asGrid(a, "left");
+    const list = Array.isArray(offsets) ? offsets : [offsets];
+    return makeMatrix(a.map((row) => row.map((cell, i) => cell + (i < list.length ? list[i] : list[list.length - 1]))));
+  }),
+  scale: fn5("lattice.scale", (a, factor) => {
+    asGrid(a, "left");
+    return makeMatrix(a.map((row) => row.map((cell) => cell * factor)));
+  }),
+  mapCells: fn5("lattice.mapCells", (a, call) => {
+    asGrid(a, "left");
+    return makeMatrix(a.map((row) => row.map((cell) => call.fn(cell))));
+  })
+};
+
 // ../lib/omlang/Charts.js
 var DEFAULT_INK = "#58a6ff";
 var AXIS_INK = "#8b949e";
@@ -1917,7 +1962,7 @@ var MARGIN_LEFT = 44;
 var MARGIN_BOTTOM = 30;
 var MARGIN_TOP = 18;
 var MARGIN_RIGHT = 16;
-var fn5 = (name, call) => ({ [BUILTIN]: true, name, fn: call });
+var fn6 = (name, call) => ({ [BUILTIN]: true, name, fn: call });
 var round2 = (value) => Math.round(value * 100) / 100;
 var numbers = (values) => Array.isArray(values) ? values.filter((v) => typeof v === "number" && Number.isFinite(v)) : [];
 function plotBox(scene) {
@@ -2023,9 +2068,9 @@ function scatter(xs, ys, ink = DEFAULT_INK, radius = 4) {
   return null;
 }
 var CHART = {
-  bar: fn5("chart.bar", bar),
-  line: fn5("chart.line", line),
-  scatter: fn5("chart.scatter", scatter)
+  bar: fn6("chart.bar", bar),
+  line: fn6("chart.line", line),
+  scatter: fn6("chart.scatter", scatter)
 };
 
 // ../lib/omlang/Turtle.js
@@ -2039,7 +2084,7 @@ var state = {
   pen: true,
   ink: DEFAULT_INK2
 };
-var fn6 = (name, call) => ({ [BUILTIN]: true, name, fn: call });
+var fn7 = (name, call) => ({ [BUILTIN]: true, name, fn: call });
 var round22 = (value) => Math.round(value * 100) / 100;
 var isNum = (value) => typeof value === "number" && Number.isFinite(value);
 function home() {
@@ -2125,21 +2170,21 @@ function heading() {
   return state.heading;
 }
 var TURTLE = {
-  forward: fn6("turtle.forward", forward),
-  back: fn6("turtle.back", back),
-  turn: fn6("turtle.turn", turn),
-  right: fn6("turtle.right", right),
-  pen_up: fn6("turtle.pen_up", penUp),
-  pen_down: fn6("turtle.pen_down", penDown),
-  color: fn6("turtle.color", color),
-  go: fn6("turtle.go", go),
-  line_to: fn6("turtle.line_to", lineTo),
-  position: fn6("turtle.position", position),
-  heading: fn6("turtle.heading", heading)
+  forward: fn7("turtle.forward", forward),
+  back: fn7("turtle.back", back),
+  turn: fn7("turtle.turn", turn),
+  right: fn7("turtle.right", right),
+  pen_up: fn7("turtle.pen_up", penUp),
+  pen_down: fn7("turtle.pen_down", penDown),
+  color: fn7("turtle.color", color),
+  go: fn7("turtle.go", go),
+  line_to: fn7("turtle.line_to", lineTo),
+  position: fn7("turtle.position", position),
+  heading: fn7("turtle.heading", heading)
 };
 
 // ../lib/omlang/Modules.js
-var fn7 = (name, call) => ({ [BUILTIN]: true, name, fn: call });
+var fn8 = (name, call) => ({ [BUILTIN]: true, name, fn: call });
 var isNum2 = (value) => typeof value === "number" && Number.isFinite(value);
 var roundHalfUp = (value, places = null) => {
   if (places === null || places === void 0) {
@@ -2153,31 +2198,31 @@ var compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 var MATH = {
   pi: Math.PI,
   e: Math.E,
-  sqrt: fn7("math.sqrt", (n) => Math.sqrt(n)),
-  abs: fn7("math.abs", (n) => isNum2(n) ? Math.abs(n) : n),
-  floor: fn7("math.floor", (n) => Math.floor(n)),
-  ceil: fn7("math.ceil", (n) => Math.ceil(n)),
-  round: fn7("math.round", roundHalfUp),
-  percent: fn7("math.percent", percentOf),
-  sin: fn7("math.sin", (n) => Math.sin(n)),
-  cos: fn7("math.cos", (n) => Math.cos(n)),
-  tan: fn7("math.tan", (n) => Math.tan(n)),
-  atan2: fn7("math.atan2", (y, x) => Math.atan2(y, x) * 180 / Math.PI),
-  log: fn7("math.log", (n) => Math.log(n)),
-  exp: fn7("math.exp", (n) => Math.exp(n)),
-  pow: fn7("math.pow", (a, b) => a ** b),
-  min: fn7("math.min", (...args) => args.length ? Math.min(...args) : 0),
-  max: fn7("math.max", (...args) => args.length ? Math.max(...args) : 0)
+  sqrt: fn8("math.sqrt", (n) => Math.sqrt(n)),
+  abs: fn8("math.abs", (n) => isNum2(n) ? Math.abs(n) : n),
+  floor: fn8("math.floor", (n) => Math.floor(n)),
+  ceil: fn8("math.ceil", (n) => Math.ceil(n)),
+  round: fn8("math.round", roundHalfUp),
+  percent: fn8("math.percent", percentOf),
+  sin: fn8("math.sin", (n) => Math.sin(n)),
+  cos: fn8("math.cos", (n) => Math.cos(n)),
+  tan: fn8("math.tan", (n) => Math.tan(n)),
+  atan2: fn8("math.atan2", (y, x) => Math.atan2(y, x) * 180 / Math.PI),
+  log: fn8("math.log", (n) => Math.log(n)),
+  exp: fn8("math.exp", (n) => Math.exp(n)),
+  pow: fn8("math.pow", (a, b) => a ** b),
+  min: fn8("math.min", (...args) => args.length ? Math.min(...args) : 0),
+  max: fn8("math.max", (...args) => args.length ? Math.max(...args) : 0)
 };
 var RANDOM = {
-  random: fn7("random.random", () => Math.random()),
-  int: fn7("random.int", (a, b) => {
+  random: fn8("random.random", () => Math.random()),
+  int: fn8("random.int", (a, b) => {
     const low = Math.ceil(a);
     const high = Math.floor(b);
     return low + Math.floor(Math.random() * (high - low + 1));
   }),
-  choice: fn7("random.choice", (items) => Array.isArray(items) && items.length ? items[Math.floor(Math.random() * items.length)] : null),
-  shuffle: fn7("random.shuffle", (items) => {
+  choice: fn8("random.choice", (items) => Array.isArray(items) && items.length ? items[Math.floor(Math.random() * items.length)] : null),
+  shuffle: fn8("random.shuffle", (items) => {
     if (!Array.isArray(items)) return items;
     const copy = items.slice();
     for (let i = copy.length - 1; i > 0; i -= 1) {
@@ -2188,16 +2233,16 @@ var RANDOM = {
   })
 };
 var STRING = {
-  upper: fn7("string.upper", (text) => typeof text === "string" ? text.toUpperCase() : text),
-  lower: fn7("string.lower", (text) => typeof text === "string" ? text.toLowerCase() : text),
-  trim: fn7("string.trim", (text) => typeof text === "string" ? text.trim() : text),
-  split: fn7("string.split", (text, sep = " ") => typeof text === "string" ? text.split(sep) : [text]),
-  join: fn7("string.join", (items, sep = "") => Array.isArray(items) ? items.map(String).join(sep) : items),
-  replace: fn7("string.replace", (text, old, next) => typeof text === "string" && old ? text.split(old).join(String(next)) : text),
-  contains: fn7("string.contains", (text, part) => typeof text === "string" ? text.includes(part) : false),
-  startsWith: fn7("string.startsWith", (text, part) => typeof text === "string" ? text.startsWith(part) : false),
-  endsWith: fn7("string.endsWith", (text, part) => typeof text === "string" ? text.endsWith(part) : false),
-  chars: fn7("string.chars", (text) => typeof text === "string" ? [...text] : [])
+  upper: fn8("string.upper", (text) => typeof text === "string" ? text.toUpperCase() : text),
+  lower: fn8("string.lower", (text) => typeof text === "string" ? text.toLowerCase() : text),
+  trim: fn8("string.trim", (text) => typeof text === "string" ? text.trim() : text),
+  split: fn8("string.split", (text, sep = " ") => typeof text === "string" ? text.split(sep) : [text]),
+  join: fn8("string.join", (items, sep = "") => Array.isArray(items) ? items.map(String).join(sep) : items),
+  replace: fn8("string.replace", (text, old, next) => typeof text === "string" && old ? text.split(old).join(String(next)) : text),
+  contains: fn8("string.contains", (text, part) => typeof text === "string" ? text.includes(part) : false),
+  startsWith: fn8("string.startsWith", (text, part) => typeof text === "string" ? text.startsWith(part) : false),
+  endsWith: fn8("string.endsWith", (text, part) => typeof text === "string" ? text.endsWith(part) : false),
+  chars: fn8("string.chars", (text) => typeof text === "string" ? [...text] : [])
 };
 var range = (...args) => {
   let start = 0;
@@ -2221,18 +2266,18 @@ var range = (...args) => {
   return out;
 };
 var LIST = {
-  len: fn7("list.len", (items) => Array.isArray(items) || typeof items === "string" ? items.length : 0),
-  push: fn7("list.push", (items, value) => Array.isArray(items) ? [...items, value] : [value]),
-  pop: fn7("list.pop", (items) => Array.isArray(items) && items.length ? items.slice(0, -1) : items),
-  sort: fn7("list.sort", (items) => Array.isArray(items) ? items.slice().sort(compare) : items),
-  reverse: fn7("list.reverse", (items) => Array.isArray(items) ? items.slice().reverse() : items),
-  sum: fn7("list.sum", (items) => {
+  len: fn8("list.len", (items) => Array.isArray(items) || typeof items === "string" ? items.length : 0),
+  push: fn8("list.push", (items, value) => Array.isArray(items) ? [...items, value] : [value]),
+  pop: fn8("list.pop", (items) => Array.isArray(items) && items.length ? items.slice(0, -1) : items),
+  sort: fn8("list.sort", (items) => Array.isArray(items) ? items.slice().sort(compare) : items),
+  reverse: fn8("list.reverse", (items) => Array.isArray(items) ? items.slice().reverse() : items),
+  sum: fn8("list.sum", (items) => {
     if (!Array.isArray(items)) return 0;
     return items.every(isNum2) ? items.reduce((total, n) => total + n, 0) : 0;
   }),
-  range: fn7("list.range", range),
-  index: fn7("list.index", (items, value) => Array.isArray(items) ? items.indexOf(value) : -1),
-  contains: fn7("list.contains", (items, value) => Array.isArray(items) ? items.includes(value) : false)
+  range: fn8("list.range", range),
+  index: fn8("list.index", (items, value) => Array.isArray(items) ? items.indexOf(value) : -1),
+  contains: fn8("list.contains", (items, value) => Array.isArray(items) ? items.includes(value) : false)
 };
 var clamp01 = (value) => value < 0 ? 0 : value > 1 ? 1 : value;
 var hexParts = (text) => {
@@ -2254,21 +2299,21 @@ var mix = (a, b, amount) => {
   return toHex(ar + (br - ar) * t, ag + (bg - ag) * t, ab + (bb - ab) * t);
 };
 var PALETTE = {
-  mix: fn7("palette.mix", mix),
-  lighten: fn7("palette.lighten", (c, amount) => mix(c, "#ffffff", amount)),
-  darken: fn7("palette.darken", (c, amount) => mix(c, "#000000", amount)),
-  hex: fn7("palette.hex", (r, g, b) => toHex(r, g, b)),
-  parts: fn7("palette.parts", (c) => hexParts(c))
+  mix: fn8("palette.mix", mix),
+  lighten: fn8("palette.lighten", (c, amount) => mix(c, "#ffffff", amount)),
+  darken: fn8("palette.darken", (c, amount) => mix(c, "#000000", amount)),
+  hex: fn8("palette.hex", (r, g, b) => toHex(r, g, b)),
+  parts: fn8("palette.parts", (c) => hexParts(c))
 };
 var ATLAS = {
-  distance: fn7("atlas.distance", (x1, y1, x2, y2) => Math.hypot(x2 - x1, y2 - y1)),
-  angle: fn7("atlas.angle", (x1, y1, x2, y2) => Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI),
-  point_on: fn7("atlas.point_on", (x, y, angle, length) => [
+  distance: fn8("atlas.distance", (x1, y1, x2, y2) => Math.hypot(x2 - x1, y2 - y1)),
+  angle: fn8("atlas.angle", (x1, y1, x2, y2) => Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI),
+  point_on: fn8("atlas.point_on", (x, y, angle, length) => [
     x + length * Math.cos(angle * Math.PI / 180),
     y + length * Math.sin(angle * Math.PI / 180)
   ]),
-  midpoint: fn7("atlas.midpoint", (x1, y1, x2, y2) => [(x1 + x2) / 2, (y1 + y2) / 2]),
-  clamp: fn7("atlas.clamp", (n, low, high) => n < low ? low : n > high ? high : n)
+  midpoint: fn8("atlas.midpoint", (x1, y1, x2, y2) => [(x1 + x2) / 2, (y1 + y2) / 2]),
+  clamp: fn8("atlas.clamp", (n, low, high) => n < low ? low : n > high ? high : n)
 };
 var MODULES = {
   // OmLang's own names, none of them borrowed from another language.
@@ -2284,7 +2329,8 @@ var MODULES = {
   quanta: QUANTA,
   tally: TALLY,
   heritage: HERITAGE,
-  wire: WIRE
+  wire: WIRE,
+  lattice: LATTICE
 };
 function resolveModule(path) {
   const base = String(path).replace(/\\/g, "/").split("/").pop();

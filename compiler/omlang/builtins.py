@@ -343,8 +343,78 @@ def _type(value):
     return "function"
 
 
+# The gates that are not operators. and, or and not are syntax; these are
+# their complements, so a circuit can be written without a temporary.
+def _truth(value):
+    if value is None or value is False or value == 0 or value == "":
+        return False
+    return True
+
+
+def _xor(a, b):
+    return _truth(a) != _truth(b)
+
+
+def _nand(a, b):
+    return not (_truth(a) and _truth(b))
+
+
+def _nor(a, b):
+    return not (_truth(a) or _truth(b))
+
+
+def _xnor(a, b):
+    return _truth(a) == _truth(b)
+
+
+def _buffer(value):
+    """The identity gate: whatever goes in comes out, as a yes or a no."""
+    return _truth(value)
+
+
+def _implies(a, b):
+    """a implies b: true unless a is true and b is not."""
+    return (not _truth(a)) or _truth(b)
+
+
+def _band(a, b):
+    return int(a) & int(b)
+
+
+def _bor(a, b):
+    return int(a) | int(b)
+
+
+def _bxor(a, b):
+    return int(a) ^ int(b)
+
+
+def _bnot(a):
+    return ~int(a)
+
+
+def _shl(a, b):
+    return int(a) << int(b)
+
+
+def _shr(a, b):
+    return int(a) >> int(b)
+
+
 BUILTINS = {
     "len": _len,
+    "xor": _xor,
+    "nand": _nand,
+    "nor": _nor,
+    "xnor": _xnor,
+    "buffer": _buffer,
+    "implies": _implies,
+    "band": _band,
+    "bor": _bor,
+    "bxor": _bxor,
+    "bnot": _bnot,
+    "shl": _shl,
+    "shr": _shr,
     "type": _type,
     "elapsed": _elapsed,
     "upper": upper,
@@ -386,6 +456,6 @@ BUILTINS = {
 }
 
 # These take an OmLang function, so the VM has to call back into itself.
-CALLBACK_BUILTINS = {"map", "filter", "reduce"}
+CALLBACK_BUILTINS = {"map", "filter", "reduce", "lattice.mapCells"}
 
 ALL_BUILTIN_NAMES = set(BUILTINS) | CALLBACK_BUILTINS

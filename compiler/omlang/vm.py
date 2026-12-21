@@ -9,7 +9,11 @@ from .builtins import BUILTINS, CALLBACK_BUILTINS, ALL_BUILTIN_NAMES
 from .values import Matrix, is_matrix, BuiltinRef
 
 MAX_STEPS = 1_000_000
-MAX_CALL_DEPTH = 200
+# 200 frames is too few for ordinary recursion, and far too few for an
+# interpreter running an interpreter. Python itself allows about 1000
+# before its own stack gives out, so this follows it rather than
+# stopping honest programs early.
+MAX_CALL_DEPTH = 900
 MAX_OUTPUT_LINES = 5000
 
 _MISSING = object()
@@ -37,10 +41,13 @@ class Env:
         self.parent = parent
 
     def get(self, name):
+        # one dict lookup per level, not two: `name in vars` then `vars[name]`
+        # doubled the cost of every variable read
         env = self
         while env is not None:
-            if name in env.vars:
-                return env.vars[name]
+            found = env.vars.get(name, _MISSING)
+            if found is not _MISSING:
+                return found
             env = env.parent
         return _MISSING
 
@@ -222,20 +229,57 @@ class VM:
                 continue
 
             op, arg = frame.code.instrs[frame.ip]
-            token = frame.code.lines[frame.ip]
             frame.ip += 1
 
+            # Fast path: the seven opcodes that carry most loops. Each one is
+            # a dict or list operation, so skipping the dispatch chain in
+            # _step for them is worth more than any other single change.
+            stack = frame.stack
+            handled = True
+            if op == "LOAD":
+                value = frame.env.get(arg)
+                if value is not _MISSING:
+                    stack.append(value)
+                else:
+                    # an undefined name needs the slow path, which raises the
+                    # error with its line and column
+                    handled = False
+            elif op == "CONST":
+                stack.append(frame.code.consts[arg])
+            elif op == "STORE":
+                value = stack.pop()
+                if not frame.env.assign(arg, value):
+                    frame.env.define(arg, value)
+            elif op == "JUMP":
+                frame.ip = arg
+            elif op == "JUMP_IF_FALSE":
+                if not truthy(stack.pop()):
+                    frame.ip = arg
+            elif op == "LT":
+                right = stack.pop()
+                left = stack.pop()
+                stack.append(left < right)
+            elif op == "GT":
+                right = stack.pop()
+                left = stack.pop()
+                stack.append(left > right)
+            else:
+                handled = False
 
-            try:
-                halt = self._step(op, arg, frame, token)
-            except OmLangError as err:
-                if not self._unwind(err):
-                    raise
-                continue
-            except _Aborted:
-                continue
-            if halt:
-                return
+            if not handled:
+                frame.ip -= 1
+                token = frame.code.lines[frame.ip]
+                frame.ip += 1
+                try:
+                    halt = self._step(op, arg, frame, token)
+                except OmLangError as err:
+                    if not self._unwind(err):
+                        raise
+                    continue
+                except _Aborted:
+                    continue
+                if halt:
+                    return
 
     def _unwind(self, err):
         """Give the error to the nearest handler. False when nothing catches it."""
@@ -737,6 +781,14 @@ class VM:
     def _callback(self, name, args, token):
         if not args:
             raise OmLangError(f"{name}() needs a function", token, "Runtime")
+        if name == "lattice.mapCells":
+            if len(args) < 2 or not isinstance(args[0], list):
+                raise OmLangError("lattice.mapCells() needs a grid and a function", token, "Runtime")
+            grid, function = args[0], args[1]
+            rows = []
+            for row in grid:
+                rows.append([self._invoke(function, [cell], token) for cell in row])
+            return Matrix(rows)
         function = args[0]
         if name == "map":
             if len(args) < 2 or not isinstance(args[1], list):

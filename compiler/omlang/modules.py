@@ -62,6 +62,9 @@ RANDOM = {
     "int": _fn("random.int", lambda a, b: _random.randint(int(a), int(b))),
     "choice": _fn("random.choice", lambda items: _random.choice(items) if items else None),
     "shuffle": _fn("random.shuffle", lambda items: _random.sample(list(items), len(items)) if isinstance(items, list) else items),
+    # a bell curve, which is what a network's starting weights need; the
+    # uniform random above is not the same thing
+    "normal": _fn("random.normal", lambda mean, spread: _random.gauss(mean, spread)),
 }
 
 # -- string ------------------------------------------------------------
@@ -187,6 +190,7 @@ from .atoms import ATOMS_MODULE
 from .quanta import QUANTA, TALLY
 from .heritage import HERITAGE
 from .wire import WIRE
+from .lattice import LATTICE
 
 MODULES = {
     # Names of OmLang's own. Python's standard library already owns "math",
@@ -204,4 +208,5 @@ MODULES = {
     "tally": TALLY,
     "heritage": HERITAGE,
     "wire": WIRE,
+    "lattice": LATTICE,
 }
