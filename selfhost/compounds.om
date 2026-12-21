@@ -1,0 +1,102 @@
+// Molecules and reactions, written in OmLang: the same 36 molecules and
+// 20 reactions as compiler/omlang/atoms.py.
+//
+// Generated from the module so the two can never disagree.
+
+craft molecules {
+  give [
+    record { name: "Water", formula: "H2O", parts: [record { symbol: "H", count: 2 }, record { symbol: "O", count: 1 }], bond: "covalent", shape: "bent", polar: yes, note: "the solvent of life" },
+    record { name: "Carbon dioxide", formula: "CO2", parts: [record { symbol: "C", count: 1 }, record { symbol: "O", count: 2 }], bond: "covalent", shape: "linear", polar: no, note: "what burning and breathing produce" },
+    record { name: "Methane", formula: "CH4", parts: [record { symbol: "C", count: 1 }, record { symbol: "H", count: 4 }], bond: "covalent", shape: "tetrahedral", polar: no, note: "natural gas" },
+    record { name: "Ammonia", formula: "NH3", parts: [record { symbol: "N", count: 1 }, record { symbol: "H", count: 3 }], bond: "covalent", shape: "trigonal pyramidal", polar: yes, note: "fertiliser, cleaning" },
+    record { name: "Oxygen", formula: "O2", parts: [record { symbol: "O", count: 2 }], bond: "covalent", shape: "linear", polar: no, note: "what we breathe" },
+    record { name: "Nitrogen", formula: "N2", parts: [record { symbol: "N", count: 2 }], bond: "covalent", shape: "linear", polar: no, note: "78% of the air" },
+    record { name: "Hydrogen", formula: "H2", parts: [record { symbol: "H", count: 2 }], bond: "covalent", shape: "linear", polar: no, note: "the lightest gas" },
+    record { name: "Hydrogen chloride", formula: "HCl", parts: [record { symbol: "H", count: 1 }, record { symbol: "Cl", count: 1 }], bond: "covalent", shape: "linear", polar: yes, note: "an acid in water" },
+    record { name: "Sodium chloride", formula: "NaCl", parts: [record { symbol: "Na", count: 1 }, record { symbol: "Cl", count: 1 }], bond: "ionic", shape: "lattice", polar: no, note: "table salt" },
+    record { name: "Sodium hydroxide", formula: "NaOH", parts: [record { symbol: "Na", count: 1 }, record { symbol: "O", count: 1 }, record { symbol: "H", count: 1 }], bond: "ionic", shape: "lattice", polar: no, note: "caustic soda" },
+    record { name: "Glucose", formula: "C6H12O6", parts: [record { symbol: "C", count: 6 }, record { symbol: "H", count: 12 }, record { symbol: "O", count: 6 }], bond: "covalent", shape: "ring", polar: yes, note: "sugar, and fuel for cells" },
+    record { name: "Ethanol", formula: "C2H6O", parts: [record { symbol: "C", count: 2 }, record { symbol: "H", count: 6 }, record { symbol: "O", count: 1 }], bond: "covalent", shape: "chain", polar: yes, note: "alcohol" },
+    record { name: "Acetic acid", formula: "C2H4O2", parts: [record { symbol: "C", count: 2 }, record { symbol: "H", count: 4 }, record { symbol: "O", count: 2 }], bond: "covalent", shape: "chain", polar: yes, note: "vinegar" },
+    record { name: "Sulfuric acid", formula: "H2SO4", parts: [record { symbol: "H", count: 2 }, record { symbol: "S", count: 1 }, record { symbol: "O", count: 4 }], bond: "covalent", shape: "tetrahedral", polar: yes, note: "the most made industrial chemical" },
+    record { name: "Nitric acid", formula: "HNO3", parts: [record { symbol: "H", count: 1 }, record { symbol: "N", count: 1 }, record { symbol: "O", count: 3 }], bond: "covalent", shape: "trigonal planar", polar: yes, note: "fertiliser and explosives" },
+    record { name: "Phosphoric acid", formula: "H3PO4", parts: [record { symbol: "H", count: 3 }, record { symbol: "P", count: 1 }, record { symbol: "O", count: 4 }], bond: "covalent", shape: "tetrahedral", polar: yes, note: "soft drinks and fertiliser" },
+    record { name: "Ozone", formula: "O3", parts: [record { symbol: "O", count: 3 }], bond: "covalent", shape: "bent", polar: yes, note: "the ozone layer" },
+    record { name: "Carbon monoxide", formula: "CO", parts: [record { symbol: "C", count: 1 }, record { symbol: "O", count: 1 }], bond: "covalent", shape: "linear", polar: yes, note: "a poison from incomplete burning" },
+    record { name: "Sulfur dioxide", formula: "SO2", parts: [record { symbol: "S", count: 1 }, record { symbol: "O", count: 2 }], bond: "covalent", shape: "bent", polar: yes, note: "acid rain" },
+    record { name: "Nitrogen dioxide", formula: "NO2", parts: [record { symbol: "N", count: 1 }, record { symbol: "O", count: 2 }], bond: "covalent", shape: "bent", polar: yes, note: "smog, brown gas" },
+    record { name: "Hydrogen peroxide", formula: "H2O2", parts: [record { symbol: "H", count: 2 }, record { symbol: "O", count: 2 }], bond: "covalent", shape: "bent", polar: yes, note: "bleach, disinfectant" },
+    record { name: "Hydrogen sulfide", formula: "H2S", parts: [record { symbol: "H", count: 2 }, record { symbol: "S", count: 1 }], bond: "covalent", shape: "bent", polar: yes, note: "the smell of rotten eggs" },
+    record { name: "Calcium carbonate", formula: "CaCO3", parts: [record { symbol: "Ca", count: 1 }, record { symbol: "C", count: 1 }, record { symbol: "O", count: 3 }], bond: "ionic", shape: "lattice", polar: no, note: "chalk, limestone, shells" },
+    record { name: "Sodium bicarbonate", formula: "NaHCO3", parts: [record { symbol: "Na", count: 1 }, record { symbol: "H", count: 1 }, record { symbol: "C", count: 1 }, record { symbol: "O", count: 3 }], bond: "ionic", shape: "lattice", polar: no, note: "baking soda" },
+    record { name: "Ammonium chloride", formula: "NH4Cl", parts: [record { symbol: "N", count: 1 }, record { symbol: "H", count: 4 }, record { symbol: "Cl", count: 1 }], bond: "ionic", shape: "lattice", polar: no, note: "sal ammoniac" },
+    record { name: "Magnesium oxide", formula: "MgO", parts: [record { symbol: "Mg", count: 1 }, record { symbol: "O", count: 1 }], bond: "ionic", shape: "lattice", polar: no, note: "refractory white powder" },
+    record { name: "Iron oxide", formula: "Fe2O3", parts: [record { symbol: "Fe", count: 2 }, record { symbol: "O", count: 3 }], bond: "ionic", shape: "lattice", polar: no, note: "rust" },
+    record { name: "Copper sulfate", formula: "CuSO4", parts: [record { symbol: "Cu", count: 1 }, record { symbol: "S", count: 1 }, record { symbol: "O", count: 4 }], bond: "ionic", shape: "lattice", polar: no, note: "blue crystals" },
+    record { name: "Potassium permanganate", formula: "KMnO4", parts: [record { symbol: "K", count: 1 }, record { symbol: "Mn", count: 1 }, record { symbol: "O", count: 4 }], bond: "ionic", shape: "lattice", polar: no, note: "a purple oxidiser" },
+    record { name: "Benzene", formula: "C6H6", parts: [record { symbol: "C", count: 6 }, record { symbol: "H", count: 6 }], bond: "covalent", shape: "ring", polar: no, note: "the simplest aromatic ring" },
+    record { name: "Ethane", formula: "C2H6", parts: [record { symbol: "C", count: 2 }, record { symbol: "H", count: 6 }], bond: "covalent", shape: "chain", polar: no, note: "a fuel gas" },
+    record { name: "Ethene", formula: "C2H4", parts: [record { symbol: "C", count: 2 }, record { symbol: "H", count: 4 }], bond: "covalent", shape: "planar", polar: no, note: "makes plastic" },
+    record { name: "Ethyne", formula: "C2H2", parts: [record { symbol: "C", count: 2 }, record { symbol: "H", count: 2 }], bond: "covalent", shape: "linear", polar: no, note: "welding gas" },
+    record { name: "Propane", formula: "C3H8", parts: [record { symbol: "C", count: 3 }, record { symbol: "H", count: 8 }], bond: "covalent", shape: "chain", polar: no, note: "bottled gas" },
+    record { name: "Formaldehyde", formula: "CH2O", parts: [record { symbol: "C", count: 1 }, record { symbol: "H", count: 2 }, record { symbol: "O", count: 1 }], bond: "covalent", shape: "trigonal planar", polar: yes, note: "preservative, resin" },
+    record { name: "Urea", formula: "CH4N2O", parts: [record { symbol: "C", count: 1 }, record { symbol: "H", count: 4 }, record { symbol: "N", count: 2 }, record { symbol: "O", count: 1 }], bond: "covalent", shape: "planar", polar: yes, note: "fertiliser, urine" }
+  ]
+}
+
+craft reactions {
+  give [
+    record { name: "Methane burning", equation: "CH4 + 2O2 -> CO2 + 2H2O", type: "combustion", note: "a blue flame, and the gas we cook with" },
+    record { name: "Hydrogen burning", equation: "2H2 + O2 -> 2H2O", type: "combustion", note: "the cleanest fuel there is" },
+    record { name: "Carbon burning", equation: "C + O2 -> CO2", type: "combustion", note: "coal, charcoal, soot" },
+    record { name: "Propane burning", equation: "C3H8 + 5O2 -> 3CO2 + 4H2O", type: "combustion", note: "bottled gas" },
+    record { name: "Ethanol burning", equation: "C2H6O + 3O2 -> 2CO2 + 3H2O", type: "combustion", note: "fuel and drink" },
+    record { name: "Photosynthesis", equation: "6CO2 + 6H2O -> C6H12O6 + 6O2", type: "synthesis", note: "light turns air and water into sugar" },
+    record { name: "Respiration", equation: "C6H12O6 + 6O2 -> 6CO2 + 6H2O", type: "oxidation", note: "the reverse of photosynthesis" },
+    record { name: "Acid and base", equation: "HCl + NaOH -> NaCl + H2O", type: "neutralisation", note: "salt and water from an acid and a base" },
+    record { name: "Ammonia from nitrogen", equation: "N2 + 3H2 -> 2NH3", type: "synthesis", note: "the Haber process, feeding the world" },
+    record { name: "Rusting", equation: "4Fe + 3O2 -> 2Fe2O3", type: "oxidation", note: "iron turning to rust" },
+    record { name: "Limestone burning", equation: "CaCO3 -> CaO + CO2", type: "decomposition", note: "making cement" },
+    record { name: "Quicklime and water", equation: "CaO + H2O -> Ca(OH)2", type: "combination", note: "slaking lime, and it gets hot" },
+    record { name: "Hydrogen peroxide breaking down", equation: "2H2O2 -> 2H2O + O2", type: "decomposition", note: "fizzing in a cut" },
+    record { name: "Baking soda and vinegar", equation: "NaHCO3 + C2H4O2 -> C2H3NaO2 + H2O + CO2", type: "neutralisation", note: "what makes a cake rise" },
+    record { name: "Zinc and acid", equation: "Zn + 2HCl -> ZnCl2 + H2", type: "displacement", note: "a metal pushing hydrogen out" },
+    record { name: "Iron and copper sulfate", equation: "Fe + CuSO4 -> FeSO4 + Cu", type: "displacement", note: "copper plating out of blue solution" },
+    record { name: "Sodium and water", equation: "2Na + 2H2O -> 2NaOH + H2", type: "displacement", note: "violent, and the hydrogen catches fire" },
+    record { name: "Silver tarnishing", equation: "2Ag + H2S -> Ag2S + H2", type: "oxidation", note: "why silver goes black" },
+    record { name: "Ozone forming and breaking", equation: "3O2 -> 2O3", type: "combination", note: "the ozone layer, made and unmade by light" },
+    record { name: "Nitrogen and oxygen in a flame", equation: "N2 + O2 -> 2NO", type: "combination", note: "why engines make smog" }
+  ]
+}
+
+craft molecule named {
+  all = molecules()
+  i = 0
+  loop i < len(all) {
+    when all[i].name == named {
+      give all[i]
+    }
+    i = i + 1
+  }
+  give nothing
+}
+
+craft formula named {
+  all = molecules()
+  i = 0
+  loop i < len(all) {
+    when all[i].formula == named {
+      give all[i]
+    }
+    i = i + 1
+  }
+  give nothing
+}
+
+craft reactionCount {
+  give len(reactions())
+}
+
+craft moleculeCount {
+  give len(molecules())
+}

@@ -1,0 +1,101 @@
+// Heritage, written in OmLang: the same texts, periods and contributions
+// The file is past.om because `use "heritage"` loads the compiler's module.
+// as compiler/omlang/heritage.py. Dates are text, not numbers, because a
+// range like 'c. 1500-1200 BCE' is not a date a computer should compute on.
+
+craft texts {
+  give [
+    record { name: "Rigveda", kind: "veda", language: "Vedic Sanskrit", date: "c. 1500-1200 BCE", size: "10 mandalas, 1028 hymns", note: "the oldest of the four Vedas, hymns to the gods" },
+    record { name: "Samaveda", kind: "veda", language: "Vedic Sanskrit", date: "c. 1200-1000 BCE", size: "two parts, melodies", note: "the Veda of song, the root of Indian music" },
+    record { name: "Yajurveda", kind: "veda", language: "Vedic Sanskrit", date: "c. 1200-900 BCE", size: "prose and verse formulas", note: "the Veda of ritual formulas" },
+    record { name: "Atharvaveda", kind: "veda", language: "Vedic Sanskrit", date: "c. 1200-900 BCE", size: "20 books, ~730 hymns", note: "the Veda of everyday life: healing, charms, kingship" },
+    record { name: "Upanishads", kind: "philosophy", language: "Sanskrit", date: "c. 800-200 BCE", size: "13 principal texts", note: "the closing part of the Vedas, on the self and the absolute" },
+    record { name: "Mahabharata", kind: "epic", language: "Sanskrit", date: "c. 400 BCE-400 CE", size: "18 parvas, ~100,000 verses", note: "the longest epic ever composed, and the source of the Gita" },
+    record { name: "Bhagavad Gita", kind: "epic", language: "Sanskrit", date: "c. 200 BCE-200 CE", size: "18 chapters, 700 verses", note: "Krishna's counsel to Arjuna, inside the Mahabharata" },
+    record { name: "Ramayana", kind: "epic", language: "Sanskrit", date: "c. 500-100 BCE", size: "7 kandas, ~24,000 verses", note: "attributed to Valmiki, the story of Rama" },
+    record { name: "Arthashastra", kind: "treatise", language: "Sanskrit", date: "c. 4th century BCE", size: "15 books", note: "Kautilya on statecraft, economy and war" },
+    record { name: "Natyashastra", kind: "treatise", language: "Sanskrit", date: "c. 200 BCE-200 CE", size: "36 chapters", note: "Bharata on drama, dance and music" },
+    record { name: "Charaka Samhita", kind: "medicine", language: "Sanskrit", date: "c. 100 CE", size: "8 sections", note: "the founding text of Ayurveda on the body and its treatment" },
+    record { name: "Sushruta Samhita", kind: "medicine", language: "Sanskrit", date: "c. 600 BCE-100 CE", size: "6 sections", note: "surgery, instruments and reconstruction" },
+    record { name: "Panchatantra", kind: "fable", language: "Sanskrit", date: "c. 300 BCE-300 CE", size: "5 books", note: "Vishnu Sharma's animal fables, translated across the world" },
+    record { name: "Abhijnanashakuntalam", kind: "drama", language: "Sanskrit", date: "c. 5th century CE", size: "7 acts", note: "Kalidasa's play, among the first Indian works translated into English" },
+    record { name: "Aryabhatiya", kind: "mathematics", language: "Sanskrit", date: "499 CE", size: "4 chapters, 121 verses", note: "Aryabhata on numbers, planets and the earth's rotation" },
+    record { name: "Brahmasphutasiddhanta", kind: "mathematics", language: "Sanskrit", date: "628 CE", size: "25 chapters", note: "Brahmagupta, where zero becomes a number with rules" },
+    record { name: "Lilavati", kind: "mathematics", language: "Sanskrit", date: "1150 CE", size: "13 chapters", note: "Bhaskara II's arithmetic, taught through verse problems" },
+    record { name: "Sangam literature", kind: "poetry", language: "Tamil", date: "c. 300 BCE-300 CE", size: "eight anthologies", note: "the earliest Tamil poems, on love and war" },
+    record { name: "Tolkappiyam", kind: "grammar", language: "Tamil", date: "c. 300 BCE-200 CE", size: "3 books", note: "the oldest surviving Tamil grammar" }
+  ]
+}
+
+craft periods {
+  give [
+    record { name: "Indus Valley Civilisation", date: "c. 3300-1300 BCE", place: "north-west", note: "planned cities, drains, seals and a script still unread" },
+    record { name: "Vedic period", date: "c. 1500-500 BCE", place: "north", note: "the Vedas composed, iron in use, kingdoms forming" },
+    record { name: "Mahajanapadas", date: "c. 600-345 BCE", place: "north", note: "sixteen great states, and the rise of Buddhism and Jainism" },
+    record { name: "Maurya Empire", date: "321-185 BCE", place: "most of the subcontinent", note: "Chandragupta and Ashoka; the first near-unified state" },
+    record { name: "Gupta Empire", date: "c. 320-550 CE", place: "north", note: "called a golden age: mathematics, astronomy, literature" },
+    record { name: "Chola dynasty", date: "c. 300 BCE-1279 CE", place: "south", note: "sea trade to south-east Asia, and the great temples" },
+    record { name: "Delhi Sultanate", date: "1206-1526", place: "north", note: "five dynasties, and the building of Delhi" },
+    record { name: "Vijayanagara", date: "1336-1646", place: "south", note: "Hampi, and a last great southern empire" },
+    record { name: "Mughal Empire", date: "1526-1857", place: "most of the subcontinent", note: "architecture, painting, and a centralised revenue system" },
+    record { name: "British rule", date: "1757-1947", place: "the whole subcontinent", note: "company rule, then the crown; railways, famine and unrest" },
+    record { name: "Independence", date: "15 August 1947", place: "the whole subcontinent", note: "the end of colonial rule, and the partition" },
+    record { name: "Republic", date: "26 January 1950", place: "the whole subcontinent", note: "the constitution comes into force" }
+  ]
+}
+
+craft contributions {
+  give [
+    record { name: "Zero as a number", by: "Brahmagupta, 628 CE", note: "not a place-holder but a number with rules for arithmetic" },
+    record { name: "Decimal place value", by: "India, c. 500 CE", note: "the system the world counts in, carried west through the Arabs" },
+    record { name: "Pythagorean triples", by: "Baudhayana's Sulba Sutras, c. 800 BCE", note: "triples listed for altar construction, centuries before Pythagoras" },
+    record { name: "Binary numbers", by: "Pingala's Chandahshastra, c. 300 BCE", note: "combinations of long and short syllables, counted in two states" },
+    record { name: "Fibonacci sequence", by: "Pingala, then Hemachandra, c. 1150 CE", note: "the same recurrence, used to count metre" },
+    record { name: "Earth rotates", by: "Aryabhata, 499 CE", note: "he said the apparent motion of the stars is the earth turning" },
+    record { name: "Cause of eclipses", by: "Aryabhata, 499 CE", note: "shadows, not a demon swallowing the sun" },
+    record { name: "Surgery", by: "Sushruta, c. 600 BCE", note: "instruments, procedures, and reconstruction of the nose" },
+    record { name: "Ayurveda", by: "Charaka and Sushruta", note: "a system of medicine built on diagnosis and lifestyle" },
+    record { name: "Yoga", by: "codified by Patanjali, c. 400 CE", note: "a discipline of body and mind, now practised worldwide" },
+    record { name: "Chess", by: "chaturanga, c. 6th century CE", note: "the board game that travelled to Persia and then to Europe" },
+    record { name: "Wootz steel", by: "south India, c. 300 BCE", note: "crucible steel, exported and famous as Damascus steel" },
+    record { name: "Iron pillar of Delhi", by: "c. 400 CE", note: "1600 years in the rain and barely rusted" },
+    record { name: "Stepwells", by: "Gujarat and Rajasthan, c. 600-1500 CE", note: "architecture that stores and cools water" },
+    record { name: "Cotton cloth", by: "India, from antiquity", note: "spun and woven here long before Europe had it" }
+  ]
+}
+
+craft text named {
+  all = texts()
+  i = 0
+  loop i < len(all) {
+    when all[i].name == named {
+      give all[i]
+    }
+    i = i + 1
+  }
+  give nothing
+}
+
+craft period named {
+  all = periods()
+  i = 0
+  loop i < len(all) {
+    when all[i].name == named {
+      give all[i]
+    }
+    i = i + 1
+  }
+  give nothing
+}
+
+craft textCount {
+  give len(texts())
+}
+
+craft periodCount {
+  give len(periods())
+}
+
+craft contributionCount {
+  give len(contributions())
+}

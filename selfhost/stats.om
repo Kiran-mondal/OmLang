@@ -1,0 +1,213 @@
+// Statistics, written in OmLang: the same answers as the tally module in
+// compiler/omlang/modules.py. The file is stats.om because `use "tally"`
+// loads the compiler's own module.
+
+craft spread values {
+  when len(values) < 2 {
+    give 0
+  }
+  low = values[0]
+  high = values[0]
+  i = 1
+  loop i < len(values) {
+    when values[i] < low {
+      low = values[i]
+    }
+    when values[i] > high {
+      high = values[i]
+    }
+    i = i + 1
+  }
+  give high - low
+}
+
+craft middle values {
+  when len(values) == 0 {
+    give 0
+  }
+  low = values[0]
+  high = values[0]
+  i = 1
+  loop i < len(values) {
+    when values[i] < low {
+      low = values[i]
+    }
+    when values[i] > high {
+      high = values[i]
+    }
+    i = i + 1
+  }
+  give (low + high) / 2
+}
+
+craft commonest values {
+  when len(values) == 0 {
+    give nothing
+  }
+  best = values[0]
+  bestCount = 0
+  i = 0
+  loop i < len(values) {
+    count = 0
+    j = 0
+    loop j < len(values) {
+      when values[j] == values[i] {
+        count = count + 1
+      }
+      j = j + 1
+    }
+    when count > bestCount {
+      bestCount = count
+      best = values[i]
+    }
+    i = i + 1
+  }
+  give best
+}
+
+craft atPercent values, share {
+  when len(values) == 0 {
+    give nothing
+  }
+  ordered = []
+  i = 0
+  loop i < len(values) {
+    ordered = append(ordered, values[i])
+    i = i + 1
+  }
+  a = 1
+  loop a < len(ordered) {
+    key = ordered[a]
+    b = a - 1
+    moving = yes
+    loop b >= 0 and moving {
+      when ordered[b] > key {
+        ordered[b + 1] = ordered[b]
+        b = b - 1
+      } otherwise {
+        moving = no
+      }
+    }
+    ordered[b + 1] = key
+    a = a + 1
+  }
+  position = floor(share * (len(ordered) - 1))
+  when position < 0 {
+    position = 0
+  }
+  when position >= len(ordered) {
+    position = len(ordered) - 1
+  }
+  give ordered[position]
+}
+
+craft spreadOf left, right {
+  when len(left) != len(right) or len(left) < 2 {
+    give 0
+  }
+  meanLeft = 0
+  meanRight = 0
+  i = 0
+  loop i < len(left) {
+    meanLeft = meanLeft + left[i]
+    meanRight = meanRight + right[i]
+    i = i + 1
+  }
+  meanLeft = meanLeft / len(left)
+  meanRight = meanRight / len(right)
+  top = 0
+  bottomLeft = 0
+  bottomRight = 0
+  i = 0
+  loop i < len(left) {
+    gapLeft = left[i] - meanLeft
+    gapRight = right[i] - meanRight
+    top = top + gapLeft * gapRight
+    bottomLeft = bottomLeft + gapLeft * gapLeft
+    bottomRight = bottomRight + gapRight * gapRight
+    i = i + 1
+  }
+  when bottomLeft == 0 or bottomRight == 0 {
+    give 0
+  }
+  give top / sqrt(bottomLeft * bottomRight)
+}
+
+craft running values {
+  out = []
+  sum = 0
+  i = 0
+  loop i < len(values) {
+    sum = sum + values[i]
+    out = append(out, sum)
+    i = i + 1
+  }
+  give out
+}
+
+craft normalise values {
+  when len(values) == 0 {
+    give []
+  }
+  low = values[0]
+  high = values[0]
+  i = 1
+  loop i < len(values) {
+    when values[i] < low {
+      low = values[i]
+    }
+    when values[i] > high {
+      high = values[i]
+    }
+    i = i + 1
+  }
+  span = high - low
+  when span == 0 {
+    span = 1
+  }
+  out = []
+  i = 0
+  loop i < len(values) {
+    out = append(out, (values[i] - low) / span)
+    i = i + 1
+  }
+  give out
+}
+
+craft buckets values, size {
+  when len(values) == 0 or size <= 0 {
+    give []
+  }
+  low = values[0]
+  high = values[0]
+  i = 1
+  loop i < len(values) {
+    when values[i] < low {
+      low = values[i]
+    }
+    when values[i] > high {
+      high = values[i]
+    }
+    i = i + 1
+  }
+  out = []
+  b = 0
+  loop b < size {
+    out = append(out, 0)
+    b = b + 1
+  }
+  width = (high - low) / size
+  when width == 0 {
+    width = 1
+  }
+  i = 0
+  loop i < len(values) {
+    slot = floor((values[i] - low) / width)
+    when slot >= size {
+      slot = size - 1
+    }
+    out[slot] = out[slot] + 1
+    i = i + 1
+  }
+  give out
+}
