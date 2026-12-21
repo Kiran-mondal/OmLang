@@ -59,6 +59,9 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Refuse tracked credentials
+        run: bash tools/check-no-secrets.sh
+
       - name: Scan for committed secrets
         uses: gitleaks/gitleaks-action@v2
         env:
