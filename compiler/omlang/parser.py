@@ -380,6 +380,29 @@ class _Parser:
     def primary(self):
         tok = self.peek()
 
+        # An inline conditional: `biggest = when a > b { a } otherwise { b }`.
+        # A statement `when` opens a block of statements; this one is an
+        # expression, so it answers a value and can be assigned.
+        if tok["type"] == "KEYWORD" and tok["value"] == "when":
+            self.advance()
+            condition = self.expression()
+            self.expect("PUNCT", "{", "expected { after the condition")
+            self.skip_newlines()
+            then_value = self.expression()
+            self.skip_newlines()
+            self.expect("PUNCT", "}", "expected } to close the branch")
+            self.skip_newlines()
+            if not (self.is_keyword("otherwise") or self.is_keyword("else")):
+                raise OmLangError("an inline when needs otherwise { }", self.peek(), "Syntax")
+            self.advance()
+            self.expect("PUNCT", "{", "expected { after otherwise")
+            self.skip_newlines()
+            else_value = self.expression()
+            self.skip_newlines()
+            self.expect("PUNCT", "}", "expected } to close otherwise")
+            return {"type": "IfExpr", "condition": condition,
+                    "then": then_value, "else": else_value, "token": tok}
+
         # Grouping. The language is paren-free by style, but a program must be
         # able to force a grouping when precedence is not what it wants.
         if tok["type"] == "PUNCT" and tok["value"] == "(":

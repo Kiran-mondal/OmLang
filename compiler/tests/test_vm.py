@@ -1462,5 +1462,23 @@ class TestSeededRandom(unittest.TestCase):
         self.assertEqual(run('use "chance"\nsay chance.seed(7)'), "7")
 
 
+class TestInlineConditional(unittest.TestCase):
+    """`when` as an expression, so a value can be chosen in one line."""
+
+    def test_it_answers_the_then_value(self):
+        self.assertEqual(run('a = 5\nb = 3\nsay when a > b { a } otherwise { b }'), "5")
+
+    def test_it_answers_the_else_value(self):
+        self.assertEqual(run('a = 1\nb = 3\nsay when a > b { a } otherwise { b }'), "3")
+
+    def test_it_can_be_assigned(self):
+        self.assertEqual(run('x = when yes { "y" } otherwise { "n" }\nsay x'), "y")
+
+    def test_it_can_be_nested(self):
+        code = ('a = 2\n'
+                'say when a > 5 { "big" } otherwise { when a > 1 { "middle" } otherwise { "small" } }')
+        self.assertEqual(run(code), "middle")
+
+
 if __name__ == "__main__":
     unittest.main()

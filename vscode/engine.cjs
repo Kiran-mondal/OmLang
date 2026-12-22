@@ -1729,6 +1729,27 @@ var Parser = class {
   }
   parsePrimary() {
     const token = this.peek();
+    if (token.type === "KEYWORD" && token.value === "when") {
+      this.next();
+      const condition = this.parseExpression();
+      this.expect("PUNCT", "{", "expected { after the condition");
+      this.skipNewlines();
+      const thenValue = this.parseExpression();
+      this.skipNewlines();
+      this.expect("PUNCT", "}", "expected } to close the branch");
+      this.skipNewlines();
+      const after = this.peek();
+      if (!(after.type === "KEYWORD" && (after.value === "otherwise" || after.value === "else"))) {
+        throw new OmlangError("an inline when needs otherwise { }", after, "Syntax");
+      }
+      this.next();
+      this.expect("PUNCT", "{", "expected { after otherwise");
+      this.skipNewlines();
+      const elseValue = this.parseExpression();
+      this.skipNewlines();
+      this.expect("PUNCT", "}", "expected } to close otherwise");
+      return { type: "IfExpr", condition, then: thenValue, else: elseValue, token };
+    }
     if (token.type === "NUMBER") {
       this.next();
       return { type: "Number", value: token.value, token };
@@ -3002,6 +3023,10 @@ var Interpreter = class {
           return value === void 0 ? null : value;
         }
         throw new OmlangError(`Cannot read '${node.name}' from ${typeName(container)}`, node.token, "Runtime");
+      }
+      case "IfExpr": {
+        const answer = this.evalExpr(node.condition, env);
+        return isTruthy(answer) ? this.evalExpr(node.then, env) : this.evalExpr(node.else, env);
       }
       case "Call": {
         const callee = this.evalExpr(node.callee, env);

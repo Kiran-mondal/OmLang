@@ -325,6 +325,18 @@ class _Compiler:
                        "*": "MUL", "/": "DIV", "%": "MOD"}[node["op"]], None, node)
             return
 
+        if kind == "IfExpr":
+            # an inline conditional answers a value: the condition picks which
+            # branch is compiled, and both branches leave one value on the stack
+            self.expression(node["condition"])
+            jump_else = self.emit("JUMP_IF_FALSE", None, node)
+            self.expression(node["then"])
+            jump_end = self.emit("JUMP", None, node)
+            self.patch_to_here(jump_else)
+            self.expression(node["else"])
+            self.patch_to_here(jump_end)
+            return
+
         if kind == "Call":
             self.expression(node["callee"])
             for arg in node["args"]:
