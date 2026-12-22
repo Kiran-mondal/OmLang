@@ -80,10 +80,36 @@ def main(argv=None):
     sub.add_parser("repl", help="type statements and see them run straight away")
     sub.add_parser("version", help="print the version")
 
+    # packages: one .om file in a folder, no registry and no network
+    install_cmd = sub.add_parser("install", help="copy an .om file in as a package")
+    install_cmd.add_argument("file", help="the .om file to install")
+    sub.add_parser("packages", help="list the installed packages")
+    remove_cmd = sub.add_parser("remove", help="delete an installed package")
+    remove_cmd.add_argument("name")
+
     args = parser.parse_args(argv)
 
     if args.command == "repl":
         return repl()
+
+    if args.command in ("install", "packages", "remove"):
+        from . import packages
+
+        if args.command == "install":
+            name = packages.install(args.file)
+            print(f"installed {name} into {packages.home()}")
+            return 0
+        if args.command == "packages":
+            found = packages.installed()
+            if not found:
+                print(f"no packages installed in {packages.home()}")
+                return 0
+            for name, lines in found:
+                print(f"  {name}  {lines} lines")
+            return 0
+        removed = packages.remove(args.name)
+        print(f"removed {args.name}" if removed else f"no package called {args.name}")
+        return 0 if removed else 1
 
     if args.command == "version" or args.command is None:
         print(f"omlang {VERSION}")

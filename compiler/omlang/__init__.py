@@ -35,7 +35,19 @@ def make_loader(base_dir=None):
         if module is None:
             path = os.path.join(base_dir or os.getcwd(), f"{name}.om")
             if not os.path.exists(path):
-                return None
+                # an installed package, if one has that name
+                from . import packages
+
+                text = packages.find(name)
+                if text is None:
+                    return None
+                loading.append(name)
+                try:
+                    module = run_module(text, load)
+                finally:
+                    loading.pop()
+                cache[name] = module
+                return module
             loading.append(name)
             try:
                 with open(path, "r", encoding="utf-8") as handle:

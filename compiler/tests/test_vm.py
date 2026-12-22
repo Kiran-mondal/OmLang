@@ -1480,5 +1480,48 @@ class TestInlineConditional(unittest.TestCase):
         self.assertEqual(run(code), "middle")
 
 
+class TestPackages(unittest.TestCase):
+    """A package is one .om file in a folder, found by name."""
+
+    def setUp(self):
+        import tempfile
+        self.home = tempfile.mkdtemp()
+        os.environ['OMLANG_HOME'] = self.home
+
+    def tearDown(self):
+        os.environ.pop('OMLANG_HOME', None)
+
+    def test_install_then_use(self):
+        import tempfile
+        from omlang import packages
+
+        source = os.path.join(self.home, 'greeter.om')
+        with open(source, 'w', encoding='utf-8') as handle:
+            handle.write('craft hello n {\n  give "hello " + n\n}\n')
+        name = packages.install(source)
+        self.assertEqual(name, 'greeter')
+        self.assertIn('greeter', [n for n, _ in packages.installed()])
+
+    def test_a_removed_package_is_gone(self):
+        import tempfile
+        from omlang import packages
+
+        source = os.path.join(self.home, 'temp.om')
+        with open(source, 'w', encoding='utf-8') as handle:
+            handle.write('craft one {\n  give 1\n}\n')
+        packages.install(source)
+        self.assertTrue(packages.remove('temp'))
+        self.assertFalse(packages.remove('temp'))
+
+    def test_a_non_om_file_is_refused(self):
+        from omlang import packages
+
+        path = os.path.join(self.home, 'notes.txt')
+        with open(path, 'w', encoding='utf-8') as handle:
+            handle.write('not a program')
+        with self.assertRaises(Exception):
+            packages.install(path)
+
+
 if __name__ == "__main__":
     unittest.main()
