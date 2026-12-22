@@ -993,6 +993,11 @@ craft namespaceValue scope, key {
   give nothing
 }
 
+// Parsed modules, kept for the run. A program that uses the same module twice
+// would otherwise read and parse the file twice; the parse is the expensive
+// part, so it is done once.
+moduleCache = record { }
+
 craft run statements, vars, signal {
   i = 0
   while i < len(statements) and not signal.returned and signal.loop == "" {
@@ -1100,7 +1105,14 @@ craft run statements, vars, signal {
         when isBuiltin {
           vars = remember(vars, node.path, record { builtin: yes, module: node.path })
         } otherwise {
-          loaded = parseStatements(bootstrapTokens(source), [0], false)
+          // parse once, then reuse: the file is read and parsed the first time
+          // a program asks for it, and never again in the same run
+          known = moduleCache[node.path]
+          when known == nothing {
+            known = parseStatements(bootstrapTokens(source), [0], false)
+            moduleCache[node.path] = known
+          }
+          loaded = known
           when node.mode == "use" {
             // a namespace: the module runs in its own scope, and its entries
             // are bound under the module's name, so parser.tokenize resolves
