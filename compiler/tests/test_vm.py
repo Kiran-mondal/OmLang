@@ -1446,5 +1446,21 @@ class TestGlyph(unittest.TestCase):
         self.assertEqual(run(code), "ok")
 
 
+class TestSeededRandom(unittest.TestCase):
+    """A seed makes a run repeatable, which is what a test needs."""
+
+    def test_the_same_seed_gives_the_same_numbers(self):
+        code = 'use "chance"\nchance.seed(48)\nsay chance.int(1, 1000)\nsay chance.int(1, 1000)'
+        self.assertEqual(run(code), run(code))
+
+    def test_a_different_seed_gives_different_numbers(self):
+        one = run('use "chance"\nchance.seed(1)\nsay chance.int(1, 100000)')
+        two = run('use "chance"\nchance.seed(999)\nsay chance.int(1, 100000)')
+        self.assertNotEqual(one, two)
+
+    def test_seed_returns_what_was_passed(self):
+        self.assertEqual(run('use "chance"\nsay chance.seed(7)'), "7")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -57,6 +57,12 @@ MATH = {
 }
 
 # -- random ------------------------------------------------------------
+def _seed(value):
+    """Start the generator over, so the next numbers are the same every run."""
+    _random.seed(value)
+    return value
+
+
 RANDOM = {
     "random": _fn("random.random", lambda: _random.random()),
     "int": _fn("random.int", lambda a, b: _random.randint(int(a), int(b))),
@@ -65,6 +71,9 @@ RANDOM = {
     # a bell curve, which is what a network's starting weights need; the
     # uniform random above is not the same thing
     "normal": _fn("random.normal", lambda mean, spread: _random.gauss(mean, spread)),
+    # A seed makes a run repeatable: the same weights, the same simulation,
+    # the same test result every time. Without it nothing here can be checked.
+    "seed": _fn("random.seed", lambda value: _seed(int(value))),
 }
 
 # -- string ------------------------------------------------------------

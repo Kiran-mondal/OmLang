@@ -2326,19 +2326,32 @@ var MATH = {
   min: fn9("math.min", (...args) => args.length ? Math.min(...args) : 0),
   max: fn9("math.max", (...args) => args.length ? Math.max(...args) : 0)
 };
+var seedState = null;
+var nextRandom = () => {
+  if (seedState === null) return Math.random();
+  seedState = seedState + 1831565813 >>> 0;
+  let t = seedState;
+  t = Math.imul(t ^ t >>> 15, t | 1);
+  t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+  return ((t ^ t >>> 14) >>> 0) / 4294967296;
+};
 var RANDOM = {
-  random: fn9("random.random", () => Math.random()),
+  seed: fn9("random.seed", (value) => {
+    seedState = Number(value) >>> 0;
+    return value;
+  }),
+  random: fn9("random.random", () => nextRandom()),
   int: fn9("random.int", (a, b) => {
     const low = Math.ceil(a);
     const high = Math.floor(b);
-    return low + Math.floor(Math.random() * (high - low + 1));
+    return low + Math.floor(nextRandom() * (high - low + 1));
   }),
-  choice: fn9("random.choice", (items) => Array.isArray(items) && items.length ? items[Math.floor(Math.random() * items.length)] : null),
+  choice: fn9("random.choice", (items) => Array.isArray(items) && items.length ? items[Math.floor(nextRandom() * items.length)] : null),
   shuffle: fn9("random.shuffle", (items) => {
     if (!Array.isArray(items)) return items;
     const copy = items.slice();
     for (let i = copy.length - 1; i > 0; i -= 1) {
-      const j = Math.floor(Math.random() * (i + 1));
+      const j = Math.floor(nextRandom() * (i + 1));
       [copy[i], copy[j]] = [copy[j], copy[i]];
     }
     return copy;
