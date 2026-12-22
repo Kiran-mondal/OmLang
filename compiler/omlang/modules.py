@@ -195,16 +195,50 @@ ATLAS = {
     "clamp": _fn("atlas.clamp", lambda n, low, high: _clamp(n, low, high)),
 }
 
-from .atoms import ATOMS_MODULE
-from .quanta import QUANTA, TALLY
-from .heritage import HERITAGE
-from .wire import WIRE
-from .lattice import LATTICE
-from .glyph import GLYPH
+# The heavy modules are imported when a program first asks for one, not when
+# this file is read. Importing all six cost about 180 ms on every run, whether
+# the program used them or not; a program that says `use "reckon"` paid for the
+# periodic table, the heritage texts and the http client as well.
+_LAZY = {
+    "atoms": (".atoms", "ATOMS_MODULE"),
+    "quanta": (".quanta", "QUANTA"),
+    "tally": (".quanta", "TALLY"),
+    "heritage": (".heritage", "HERITAGE"),
+    "wire": (".wire", "WIRE"),
+    "lattice": (".lattice", "LATTICE"),
+    "glyph": (".glyph", "GLYPH"),
+}
 
-MODULES = {
+
+class _Modules(dict):
+    """The module table, filled one module at a time as a program asks for it."""
+
+    def __missing__(self, name):
+        target = _LAZY.get(name)
+        if target is None:
+            raise KeyError(name)
+        module_name, attribute = target
+        from importlib import import_module
+
+        value = getattr(import_module(module_name, __package__), attribute)
+        self[name] = value
+        return value
+
+    def __contains__(self, name):
+        return dict.__contains__(self, name) or name in _LAZY
+
+    def get(self, name, default=None):
+        """dict.get does not call __missing__, so a lazy module would look absent."""
+        try:
+            return self[name]
+        except KeyError:
+            return default
+
+MODULES = _Modules({
     # Names of OmLang's own. Python's standard library already owns "math",
     # "random", "string" and "list", so none of them are borrowed here.
+    # The seven heavy modules are not listed: _Modules fills them in from
+    # _LAZY the first time a program asks for one.
     "reckon": MATH,
     "chance": RANDOM,
     "words": STRING,
@@ -213,11 +247,4 @@ MODULES = {
     "wander": TURTLE,
     "palette": PALETTE,
     "atlas": ATLAS,
-    "atoms": ATOMS_MODULE,
-    "quanta": QUANTA,
-    "tally": TALLY,
-    "heritage": HERITAGE,
-    "wire": WIRE,
-    "lattice": LATTICE,
-    "glyph": GLYPH,
-}
+})
