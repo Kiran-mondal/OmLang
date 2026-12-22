@@ -2440,6 +2440,15 @@ var ATLAS = {
   midpoint: fn9("atlas.midpoint", (x1, y1, x2, y2) => [(x1 + x2) / 2, (y1 + y2) / 2]),
   clamp: fn9("atlas.clamp", (n, low, high) => n < low ? low : n > high ? high : n)
 };
+var LAZY = {
+  atoms: () => ATOMS_MODULE,
+  quanta: () => QUANTA,
+  tally: () => TALLY,
+  heritage: () => HERITAGE,
+  wire: () => WIRE,
+  lattice: () => LATTICE,
+  glyph: () => GLYPH
+};
 var MODULES = {
   // OmLang's own names, none of them borrowed from another language.
   reckon: MATH,
@@ -2449,15 +2458,19 @@ var MODULES = {
   mural: CHART,
   wander: TURTLE,
   palette: PALETTE,
-  atlas: ATLAS,
-  atoms: ATOMS_MODULE,
-  quanta: QUANTA,
-  tally: TALLY,
-  heritage: HERITAGE,
-  wire: WIRE,
-  lattice: LATTICE,
-  glyph: GLYPH
+  atlas: ATLAS
 };
+for (const [name, build] of Object.entries(LAZY)) {
+  let made = null;
+  Object.defineProperty(MODULES, name, {
+    enumerable: true,
+    configurable: true,
+    get() {
+      if (made === null) made = build();
+      return made;
+    }
+  });
+}
 function resolveModule(path) {
   const base = String(path).replace(/\\/g, "/").split("/").pop();
   const name = base.endsWith(".om") ? base.slice(0, -3) : base;
