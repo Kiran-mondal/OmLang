@@ -95,10 +95,10 @@
           ],
           "description": "How the Run command executes your program."
         },
-        "omlang.checkForUpdates": {
+        "omlang.autoUpdate": {
           "type": "boolean",
           "default": true,
-          "description": "Ask GitHub once a day whether a newer OmLang release exists. Nothing about you is sent."
+          "description": "Once a day, download and install a newer OmLang release when one exists. Nothing about you is sent."
         }
       }
     }
