@@ -105,6 +105,17 @@ export default function Home() {
     });
 
     loaderRef.current = loader;
+
+    // Fetch only the modules this program names, before running it. A program
+    // that says `use "reckon"` never downloads the periodic table, the
+    // heritage texts or the shape library — they stay on the server.
+    try {
+      const { loadFor } = await import('../lib/omlang/Modules');
+      await loadFor(activeFile?.code || '');
+    } catch {
+      // a module that cannot be fetched is reported by the engine itself
+    }
+
     // Process the execution payload from the updated Engine
     runSource(activeFile?.code || '', [], loader);
   };

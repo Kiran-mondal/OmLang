@@ -2,6 +2,14 @@ var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __esm = (fn10, res, err) => function __init() {
+  if (err) throw err[0];
+  try {
+    return fn10 && (res = (0, fn10[__getOwnPropNames(fn10)[0]])(fn10 = 0)), res;
+  } catch (e) {
+    throw err = [e], e;
+  }
+};
 var __export = (target, all) => {
   for (var name in all)
     __defProp(target, name, { get: all[name], enumerable: true });
@@ -16,6 +24,1074 @@ var __copyProps = (to, from, except, desc) => {
 };
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
+// ../lib/omlang/Errors.js
+var OmlangError;
+var init_Errors = __esm({
+  "../lib/omlang/Errors.js"() {
+    OmlangError = class extends Error {
+      /**
+       * @param {string} message
+       * @param {{line:number,col:number}|null} token position of the offending token
+       * @param {'Syntax'|'Runtime'|'Limit'} kind
+       */
+      constructor(message, token = null, kind = "Runtime") {
+        const where = token && token.line ? `line ${token.line}, column ${token.col}: ` : "";
+        super(`[OmLang ${kind} Error] ${where}${message}`);
+        this.raw = message;
+        this.name = "OmlangError";
+        this.kind = kind;
+        this.line = token ? token.line : null;
+        this.col = token ? token.col : null;
+      }
+    };
+  }
+});
+
+// ../lib/omlang/Values.js
+function makeMatrix(rows) {
+  Object.defineProperty(rows, MATRIX_MARK, { value: true, enumerable: false });
+  return rows;
+}
+function shape(matrix) {
+  const rows = matrix.length;
+  const cols = rows && Array.isArray(matrix[0]) ? matrix[0].length : 0;
+  return [rows, cols];
+}
+function sameShape(a, b) {
+  const [ar, ac] = shape(a);
+  const [br, bc] = shape(b);
+  return ar === br && ac === bc;
+}
+var MATRIX_MARK, BUILTIN, isMatrix;
+var init_Values = __esm({
+  "../lib/omlang/Values.js"() {
+    MATRIX_MARK = "__omlangMatrix__";
+    BUILTIN = /* @__PURE__ */ Symbol("builtin");
+    isMatrix = (value) => Array.isArray(value) && value[MATRIX_MARK] === true;
+  }
+});
+
+// ../lib/omlang/Scene.js
+function beginScene() {
+  active = { width: DEFAULT_WIDTH, height: DEFAULT_HEIGHT, ops: [] };
+  return active;
+}
+function currentScene() {
+  if (!active) beginScene();
+  return active;
+}
+function pushOp(op, args) {
+  const scene = currentScene();
+  if (scene.ops.length >= 1e4) return;
+  scene.ops.push({ op, args });
+}
+function resetScene() {
+  active = { width: active ? active.width : DEFAULT_WIDTH, height: active ? active.height : DEFAULT_HEIGHT, ops: [] };
+  return active;
+}
+var DEFAULT_WIDTH, DEFAULT_HEIGHT, active;
+var init_Scene = __esm({
+  "../lib/omlang/Scene.js"() {
+    DEFAULT_WIDTH = 480;
+    DEFAULT_HEIGHT = 320;
+    active = null;
+  }
+});
+
+// ../lib/omlang/atoms.js
+var fn, ELEMENT_ROWS, ELEMENTS, findElement, lookup, field, MOLECULE_ROWS, MOLECULES, moleculeBy, REACTION_ROWS, REACTIONS, formulaParts, sideCounts, isBalanced, ATOMS_MODULE;
+var init_atoms = __esm({
+  "../lib/omlang/atoms.js"() {
+    init_Values();
+    fn = (name, call) => ({ [BUILTIN]: true, name, fn: call });
+    ELEMENT_ROWS = [
+      [1, "H", "Hydrogen", 1, 1, "s", "nonmetal", false, "1s1", [1], 1, "gains", false, 1.008, false],
+      [2, "He", "Helium", 18, 1, "s", "noble", false, "1s2", [2], 2, "none", true, 4.003, false],
+      [3, "Li", "Lithium", 1, 2, "s", "alkali", false, "1s2 2s1", [2, 1], 1, "loses", false, 6.941, false],
+      [4, "Be", "Beryllium", 2, 2, "s", "alkaline", false, "1s2 2s2", [2, 2], 2, "loses", false, 9.012, false],
+      [5, "B", "Boron", 13, 2, "p", "metalloid", false, "1s2 2s2 2p1", [2, 3], 3, "shares", false, 10.811, false],
+      [6, "C", "Carbon", 14, 2, "p", "nonmetal", false, "1s2 2s2 2p2", [2, 4], 4, "gains", false, 12.011, false],
+      [7, "N", "Nitrogen", 15, 2, "p", "nonmetal", false, "1s2 2s2 2p3", [2, 5], 5, "gains", false, 14.007, false],
+      [8, "O", "Oxygen", 16, 2, "p", "nonmetal", false, "1s2 2s2 2p4", [2, 6], 6, "gains", false, 15.999, false],
+      [9, "F", "Fluorine", 17, 2, "p", "halogen", false, "1s2 2s2 2p5", [2, 7], 7, "gains", false, 18.998, false],
+      [10, "Ne", "Neon", 18, 2, "p", "noble", false, "1s2 2s2 2p6", [2, 8], 8, "none", true, 20.18, false],
+      [11, "Na", "Sodium", 1, 3, "s", "alkali", false, "1s2 2s2 2p6 3s1", [2, 8, 1], 1, "loses", false, 22.99, false],
+      [12, "Mg", "Magnesium", 2, 3, "s", "alkaline", false, "1s2 2s2 2p6 3s2", [2, 8, 2], 2, "loses", false, 24.305, false],
+      [13, "Al", "Aluminium", 13, 3, "p", "post", false, "1s2 2s2 2p6 3s2 3p1", [2, 8, 3], 3, "loses", false, 26.982, false],
+      [14, "Si", "Silicon", 14, 3, "p", "metalloid", false, "1s2 2s2 2p6 3s2 3p2", [2, 8, 4], 4, "shares", false, 28.086, false],
+      [15, "P", "Phosphorus", 15, 3, "p", "nonmetal", false, "1s2 2s2 2p6 3s2 3p3", [2, 8, 5], 5, "gains", false, 30.974, false],
+      [16, "S", "Sulfur", 16, 3, "p", "nonmetal", false, "1s2 2s2 2p6 3s2 3p4", [2, 8, 6], 6, "gains", false, 32.066, false],
+      [17, "Cl", "Chlorine", 17, 3, "p", "halogen", false, "1s2 2s2 2p6 3s2 3p5", [2, 8, 7], 7, "gains", false, 35.453, false],
+      [18, "Ar", "Argon", 18, 3, "p", "noble", false, "1s2 2s2 2p6 3s2 3p6", [2, 8, 8], 8, "none", true, 39.948, false],
+      [19, "K", "Potassium", 1, 4, "s", "alkali", false, "1s2 2s2 2p6 3s2 3p6 4s1", [2, 8, 8, 1], 1, "loses", false, 39.098, false],
+      [20, "Ca", "Calcium", 2, 4, "s", "alkaline", false, "1s2 2s2 2p6 3s2 3p6 4s2", [2, 8, 8, 2], 2, "loses", false, 40.078, false],
+      [21, "Sc", "Scandium", 3, 4, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d1 4s2", [2, 8, 9, 2], 2, "loses", false, 44.956, false],
+      [22, "Ti", "Titanium", 4, 4, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d2 4s2", [2, 8, 10, 2], 2, "loses", false, 47.88, false],
+      [23, "V", "Vanadium", 5, 4, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d3 4s2", [2, 8, 11, 2], 2, "loses", false, 50.942, false],
+      [24, "Cr", "Chromium", 6, 4, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d5 4s1", [2, 8, 13, 1], 1, "loses", false, 51.996, false],
+      [25, "Mn", "Manganese", 7, 4, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d5 4s2", [2, 8, 13, 2], 2, "loses", false, 54.938, false],
+      [26, "Fe", "Iron", 8, 4, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d6 4s2", [2, 8, 14, 2], 2, "loses", false, 55.845, false],
+      [27, "Co", "Cobalt", 9, 4, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d7 4s2", [2, 8, 15, 2], 2, "loses", false, 58.933, false],
+      [28, "Ni", "Nickel", 10, 4, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d8 4s2", [2, 8, 16, 2], 2, "loses", false, 58.693, false],
+      [29, "Cu", "Copper", 11, 4, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s1", [2, 8, 18, 1], 1, "loses", false, 63.546, false],
+      [30, "Zn", "Zinc", 12, 4, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2", [2, 8, 18, 2], 2, "loses", false, 65.38, false],
+      [31, "Ga", "Gallium", 13, 4, "p", "post", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p1", [2, 8, 18, 3], 3, "loses", false, 69.723, false],
+      [32, "Ge", "Germanium", 14, 4, "p", "metalloid", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p2", [2, 8, 18, 4], 4, "shares", false, 72.631, false],
+      [33, "As", "Arsenic", 15, 4, "p", "metalloid", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p3", [2, 8, 18, 5], 5, "shares", false, 74.922, false],
+      [34, "Se", "Selenium", 16, 4, "p", "nonmetal", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p4", [2, 8, 18, 6], 6, "gains", false, 78.971, false],
+      [35, "Br", "Bromine", 17, 4, "p", "halogen", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p5", [2, 8, 18, 7], 7, "gains", false, 79.904, false],
+      [36, "Kr", "Krypton", 18, 4, "p", "noble", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6", [2, 8, 18, 8], 8, "none", true, 83.798, false],
+      [37, "Rb", "Rubidium", 1, 5, "s", "alkali", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 5s1", [2, 8, 18, 8, 1], 1, "loses", false, 85.468, false],
+      [38, "Sr", "Strontium", 2, 5, "s", "alkaline", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 5s2", [2, 8, 18, 8, 2], 2, "loses", false, 87.62, false],
+      [39, "Y", "Yttrium", 3, 5, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d1 5s2", [2, 8, 18, 9, 2], 2, "loses", false, 88.906, false],
+      [40, "Zr", "Zirconium", 4, 5, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d2 5s2", [2, 8, 18, 10, 2], 2, "loses", false, 91.224, false],
+      [41, "Nb", "Niobium", 5, 5, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d4 5s1", [2, 8, 18, 12, 1], 1, "loses", false, 92.906, false],
+      [42, "Mo", "Molybdenum", 6, 5, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d5 5s1", [2, 8, 18, 13, 1], 1, "loses", false, 95.95, false],
+      [43, "Tc", "Technetium", 7, 5, "d", "transition", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d5 5s2", [2, 8, 18, 13, 2], 2, "loses", false, 98.907, false],
+      [44, "Ru", "Ruthenium", 8, 5, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d7 5s1", [2, 8, 18, 15, 1], 1, "loses", false, 101.07, false],
+      [45, "Rh", "Rhodium", 9, 5, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d8 5s1", [2, 8, 18, 16, 1], 1, "loses", false, 102.906, false],
+      [46, "Pd", "Palladium", 10, 5, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10", [2, 8, 18, 18], 18, "loses", false, 106.42, false],
+      [47, "Ag", "Silver", 11, 5, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 5s1", [2, 8, 18, 18, 1], 1, "loses", false, 107.868, false],
+      [48, "Cd", "Cadmium", 12, 5, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 5s2", [2, 8, 18, 18, 2], 2, "loses", false, 112.414, false],
+      [49, "In", "Indium", 13, 5, "p", "post", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 5s2 5p1", [2, 8, 18, 18, 3], 3, "loses", false, 114.818, false],
+      [50, "Sn", "Tin", 14, 5, "p", "post", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 5s2 5p2", [2, 8, 18, 18, 4], 4, "loses", false, 118.711, false],
+      [51, "Sb", "Antimony", 15, 5, "p", "metalloid", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 5s2 5p3", [2, 8, 18, 18, 5], 5, "shares", false, 121.76, false],
+      [52, "Te", "Tellurium", 16, 5, "p", "metalloid", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 5s2 5p4", [2, 8, 18, 18, 6], 6, "shares", false, 127.6, false],
+      [53, "I", "Iodine", 17, 5, "p", "halogen", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 5s2 5p5", [2, 8, 18, 18, 7], 7, "gains", false, 126.904, false],
+      [54, "Xe", "Xenon", 18, 5, "p", "noble", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 5s2 5p6", [2, 8, 18, 18, 8], 8, "none", true, 131.294, false],
+      [55, "Cs", "Caesium", 1, 6, "s", "alkali", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 5s2 5p6 6s1", [2, 8, 18, 18, 8, 1], 1, "loses", false, 132.905, false],
+      [56, "Ba", "Barium", 2, 6, "s", "alkaline", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 5s2 5p6 6s2", [2, 8, 18, 18, 8, 2], 2, "loses", false, 137.328, false],
+      [57, "La", "Lanthanum", 3, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f1 5s2 5p6 5d1 6s2", [2, 8, 18, 19, 9, 2], 2, "loses", false, 138.905, false],
+      [58, "Ce", "Cerium", 4, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f1 5s2 5p6 5d1 6s2", [2, 8, 18, 19, 9, 2], 2, "loses", false, 140.116, false],
+      [59, "Pr", "Praseodymium", 5, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f3 5s2 5p6 6s2", [2, 8, 18, 21, 8, 2], 2, "loses", false, 140.908, false],
+      [60, "Nd", "Neodymium", 6, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f4 5s2 5p6 6s2", [2, 8, 18, 22, 8, 2], 2, "loses", false, 144.243, false],
+      [61, "Pm", "Promethium", 7, 6, "f", "lanthanide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f5 5s2 5p6 6s2", [2, 8, 18, 23, 8, 2], 2, "loses", false, 144.913, false],
+      [62, "Sm", "Samarium", 8, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f6 5s2 5p6 6s2", [2, 8, 18, 24, 8, 2], 2, "loses", false, 150.36, false],
+      [63, "Eu", "Europium", 9, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f7 5s2 5p6 6s2", [2, 8, 18, 25, 8, 2], 2, "loses", false, 151.964, false],
+      [64, "Gd", "Gadolinium", 10, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f7 5s2 5p6 5d1 6s2", [2, 8, 18, 25, 9, 2], 2, "loses", false, 157.25, false],
+      [65, "Tb", "Terbium", 11, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f9 5s2 5p6 6s2", [2, 8, 18, 27, 8, 2], 2, "loses", false, 158.925, false],
+      [66, "Dy", "Dysprosium", 12, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f10 5s2 5p6 6s2", [2, 8, 18, 28, 8, 2], 2, "loses", false, 162.5, false],
+      [67, "Ho", "Holmium", 13, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f11 5s2 5p6 6s2", [2, 8, 18, 29, 8, 2], 2, "loses", false, 164.93, false],
+      [68, "Er", "Erbium", 14, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f12 5s2 5p6 6s2", [2, 8, 18, 30, 8, 2], 2, "loses", false, 167.259, false],
+      [69, "Tm", "Thulium", 15, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f13 5s2 5p6 6s2", [2, 8, 18, 31, 8, 2], 2, "loses", false, 168.934, false],
+      [70, "Yb", "Ytterbium", 16, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 6s2", [2, 8, 18, 32, 8, 2], 2, "loses", false, 173.055, false],
+      [71, "Lu", "Lutetium", 17, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d1 6s2", [2, 8, 18, 32, 9, 2], 2, "loses", false, 174.967, false],
+      [72, "Hf", "Hafnium", 4, 6, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d2 6s2", [2, 8, 18, 32, 10, 2], 2, "loses", false, 178.49, false],
+      [73, "Ta", "Tantalum", 5, 6, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d3 6s2", [2, 8, 18, 32, 11, 2], 2, "loses", false, 180.948, false],
+      [74, "W", "Tungsten", 6, 6, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d4 6s2", [2, 8, 18, 32, 12, 2], 2, "loses", false, 183.85, false],
+      [75, "Re", "Rhenium", 7, 6, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d5 6s2", [2, 8, 18, 32, 13, 2], 2, "loses", false, 186.207, false],
+      [76, "Os", "Osmium", 8, 6, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d6 6s2", [2, 8, 18, 32, 14, 2], 2, "loses", false, 190.23, false],
+      [77, "Ir", "Iridium", 9, 6, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d7 6s2", [2, 8, 18, 32, 15, 2], 2, "loses", false, 192.22, false],
+      [78, "Pt", "Platinum", 10, 6, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d9 6s1", [2, 8, 18, 32, 17, 1], 1, "loses", false, 195.08, false],
+      [79, "Au", "Gold", 11, 6, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 6s1", [2, 8, 18, 32, 18, 1], 1, "loses", false, 196.967, false],
+      [80, "Hg", "Mercury", 12, 6, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 6s2", [2, 8, 18, 32, 18, 2], 2, "loses", false, 200.59, false],
+      [81, "Tl", "Thallium", 13, 6, "p", "post", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 6s2 6p1", [2, 8, 18, 32, 18, 3], 3, "loses", false, 204.383, false],
+      [82, "Pb", "Lead", 14, 6, "p", "post", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 6s2 6p2", [2, 8, 18, 32, 18, 4], 4, "loses", false, 207.2, false],
+      [83, "Bi", "Bismuth", 15, 6, "p", "post", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 6s2 6p3", [2, 8, 18, 32, 18, 5], 5, "loses", false, 208.98, false],
+      [84, "Po", "Polonium", 16, 6, "p", "post", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 6s2 6p4", [2, 8, 18, 32, 18, 6], 6, "loses", false, 208.982, true],
+      [85, "At", "Astatine", 17, 6, "p", "halogen", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 6s2 6p5", [2, 8, 18, 32, 18, 7], 7, "gains", false, 209.987, true],
+      [86, "Rn", "Radon", 18, 6, "p", "noble", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 6s2 6p6", [2, 8, 18, 32, 18, 8], 8, "none", true, 222.018, false],
+      [87, "Fr", "Francium", 1, 7, "s", "alkali", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 6s2 6p6 7s1", [2, 8, 18, 32, 18, 8, 1], 1, "loses", false, 223.02, false],
+      [88, "Ra", "Radium", 2, 7, "s", "alkaline", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 6s2 6p6 7s2", [2, 8, 18, 32, 18, 8, 2], 2, "loses", false, 226.025, false],
+      [89, "Ac", "Actinium", 3, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f1 6s2 6p6 6d1 7s2", [2, 8, 18, 32, 19, 9, 2], 2, "loses", false, 227.028, false],
+      [90, "Th", "Thorium", 4, 7, "f", "actinide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f2 6s2 6p6 6d2 7s2", [2, 8, 18, 32, 20, 10, 2], 2, "loses", false, 232.038, false],
+      [91, "Pa", "Protactinium", 5, 7, "f", "actinide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f2 6s2 6p6 6d1 7s2", [2, 8, 18, 32, 20, 9, 2], 2, "loses", false, 231.036, false],
+      [92, "U", "Uranium", 6, 7, "f", "actinide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f3 6s2 6p6 6d1 7s2", [2, 8, 18, 32, 21, 9, 2], 2, "loses", false, 238.029, false],
+      [93, "Np", "Neptunium", 7, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f4 6s2 6p6 6d1 7s2", [2, 8, 18, 32, 22, 9, 2], 2, "loses", false, 237.048, false],
+      [94, "Pu", "Plutonium", 8, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f6 6s2 6p6 7s2", [2, 8, 18, 32, 24, 8, 2], 2, "loses", false, 244.064, false],
+      [95, "Am", "Americium", 9, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f7 6s2 6p6 7s2", [2, 8, 18, 32, 25, 8, 2], 2, "loses", false, 243.061, false],
+      [96, "Cm", "Curium", 10, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f7 6s2 6p6 6d1 7s2", [2, 8, 18, 32, 25, 9, 2], 2, "loses", false, 247.07, false],
+      [97, "Bk", "Berkelium", 11, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f9 6s2 6p6 7s2", [2, 8, 18, 32, 27, 8, 2], 2, "loses", false, 247.07, false],
+      [98, "Cf", "Californium", 12, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f10 6s2 6p6 7s2", [2, 8, 18, 32, 28, 8, 2], 2, "loses", false, 251.08, false],
+      [99, "Es", "Einsteinium", 13, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f11 6s2 6p6 7s2", [2, 8, 18, 32, 29, 8, 2], 2, "loses", false, 254, true],
+      [100, "Fm", "Fermium", 14, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f12 6s2 6p6 7s2", [2, 8, 18, 32, 30, 8, 2], 2, "loses", false, 257.095, false],
+      [101, "Md", "Mendelevium", 15, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f13 6s2 6p6 7s2", [2, 8, 18, 32, 31, 8, 2], 2, "loses", false, 258.1, false],
+      [102, "No", "Nobelium", 16, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 7s2", [2, 8, 18, 32, 32, 8, 2], 2, "loses", false, 259.101, false],
+      [103, "Lr", "Lawrencium", 17, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 7s2", [2, 8, 18, 32, 32, 8, 2], 2, "loses", false, 262, true],
+      [104, "Rf", "Rutherfordium", 4, 7, "d", "transition", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d2 7s2", [2, 8, 18, 32, 32, 10, 2], 2, "loses", false, 261, true],
+      [105, "Db", "Dubnium", 5, 7, "d", "transition", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d3 7s2", [2, 8, 18, 32, 32, 11, 2], 2, "loses", false, 262, true],
+      [106, "Sg", "Seaborgium", 6, 7, "d", "transition", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d4 7s2", [2, 8, 18, 32, 32, 12, 2], 2, "loses", false, 266, true],
+      [107, "Bh", "Bohrium", 7, 7, "d", "transition", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d5 7s2", [2, 8, 18, 32, 32, 13, 2], 2, "loses", false, 264, true],
+      [108, "Hs", "Hassium", 8, 7, "d", "transition", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d6 7s2", [2, 8, 18, 32, 32, 14, 2], 2, "loses", false, 269, true],
+      [109, "Mt", "Meitnerium", 9, 7, "d", "transition", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d7 7s2", [2, 8, 18, 32, 32, 15, 2], 2, "loses", false, 278, true],
+      [110, "Ds", "Darmstadtium", 10, 7, "d", "transition", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d8 7s2", [2, 8, 18, 32, 32, 16, 2], 2, "loses", false, 281, true],
+      [111, "Rg", "Roentgenium", 11, 7, "d", "transition", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d9 7s2", [2, 8, 18, 32, 32, 17, 2], 2, "loses", false, 280, true],
+      [112, "Cn", "Copernicium", 12, 7, "d", "transition", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d10 7s2", [2, 8, 18, 32, 32, 18, 2], 2, "loses", false, 285, true],
+      [113, "Nh", "Nihonium", 13, 7, "p", "post", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d10 7s2 7p1", [2, 8, 18, 32, 32, 18, 3], 3, "loses", false, 286, true],
+      [114, "Fl", "Flerovium", 14, 7, "p", "post", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d10 7s2 7p2", [2, 8, 18, 32, 32, 18, 4], 4, "loses", false, 289, true],
+      [115, "Mc", "Moscovium", 15, 7, "p", "post", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d10 7s2 7p3", [2, 8, 18, 32, 32, 18, 5], 5, "loses", false, 289, true],
+      [116, "Lv", "Livermorium", 16, 7, "p", "post", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d10 7s2 7p4", [2, 8, 18, 32, 32, 18, 6], 6, "loses", false, 293, true],
+      [117, "Ts", "Tennessine", 17, 7, "p", "halogen", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d10 7s2 7p5", [2, 8, 18, 32, 32, 18, 7], 7, "gains", false, 294, true],
+      [118, "Og", "Oganesson", 18, 7, "p", "noble", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d10 7s2 7p6", [2, 8, 18, 32, 32, 18, 8], 8, "none", true, 294, true]
+    ];
+    ELEMENTS = ELEMENT_ROWS.map(([
+      number,
+      symbol,
+      name,
+      group,
+      period,
+      block,
+      family,
+      synthetic,
+      configuration,
+      shells,
+      valence,
+      tendency,
+      fullShell,
+      mass,
+      isotopeMass
+    ]) => ({
+      number,
+      symbol,
+      name,
+      group,
+      period,
+      block,
+      family,
+      synthetic,
+      configuration,
+      shells,
+      valence,
+      tendency,
+      full_shell: fullShell,
+      mass,
+      isotope_mass: isotopeMass
+    }));
+    findElement = (test) => ELEMENTS.find(test) || null;
+    lookup = (key, value) => {
+      if (typeof value === "string") {
+        const wanted = value.trim().toLowerCase();
+        return findElement((e) => String(e[key]).toLowerCase() === wanted);
+      }
+      return findElement((e) => e[key] === value);
+    };
+    field = (symbol, key) => {
+      const e = lookup("symbol", symbol);
+      return e ? e[key] : null;
+    };
+    MOLECULE_ROWS = [
+      ["Water", "H2O", [["H", 2], ["O", 1]], "covalent", "bent", true, "the solvent of life"],
+      ["Carbon dioxide", "CO2", [["C", 1], ["O", 2]], "covalent", "linear", false, "what burning and breathing produce"],
+      ["Methane", "CH4", [["C", 1], ["H", 4]], "covalent", "tetrahedral", false, "natural gas"],
+      ["Ammonia", "NH3", [["N", 1], ["H", 3]], "covalent", "trigonal pyramidal", true, "fertiliser, cleaning"],
+      ["Oxygen", "O2", [["O", 2]], "covalent", "linear", false, "what we breathe"],
+      ["Nitrogen", "N2", [["N", 2]], "covalent", "linear", false, "78% of the air"],
+      ["Hydrogen", "H2", [["H", 2]], "covalent", "linear", false, "the lightest gas"],
+      ["Hydrogen chloride", "HCl", [["H", 1], ["Cl", 1]], "covalent", "linear", true, "an acid in water"],
+      ["Sodium chloride", "NaCl", [["Na", 1], ["Cl", 1]], "ionic", "lattice", false, "table salt"],
+      ["Sodium hydroxide", "NaOH", [["Na", 1], ["O", 1], ["H", 1]], "ionic", "lattice", false, "caustic soda"],
+      ["Glucose", "C6H12O6", [["C", 6], ["H", 12], ["O", 6]], "covalent", "ring", true, "sugar, and fuel for cells"],
+      ["Ethanol", "C2H6O", [["C", 2], ["H", 6], ["O", 1]], "covalent", "chain", true, "alcohol"],
+      ["Acetic acid", "C2H4O2", [["C", 2], ["H", 4], ["O", 2]], "covalent", "chain", true, "vinegar"],
+      ["Sulfuric acid", "H2SO4", [["H", 2], ["S", 1], ["O", 4]], "covalent", "tetrahedral", true, "the most made industrial chemical"],
+      ["Nitric acid", "HNO3", [["H", 1], ["N", 1], ["O", 3]], "covalent", "trigonal planar", true, "fertiliser and explosives"],
+      ["Phosphoric acid", "H3PO4", [["H", 3], ["P", 1], ["O", 4]], "covalent", "tetrahedral", true, "soft drinks and fertiliser"],
+      ["Ozone", "O3", [["O", 3]], "covalent", "bent", true, "the ozone layer"],
+      ["Carbon monoxide", "CO", [["C", 1], ["O", 1]], "covalent", "linear", true, "a poison from incomplete burning"],
+      ["Sulfur dioxide", "SO2", [["S", 1], ["O", 2]], "covalent", "bent", true, "acid rain"],
+      ["Nitrogen dioxide", "NO2", [["N", 1], ["O", 2]], "covalent", "bent", true, "smog, brown gas"],
+      ["Hydrogen peroxide", "H2O2", [["H", 2], ["O", 2]], "covalent", "bent", true, "bleach, disinfectant"],
+      ["Hydrogen sulfide", "H2S", [["H", 2], ["S", 1]], "covalent", "bent", true, "the smell of rotten eggs"],
+      ["Calcium carbonate", "CaCO3", [["Ca", 1], ["C", 1], ["O", 3]], "ionic", "lattice", false, "chalk, limestone, shells"],
+      ["Sodium bicarbonate", "NaHCO3", [["Na", 1], ["H", 1], ["C", 1], ["O", 3]], "ionic", "lattice", false, "baking soda"],
+      ["Ammonium chloride", "NH4Cl", [["N", 1], ["H", 4], ["Cl", 1]], "ionic", "lattice", false, "sal ammoniac"],
+      ["Magnesium oxide", "MgO", [["Mg", 1], ["O", 1]], "ionic", "lattice", false, "refractory white powder"],
+      ["Iron oxide", "Fe2O3", [["Fe", 2], ["O", 3]], "ionic", "lattice", false, "rust"],
+      ["Copper sulfate", "CuSO4", [["Cu", 1], ["S", 1], ["O", 4]], "ionic", "lattice", false, "blue crystals"],
+      ["Potassium permanganate", "KMnO4", [["K", 1], ["Mn", 1], ["O", 4]], "ionic", "lattice", false, "a purple oxidiser"],
+      ["Benzene", "C6H6", [["C", 6], ["H", 6]], "covalent", "ring", false, "the simplest aromatic ring"],
+      ["Ethane", "C2H6", [["C", 2], ["H", 6]], "covalent", "chain", false, "a fuel gas"],
+      ["Ethene", "C2H4", [["C", 2], ["H", 4]], "covalent", "planar", false, "makes plastic"],
+      ["Ethyne", "C2H2", [["C", 2], ["H", 2]], "covalent", "linear", false, "welding gas"],
+      ["Propane", "C3H8", [["C", 3], ["H", 8]], "covalent", "chain", false, "bottled gas"],
+      ["Formaldehyde", "CH2O", [["C", 1], ["H", 2], ["O", 1]], "covalent", "trigonal planar", true, "preservative, resin"],
+      ["Urea", "CH4N2O", [["C", 1], ["H", 4], ["N", 2], ["O", 1]], "covalent", "planar", true, "fertiliser, urine"]
+    ];
+    MOLECULES = MOLECULE_ROWS.map(([name, formula, parts, bond, shape2, polar, note]) => ({
+      name,
+      formula,
+      parts: parts.map(([symbol, count]) => ({ symbol, count })),
+      bond,
+      shape: shape2,
+      polar,
+      note
+    }));
+    moleculeBy = (key, value) => {
+      const wanted = String(value).trim().toLowerCase();
+      return MOLECULES.find((m) => String(m[key]).toLowerCase() === wanted) || null;
+    };
+    REACTION_ROWS = [
+      ["Methane burning", "CH4 + 2O2 -> CO2 + 2H2O", "combustion", "a blue flame, and the gas we cook with"],
+      ["Hydrogen burning", "2H2 + O2 -> 2H2O", "combustion", "the cleanest fuel there is"],
+      ["Carbon burning", "C + O2 -> CO2", "combustion", "coal, charcoal, soot"],
+      ["Propane burning", "C3H8 + 5O2 -> 3CO2 + 4H2O", "combustion", "bottled gas"],
+      ["Ethanol burning", "C2H6O + 3O2 -> 2CO2 + 3H2O", "combustion", "fuel and drink"],
+      ["Photosynthesis", "6CO2 + 6H2O -> C6H12O6 + 6O2", "synthesis", "light turns air and water into sugar"],
+      ["Respiration", "C6H12O6 + 6O2 -> 6CO2 + 6H2O", "oxidation", "the reverse of photosynthesis"],
+      ["Acid and base", "HCl + NaOH -> NaCl + H2O", "neutralisation", "salt and water from an acid and a base"],
+      ["Ammonia from nitrogen", "N2 + 3H2 -> 2NH3", "synthesis", "the Haber process, feeding the world"],
+      ["Rusting", "4Fe + 3O2 -> 2Fe2O3", "oxidation", "iron turning to rust"],
+      ["Limestone burning", "CaCO3 -> CaO + CO2", "decomposition", "making cement"],
+      ["Quicklime and water", "CaO + H2O -> Ca(OH)2", "combination", "slaking lime, and it gets hot"],
+      ["Hydrogen peroxide breaking down", "2H2O2 -> 2H2O + O2", "decomposition", "fizzing in a cut"],
+      ["Baking soda and vinegar", "NaHCO3 + C2H4O2 -> C2H3NaO2 + H2O + CO2", "neutralisation", "what makes a cake rise"],
+      ["Zinc and acid", "Zn + 2HCl -> ZnCl2 + H2", "displacement", "a metal pushing hydrogen out"],
+      ["Iron and copper sulfate", "Fe + CuSO4 -> FeSO4 + Cu", "displacement", "copper plating out of blue solution"],
+      ["Sodium and water", "2Na + 2H2O -> 2NaOH + H2", "displacement", "violent, and the hydrogen catches fire"],
+      ["Silver tarnishing", "2Ag + H2S -> Ag2S + H2", "oxidation", "why silver goes black"],
+      ["Ozone forming and breaking", "3O2 -> 2O3", "combination", "the ozone layer, made and unmade by light"],
+      ["Nitrogen and oxygen in a flame", "N2 + O2 -> 2NO", "combination", "why engines make smog"]
+    ];
+    REACTIONS = REACTION_ROWS.map(([name, equation, type, note]) => ({ name, equation, type, note }));
+    formulaParts = (formula) => {
+      const parts = [];
+      const text = String(formula).trim();
+      let i = 0;
+      while (i < text.length) {
+        if (!/[A-Za-z]/.test(text[i])) {
+          i += 1;
+          continue;
+        }
+        const start = i;
+        i += 1;
+        while (i < text.length && /[a-z]/.test(text[i])) i += 1;
+        const symbol = text.slice(start, i);
+        let digits = "";
+        while (i < text.length && /[0-9]/.test(text[i])) {
+          digits += text[i];
+          i += 1;
+        }
+        parts.push({ symbol, count: digits ? Number(digits) : 1 });
+      }
+      return parts;
+    };
+    sideCounts = (side) => {
+      const counts = {};
+      side.split("+").forEach((raw) => {
+        const term = raw.trim();
+        if (!term) return;
+        let digits = "";
+        let i = 0;
+        while (i < term.length && /[0-9]/.test(term[i])) {
+          digits += term[i];
+          i += 1;
+        }
+        const factor = digits ? Number(digits) : 1;
+        formulaParts(term.slice(i)).forEach((p) => {
+          counts[p.symbol] = (counts[p.symbol] || 0) + p.count * factor;
+        });
+      });
+      return counts;
+    };
+    isBalanced = (equation) => {
+      const text = String(equation);
+      if (!text.includes("->")) return false;
+      const [left, right2] = text.split("->");
+      const a = sideCounts(left);
+      const b = sideCounts(right2);
+      const keys = /* @__PURE__ */ new Set([...Object.keys(a), ...Object.keys(b)]);
+      return [...keys].every((k) => (a[k] || 0) === (b[k] || 0));
+    };
+    ATOMS_MODULE = {
+      count: fn("atoms.count", () => ELEMENTS.length),
+      all: fn("atoms.all", () => ELEMENTS.map((e) => ({ ...e }))),
+      byNumber: fn("atoms.byNumber", (n) => lookup("number", n)),
+      bySymbol: fn("atoms.bySymbol", (s) => lookup("symbol", s)),
+      byName: fn("atoms.byName", (n) => lookup("name", n)),
+      inFamily: fn("atoms.inFamily", (name) => {
+        const wanted = String(name).trim().toLowerCase();
+        return ELEMENTS.filter((e) => e.family === wanted);
+      }),
+      inGroup: fn("atoms.inGroup", (g) => ELEMENTS.filter((e) => e.group === g)),
+      inPeriod: fn("atoms.inPeriod", (p) => ELEMENTS.filter((e) => e.period === p)),
+      nobles: fn("atoms.nobles", () => ELEMENTS.filter((e) => e.full_shell)),
+      molecules: fn("atoms.molecules", () => MOLECULES.map((m) => ({ ...m }))),
+      moleculeCount: fn("atoms.moleculeCount", () => MOLECULES.length),
+      molecule: fn("atoms.molecule", (f) => moleculeBy("formula", f)),
+      moleculeNamed: fn("atoms.moleculeNamed", (n) => moleculeBy("name", n)),
+      reactions: fn("atoms.reactions", () => REACTIONS.map((r) => ({ ...r }))),
+      reactionCount: fn("atoms.reactionCount", () => REACTIONS.length),
+      reaction: fn("atoms.reaction", (name) => {
+        const wanted = String(name).trim().toLowerCase();
+        return REACTIONS.find((r) => r.name.toLowerCase() === wanted) || null;
+      }),
+      formulaParts: fn("atoms.formulaParts", formulaParts),
+      formulaCount: fn("atoms.formulaCount", (f, s) => formulaParts(f).filter((p) => p.symbol.toLowerCase() === String(s).toLowerCase()).reduce((total, p) => total + p.count, 0)),
+      atomCount: fn("atoms.atomCount", (f) => formulaParts(f).reduce((total, p) => total + p.count, 0)),
+      isBalanced: fn("atoms.isBalanced", isBalanced),
+      mass: fn("atoms.mass", (s) => {
+        const e = lookup("symbol", s);
+        return e ? e.mass : null;
+      }),
+      molarMass: fn("atoms.molarMass", (formula) => {
+        const bySymbol = new Map(ELEMENTS.map((e) => [e.symbol, e.mass]));
+        return formulaParts(formula).reduce((total, p) => total + (bySymbol.get(p.symbol) || 0) * p.count, 0);
+      }),
+      moleculesWith: fn("atoms.moleculesWith", (symbol) => MOLECULES.filter((m) => m.parts.some(
+        (p) => p.symbol.toLowerCase() === String(symbol).toLowerCase()
+      ))),
+      moleculeDetails: fn("atoms.moleculeDetails", (formula) => {
+        const m = moleculeBy("formula", formula);
+        if (!m) return "no molecule with formula " + String(formula);
+        return [
+          m.name + " (" + m.formula + ")",
+          "made of: " + m.parts.map((p) => p.symbol + p.count).join(" + "),
+          "bond: " + m.bond + ", shape: " + m.shape,
+          "polar: " + (m.polar ? "yes" : "no"),
+          "note: " + m.note
+        ].join(String.fromCharCode(10));
+      }),
+      configuration: fn("atoms.configuration", (s) => field(s, "configuration")),
+      shells: fn("atoms.shells", (s) => field(s, "shells")),
+      valence: fn("atoms.valence", (s) => field(s, "valence")),
+      tendency: fn("atoms.tendency", (s) => field(s, "tendency")),
+      details: fn("atoms.details", (symbol) => {
+        const e = lookup("symbol", symbol);
+        if (!e) return "no element with symbol " + String(symbol);
+        return [
+          e.name + " (" + e.symbol + ")",
+          "number: " + e.number,
+          "group: " + e.group + ", period: " + e.period + ", block: " + e.block,
+          "family: " + e.family + ", synthetic: " + (e.synthetic ? "yes" : "no"),
+          "configuration: " + e.configuration,
+          "shells: " + e.shells.join(" ") + "  (valence " + e.valence + ")",
+          "electrons: " + e.tendency + ", full shell: " + (e.full_shell ? "yes" : "no"),
+          "mass: " + e.mass + (e.isotope_mass ? " (mass number of the most stable isotope)" : "")
+        ].join(String.fromCharCode(10));
+      })
+    };
+  }
+});
+
+// ../lib/omlang/quanta.js
+var fn2, gcd, factorial, fibonacci, isPrime, mean, median, mode, variance, QUANTA, TALLY;
+var init_quanta = __esm({
+  "../lib/omlang/quanta.js"() {
+    init_Values();
+    fn2 = (name, call) => ({ [BUILTIN]: true, name, fn: call });
+    gcd = (a, b) => {
+      let x = Math.abs(Math.trunc(a));
+      let y = Math.abs(Math.trunc(b));
+      while (y) {
+        const t = y;
+        y = x % y;
+        x = t;
+      }
+      return x;
+    };
+    factorial = (n) => {
+      const limit = Math.trunc(n);
+      if (limit < 0) return 0;
+      let total = 1;
+      for (let i = 2; i <= limit; i += 1) total *= i;
+      return total;
+    };
+    fibonacci = (n) => {
+      const limit = Math.max(0, Math.trunc(n));
+      let a = 0;
+      let b = 1;
+      for (let i = 0; i < limit; i += 1) {
+        const next = a + b;
+        a = b;
+        b = next;
+      }
+      return a;
+    };
+    isPrime = (n) => {
+      const value = Math.trunc(n);
+      if (value < 2) return false;
+      if (value % 2 === 0) return value === 2;
+      for (let i = 3; i * i <= value; i += 2) {
+        if (value % i === 0) return false;
+      }
+      return true;
+    };
+    mean = (values) => values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0;
+    median = (values) => {
+      if (!values.length) return 0;
+      const ordered = [...values].sort((a, b) => a - b);
+      const middle = Math.floor(ordered.length / 2);
+      if (ordered.length % 2) return ordered[middle];
+      return (ordered[middle - 1] + ordered[middle]) / 2;
+    };
+    mode = (values) => {
+      if (!values.length) return null;
+      const counts = /* @__PURE__ */ new Map();
+      values.forEach((v) => counts.set(v, (counts.get(v) || 0) + 1));
+      let best = 0;
+      counts.forEach((count) => {
+        if (count > best) best = count;
+      });
+      for (const v of values) {
+        if (counts.get(v) === best) return v;
+      }
+      return null;
+    };
+    variance = (values) => {
+      if (values.length < 2) return 0;
+      const average = mean(values);
+      return values.reduce((total, v) => total + (v - average) ** 2, 0) / values.length;
+    };
+    QUANTA = {
+      c: 299792458,
+      G: 66743e-15,
+      h: 662607015e-42,
+      hbar: 1054571817e-43,
+      e: 1602176634e-28,
+      k: 1380649e-29,
+      NA: 602214076e15,
+      g: 9.80665,
+      atm: 101325,
+      ke: 89875517923e-1,
+      kinetic: fn2("quanta.kinetic", (m, v) => 0.5 * m * v * v),
+      potential: fn2("quanta.potential", (m, h) => m * 9.80665 * h),
+      force: fn2("quanta.force", (m, a) => m * a),
+      weight: fn2("quanta.weight", (m) => m * 9.80665),
+      work: fn2("quanta.work", (f, d) => f * d),
+      power: fn2("quanta.power", (w, t) => t ? w / t : 0),
+      density: fn2("quanta.density", (m, v) => v ? m / v : 0),
+      pressure: fn2("quanta.pressure", (f, a) => a ? f / a : 0),
+      ohm: fn2("quanta.ohm", (v, r) => r ? v / r : 0),
+      voltage: fn2("quanta.voltage", (i, r) => i * r),
+      wave: fn2("quanta.wave", (f, wavelength) => f * wavelength),
+      photon: fn2("quanta.photon", (f) => 662607015e-42 * f),
+      gravity: fn2("quanta.gravity", (m1, m2, r) => r ? 66743e-15 * m1 * m2 / (r * r) : 0),
+      escape: fn2("quanta.escape", (m, r) => r ? Math.sqrt(2 * 66743e-15 * m / r) : 0),
+      celsius: fn2("quanta.celsius", (k) => k - 273.15),
+      kelvin: fn2("quanta.kelvin", (c) => c + 273.15)
+    };
+    TALLY = {
+      gcd: fn2("tally.gcd", gcd),
+      lcm: fn2("tally.lcm", (a, b) => a === 0 || b === 0 ? 0 : Math.abs(Math.trunc(a) * Math.trunc(b)) / gcd(a, b)),
+      factorial: fn2("tally.factorial", factorial),
+      fibonacci: fn2("tally.fibonacci", fibonacci),
+      isPrime: fn2("tally.isPrime", isPrime),
+      primes: fn2("tally.primes", (limit) => {
+        const out = [];
+        for (let n = 2; n <= Math.trunc(limit); n += 1) if (isPrime(n)) out.push(n);
+        return out;
+      }),
+      mean: fn2("tally.mean", mean),
+      median: fn2("tally.median", median),
+      mode: fn2("tally.mode", mode),
+      variance: fn2("tally.variance", variance),
+      stddev: fn2("tally.stddev", (values) => Math.sqrt(variance(values))),
+      choose: fn2("tally.choose", (n, k) => {
+        if (k < 0 || k > n) return 0;
+        return factorial(n) / (factorial(k) * factorial(n - k));
+      }),
+      permute: fn2("tally.permute", (n, k) => {
+        if (k < 0 || k > n) return 0;
+        let total = 1;
+        for (let i = 0; i < k; i += 1) total *= n - i;
+        return total;
+      }),
+      clamp: fn2("tally.clamp", (n, low, high) => n < low ? low : n > high ? high : n),
+      lerp: fn2("tally.lerp", (a, b, t) => a + (b - a) * t)
+    };
+  }
+});
+
+// ../lib/omlang/heritage.js
+var fn3, TEXTS, PERIODS, CONTRIBUTIONS, pick, textDetails, search, HERITAGE;
+var init_heritage = __esm({
+  "../lib/omlang/heritage.js"() {
+    init_Values();
+    fn3 = (name, call) => ({ [BUILTIN]: true, name, fn: call });
+    TEXTS = [
+      [
+        "Rigveda",
+        "veda",
+        "Vedic Sanskrit",
+        "c. 1500-1200 BCE",
+        "10 mandalas, 1028 hymns",
+        "the oldest of the four Vedas, hymns to the gods"
+      ],
+      [
+        "Samaveda",
+        "veda",
+        "Vedic Sanskrit",
+        "c. 1200-1000 BCE",
+        "two parts, melodies",
+        "the Veda of song, the root of Indian music"
+      ],
+      [
+        "Yajurveda",
+        "veda",
+        "Vedic Sanskrit",
+        "c. 1200-900 BCE",
+        "prose and verse formulas",
+        "the Veda of ritual formulas"
+      ],
+      [
+        "Atharvaveda",
+        "veda",
+        "Vedic Sanskrit",
+        "c. 1200-900 BCE",
+        "20 books, ~730 hymns",
+        "the Veda of everyday life: healing, charms, kingship"
+      ],
+      [
+        "Upanishads",
+        "philosophy",
+        "Sanskrit",
+        "c. 800-200 BCE",
+        "13 principal texts",
+        "the closing part of the Vedas, on the self and the absolute"
+      ],
+      [
+        "Mahabharata",
+        "epic",
+        "Sanskrit",
+        "c. 400 BCE-400 CE",
+        "18 parvas, ~100,000 verses",
+        "the longest epic ever composed, and the source of the Gita"
+      ],
+      [
+        "Bhagavad Gita",
+        "epic",
+        "Sanskrit",
+        "c. 200 BCE-200 CE",
+        "18 chapters, 700 verses",
+        "Krishna's counsel to Arjuna, inside the Mahabharata"
+      ],
+      [
+        "Ramayana",
+        "epic",
+        "Sanskrit",
+        "c. 500-100 BCE",
+        "7 kandas, ~24,000 verses",
+        "attributed to Valmiki, the story of Rama"
+      ],
+      [
+        "Arthashastra",
+        "treatise",
+        "Sanskrit",
+        "c. 4th century BCE",
+        "15 books",
+        "Kautilya on statecraft, economy and war"
+      ],
+      [
+        "Natyashastra",
+        "treatise",
+        "Sanskrit",
+        "c. 200 BCE-200 CE",
+        "36 chapters",
+        "Bharata on drama, dance and music"
+      ],
+      [
+        "Charaka Samhita",
+        "medicine",
+        "Sanskrit",
+        "c. 100 CE",
+        "8 sections",
+        "the founding text of Ayurveda on the body and its treatment"
+      ],
+      [
+        "Sushruta Samhita",
+        "medicine",
+        "Sanskrit",
+        "c. 600 BCE-100 CE",
+        "6 sections",
+        "surgery, instruments and reconstruction"
+      ],
+      [
+        "Panchatantra",
+        "fable",
+        "Sanskrit",
+        "c. 300 BCE-300 CE",
+        "5 books",
+        "Vishnu Sharma's animal fables, translated across the world"
+      ],
+      [
+        "Abhijnanashakuntalam",
+        "drama",
+        "Sanskrit",
+        "c. 5th century CE",
+        "7 acts",
+        "Kalidasa's play, among the first Indian works translated into English"
+      ],
+      [
+        "Aryabhatiya",
+        "mathematics",
+        "Sanskrit",
+        "499 CE",
+        "4 chapters, 121 verses",
+        "Aryabhata on numbers, planets and the earth's rotation"
+      ],
+      [
+        "Brahmasphutasiddhanta",
+        "mathematics",
+        "Sanskrit",
+        "628 CE",
+        "25 chapters",
+        "Brahmagupta, where zero becomes a number with rules"
+      ],
+      [
+        "Lilavati",
+        "mathematics",
+        "Sanskrit",
+        "1150 CE",
+        "13 chapters",
+        "Bhaskara II's arithmetic, taught through verse problems"
+      ],
+      [
+        "Sangam literature",
+        "poetry",
+        "Tamil",
+        "c. 300 BCE-300 CE",
+        "eight anthologies",
+        "the earliest Tamil poems, on love and war"
+      ],
+      [
+        "Tolkappiyam",
+        "grammar",
+        "Tamil",
+        "c. 300 BCE-200 CE",
+        "3 books",
+        "the oldest surviving Tamil grammar"
+      ]
+    ];
+    PERIODS = [
+      [
+        "Indus Valley Civilisation",
+        "c. 3300-1300 BCE",
+        "north-west",
+        "planned cities, drains, seals and a script still unread"
+      ],
+      ["Vedic period", "c. 1500-500 BCE", "north", "the Vedas composed, iron in use, kingdoms forming"],
+      [
+        "Mahajanapadas",
+        "c. 600-345 BCE",
+        "north",
+        "sixteen great states, and the rise of Buddhism and Jainism"
+      ],
+      [
+        "Maurya Empire",
+        "321-185 BCE",
+        "most of the subcontinent",
+        "Chandragupta and Ashoka; the first near-unified state"
+      ],
+      ["Gupta Empire", "c. 320-550 CE", "north", "called a golden age: mathematics, astronomy, literature"],
+      [
+        "Chola dynasty",
+        "c. 300 BCE-1279 CE",
+        "south",
+        "sea trade to south-east Asia, and the great temples"
+      ],
+      ["Delhi Sultanate", "1206-1526", "north", "five dynasties, and the building of Delhi"],
+      ["Vijayanagara", "1336-1646", "south", "Hampi, and a last great southern empire"],
+      [
+        "Mughal Empire",
+        "1526-1857",
+        "most of the subcontinent",
+        "architecture, painting, and a centralised revenue system"
+      ],
+      [
+        "British rule",
+        "1757-1947",
+        "the whole subcontinent",
+        "company rule, then the crown; railways, famine and unrest"
+      ],
+      [
+        "Independence",
+        "15 August 1947",
+        "the whole subcontinent",
+        "the end of colonial rule, and the partition"
+      ],
+      ["Republic", "26 January 1950", "the whole subcontinent", "the constitution comes into force"]
+    ];
+    CONTRIBUTIONS = [
+      [
+        "Zero as a number",
+        "Brahmagupta, 628 CE",
+        "not a place-holder but a number with rules for arithmetic"
+      ],
+      [
+        "Decimal place value",
+        "India, c. 500 CE",
+        "the system the world counts in, carried west through the Arabs"
+      ],
+      [
+        "Pythagorean triples",
+        "Baudhayana's Sulba Sutras, c. 800 BCE",
+        "triples listed for altar construction, centuries before Pythagoras"
+      ],
+      [
+        "Binary numbers",
+        "Pingala's Chandahshastra, c. 300 BCE",
+        "combinations of long and short syllables, counted in two states"
+      ],
+      [
+        "Fibonacci sequence",
+        "Pingala, then Hemachandra, c. 1150 CE",
+        "the same recurrence, used to count metre"
+      ],
+      [
+        "Earth rotates",
+        "Aryabhata, 499 CE",
+        "he said the apparent motion of the stars is the earth turning"
+      ],
+      ["Cause of eclipses", "Aryabhata, 499 CE", "shadows, not a demon swallowing the sun"],
+      ["Surgery", "Sushruta, c. 600 BCE", "instruments, procedures, and reconstruction of the nose"],
+      ["Ayurveda", "Charaka and Sushruta", "a system of medicine built on diagnosis and lifestyle"],
+      [
+        "Yoga",
+        "codified by Patanjali, c. 400 CE",
+        "a discipline of body and mind, now practised worldwide"
+      ],
+      [
+        "Chess",
+        "chaturanga, c. 6th century CE",
+        "the board game that travelled to Persia and then to Europe"
+      ],
+      [
+        "Wootz steel",
+        "south India, c. 300 BCE",
+        "crucible steel, exported and famous as Damascus steel"
+      ],
+      ["Iron pillar of Delhi", "c. 400 CE", "1600 years in the rain and barely rusted"],
+      [
+        "Stepwells",
+        "Gujarat and Rajasthan, c. 600-1500 CE",
+        "architecture that stores and cools water"
+      ],
+      ["Cotton cloth", "India, from antiquity", "spun and woven here long before Europe had it"]
+    ];
+    pick = (rows, key, value) => {
+      const wanted = String(value).trim().toLowerCase();
+      return rows.find((row) => String(row[key]).toLowerCase() === wanted) || null;
+    };
+    textDetails = (name) => {
+      const row = pick(TEXTS, 0, name);
+      if (!row) return "no text called " + String(name);
+      return [
+        row[0] + " (" + row[1] + ")",
+        "language: " + row[2] + ", date: " + row[3],
+        "size: " + row[4],
+        "what it is: " + row[5]
+      ].join(String.fromCharCode(10));
+    };
+    search = (word) => {
+      const wanted = String(word).trim().toLowerCase();
+      const found = [];
+      TEXTS.forEach((row) => {
+        if (row.some((cell) => String(cell).toLowerCase().includes(wanted))) {
+          found.push({ kind: "text", name: row[0], note: row[5] });
+        }
+      });
+      PERIODS.forEach((row) => {
+        if (row.some((cell) => String(cell).toLowerCase().includes(wanted))) {
+          found.push({ kind: "period", name: row[0], note: row[3] });
+        }
+      });
+      CONTRIBUTIONS.forEach((row) => {
+        if (row.some((cell) => String(cell).toLowerCase().includes(wanted))) {
+          found.push({ kind: "contribution", name: row[0], note: row[2] });
+        }
+      });
+      return found;
+    };
+    HERITAGE = {
+      textCount: fn3("heritage.textCount", () => TEXTS.length),
+      texts: fn3("heritage.texts", () => TEXTS.map((t) => ({
+        name: t[0],
+        kind: t[1],
+        language: t[2],
+        date: t[3],
+        size: t[4],
+        note: t[5]
+      }))),
+      text: fn3("heritage.text", textDetails),
+      periods: fn3("heritage.periods", () => PERIODS.map((p) => ({
+        name: p[0],
+        span: p[1],
+        region: p[2],
+        note: p[3]
+      }))),
+      period: fn3("heritage.period", (name) => {
+        const row = pick(PERIODS, 0, name);
+        return row ? { name: row[0], span: row[1], region: row[2], note: row[3] } : null;
+      }),
+      contributions: fn3("heritage.contributions", () => CONTRIBUTIONS.map((c) => ({
+        what: c[0],
+        who: c[1],
+        why: c[2]
+      }))),
+      contribution: fn3("heritage.contribution", (name) => {
+        const row = pick(CONTRIBUTIONS, 0, name);
+        return row ? { what: row[0], who: row[1], why: row[2] } : null;
+      }),
+      search: fn3("heritage.search", search),
+      counts: fn3("heritage.counts", () => ({
+        texts: TEXTS.length,
+        periods: PERIODS.length,
+        contributions: CONTRIBUTIONS.length
+      }))
+    };
+  }
+});
+
+// ../lib/omlang/wire.js
+var fn4, explain, WIRE;
+var init_wire = __esm({
+  "../lib/omlang/wire.js"() {
+    init_Values();
+    init_Errors();
+    fn4 = (name, call) => ({ [BUILTIN]: true, name, fn: call });
+    explain = (name) => fn4(`wire.${name}`, () => {
+      throw new OmlangError(
+        "wire works in the terminal compiler, not in the browser: a tab cannot wait for a reply",
+        null,
+        "Runtime"
+      );
+    });
+    WIRE = {
+      get: explain("get"),
+      post: explain("post"),
+      status: explain("status"),
+      timeout: 10,
+      maxBytes: 1e6
+    };
+  }
+});
+
+// ../lib/omlang/lattice.js
+var fn5, asGrid, LATTICE;
+var init_lattice = __esm({
+  "../lib/omlang/lattice.js"() {
+    init_Values();
+    fn5 = (name, call) => ({ [BUILTIN]: true, name, fn: call });
+    asGrid = (value, side) => {
+      if (!Array.isArray(value) || !value.length || !Array.isArray(value[0])) {
+        throw new Error(`lattice needs a grid on the ${side}`);
+      }
+      return value;
+    };
+    LATTICE = {
+      multiply: fn5("lattice.multiply", (a, b) => {
+        asGrid(a, "left");
+        asGrid(b, "right");
+        if (a[0].length !== b.length) {
+          throw new Error(`Cannot multiply a ${a.length}x${a[0].length} grid by a ${b.length}x${b[0].length} one`);
+        }
+        return makeMatrix(a.map((row) => b[0].map((_, column) => row.reduce((total, cell, k) => total + cell * b[k][column], 0))));
+      }),
+      bias: fn5("lattice.bias", (a, offsets) => {
+        asGrid(a, "left");
+        const list = Array.isArray(offsets) ? offsets : [offsets];
+        return makeMatrix(a.map((row) => row.map((cell, i) => cell + (i < list.length ? list[i] : list[list.length - 1]))));
+      }),
+      scale: fn5("lattice.scale", (a, factor) => {
+        asGrid(a, "left");
+        return makeMatrix(a.map((row) => row.map((cell) => cell * factor)));
+      }),
+      mapCells: fn5("lattice.mapCells", (a, call) => {
+        asGrid(a, "left");
+        return makeMatrix(a.map((row) => row.map((cell) => call.fn(cell))));
+      })
+    };
+  }
+});
+
+// ../lib/omlang/glyph.js
+var fn6, line, circle, ink, polygonPath, GLYPH;
+var init_glyph = __esm({
+  "../lib/omlang/glyph.js"() {
+    init_Values();
+    init_Scene();
+    fn6 = (name, call) => ({ [BUILTIN]: true, name, fn: call });
+    line = (x1, y1, x2, y2) => pushOp("line", [x1, y1, x2, y2]);
+    circle = (x, y, r) => pushOp("circle", [x, y, r]);
+    ink = (colour) => {
+      if (colour) pushOp("color", [colour]);
+    };
+    polygonPath = (points) => {
+      for (let i = 0; i < points.length - 1; i += 1) {
+        line(points[i][0], points[i][1], points[i + 1][0], points[i + 1][1]);
+      }
+      const first = points[0];
+      const last = points[points.length - 1];
+      line(last[0], last[1], first[0], first[1]);
+    };
+    GLYPH = {
+      polygon: fn6("glyph.polygon", (points, colour) => {
+        if (!Array.isArray(points) || points.length < 2) return null;
+        ink(colour);
+        polygonPath(points);
+        return null;
+      }),
+      star: fn6("glyph.star", (cx, cy, outer, inner, points = 5, colour) => {
+        ink(colour);
+        const count = Math.max(3, Math.trunc(points));
+        const path = [];
+        for (let i = 0; i < count * 2; i += 1) {
+          const radius = i % 2 === 0 ? outer : inner;
+          const angle = Math.PI * i / count - Math.PI / 2;
+          path.push([cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius]);
+        }
+        polygonPath(path);
+        return null;
+      }),
+      arc: fn6("glyph.arc", (cx, cy, radius, start = 0, end = 360, steps = 24, colour) => {
+        ink(colour);
+        const count = Math.max(2, Math.trunc(steps));
+        const span = (end - start) / count;
+        let previous = null;
+        for (let i = 0; i <= count; i += 1) {
+          const angle = (start + span * i) * Math.PI / 180;
+          const point = [cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius];
+          if (previous) line(previous[0], previous[1], point[0], point[1]);
+          previous = point;
+        }
+        return null;
+      }),
+      wedge: fn6("glyph.wedge", (cx, cy, radius, start = 0, end = 90, steps = 18, colour) => {
+        ink(colour);
+        const count = Math.max(2, Math.trunc(steps));
+        const span = (end - start) / count;
+        let previous = null;
+        for (let i = 0; i <= count; i += 1) {
+          const angle = (start + span * i) * Math.PI / 180;
+          const point = [cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius];
+          if (previous) line(previous[0], previous[1], point[0], point[1]);
+          else line(cx, cy, point[0], point[1]);
+          previous = point;
+        }
+        line(cx, cy, previous[0], previous[1]);
+        return null;
+      }),
+      ring: fn6("glyph.ring", (cx, cy, radius, thickness = 6, steps = 36, colour) => {
+        ink(colour);
+        const count = Math.max(8, Math.trunc(steps));
+        for (let i = 0; i < count; i += 1) {
+          const angle = 2 * Math.PI * i / count;
+          circle(cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius, thickness / 2);
+        }
+        return null;
+      }),
+      arrow: fn6("glyph.arrow", (x1, y1, x2, y2, head = 12, colour) => {
+        ink(colour);
+        line(x1, y1, x2, y2);
+        const angle = Math.atan2(y2 - y1, x2 - x1);
+        for (const turn2 of [150 * Math.PI / 180, -150 * Math.PI / 180]) {
+          line(x2, y2, x2 + Math.cos(angle + turn2) * head, y2 + Math.sin(angle + turn2) * head);
+        }
+        return null;
+      }),
+      grid: fn6("glyph.grid", (cols, rows, left, top, cell, gap = 0, colour) => {
+        ink(colour);
+        for (let r = 0; r < Math.trunc(rows); r += 1) {
+          for (let c = 0; c < Math.trunc(cols); c += 1) {
+            circle(left + c * (cell + gap), top + r * (cell + gap), cell / 6);
+          }
+        }
+        return null;
+      })
+    };
+  }
+});
+
 // ../lib/omlang/Engine.js
 var Engine_exports = {};
 __export(Engine_exports, {
@@ -26,25 +1102,8 @@ __export(Engine_exports, {
 });
 module.exports = __toCommonJS(Engine_exports);
 
-// ../lib/omlang/Errors.js
-var OmlangError = class extends Error {
-  /**
-   * @param {string} message
-   * @param {{line:number,col:number}|null} token position of the offending token
-   * @param {'Syntax'|'Runtime'|'Limit'} kind
-   */
-  constructor(message, token = null, kind = "Runtime") {
-    const where = token && token.line ? `line ${token.line}, column ${token.col}: ` : "";
-    super(`[OmLang ${kind} Error] ${where}${message}`);
-    this.raw = message;
-    this.name = "OmlangError";
-    this.kind = kind;
-    this.line = token ? token.line : null;
-    this.col = token ? token.col : null;
-  }
-};
-
 // ../lib/omlang/Lexer.js
+init_Errors();
 var KEYWORDS = /* @__PURE__ */ new Set([
   "show",
   "if",
@@ -247,6 +1306,7 @@ function tokenize(source) {
 }
 
 // ../lib/omlang/Parser.js
+init_Errors();
 function parse(tokens) {
   return new Parser(tokens).parseProgram();
 }
@@ -775,48 +1835,13 @@ var Parser = class {
   }
 };
 
-// ../lib/omlang/Values.js
-var MATRIX_MARK = "__omlangMatrix__";
-var BUILTIN = /* @__PURE__ */ Symbol("builtin");
-var isMatrix = (value) => Array.isArray(value) && value[MATRIX_MARK] === true;
-function makeMatrix(rows) {
-  Object.defineProperty(rows, MATRIX_MARK, { value: true, enumerable: false });
-  return rows;
-}
-function shape(matrix) {
-  const rows = matrix.length;
-  const cols = rows && Array.isArray(matrix[0]) ? matrix[0].length : 0;
-  return [rows, cols];
-}
-function sameShape(a, b) {
-  const [ar, ac] = shape(a);
-  const [br, bc] = shape(b);
-  return ar === br && ac === bc;
-}
-
-// ../lib/omlang/Scene.js
-var DEFAULT_WIDTH = 480;
-var DEFAULT_HEIGHT = 320;
-var active = null;
-function beginScene() {
-  active = { width: DEFAULT_WIDTH, height: DEFAULT_HEIGHT, ops: [] };
-  return active;
-}
-function currentScene() {
-  if (!active) beginScene();
-  return active;
-}
-function pushOp(op, args) {
-  const scene = currentScene();
-  if (scene.ops.length >= 1e4) return;
-  scene.ops.push({ op, args });
-}
-function resetScene() {
-  active = { width: active ? active.width : DEFAULT_WIDTH, height: active ? active.height : DEFAULT_HEIGHT, ops: [] };
-  return active;
-}
+// ../lib/omlang/Interpreter.js
+init_Errors();
 
 // ../lib/omlang/StandardLibrary.js
+init_Values();
+init_Errors();
+init_Scene();
 var markMatrix = (rows) => makeMatrix(rows);
 var clock = () => typeof performance !== "undefined" ? performance.timeOrigin + performance.now() : Date.now();
 var truth = (value) => !(value === null || value === void 0 || value === false || value === 0 || value === "");
@@ -1111,963 +2136,21 @@ var std = {
   sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 };
 
-// ../lib/omlang/atoms.js
-var fn = (name, call) => ({ [BUILTIN]: true, name, fn: call });
-var ELEMENT_ROWS = [
-  [1, "H", "Hydrogen", 1, 1, "s", "nonmetal", false, "1s1", [1], 1, "gains", false, 1.008, false],
-  [2, "He", "Helium", 18, 1, "s", "noble", false, "1s2", [2], 2, "none", true, 4.003, false],
-  [3, "Li", "Lithium", 1, 2, "s", "alkali", false, "1s2 2s1", [2, 1], 1, "loses", false, 6.941, false],
-  [4, "Be", "Beryllium", 2, 2, "s", "alkaline", false, "1s2 2s2", [2, 2], 2, "loses", false, 9.012, false],
-  [5, "B", "Boron", 13, 2, "p", "metalloid", false, "1s2 2s2 2p1", [2, 3], 3, "shares", false, 10.811, false],
-  [6, "C", "Carbon", 14, 2, "p", "nonmetal", false, "1s2 2s2 2p2", [2, 4], 4, "gains", false, 12.011, false],
-  [7, "N", "Nitrogen", 15, 2, "p", "nonmetal", false, "1s2 2s2 2p3", [2, 5], 5, "gains", false, 14.007, false],
-  [8, "O", "Oxygen", 16, 2, "p", "nonmetal", false, "1s2 2s2 2p4", [2, 6], 6, "gains", false, 15.999, false],
-  [9, "F", "Fluorine", 17, 2, "p", "halogen", false, "1s2 2s2 2p5", [2, 7], 7, "gains", false, 18.998, false],
-  [10, "Ne", "Neon", 18, 2, "p", "noble", false, "1s2 2s2 2p6", [2, 8], 8, "none", true, 20.18, false],
-  [11, "Na", "Sodium", 1, 3, "s", "alkali", false, "1s2 2s2 2p6 3s1", [2, 8, 1], 1, "loses", false, 22.99, false],
-  [12, "Mg", "Magnesium", 2, 3, "s", "alkaline", false, "1s2 2s2 2p6 3s2", [2, 8, 2], 2, "loses", false, 24.305, false],
-  [13, "Al", "Aluminium", 13, 3, "p", "post", false, "1s2 2s2 2p6 3s2 3p1", [2, 8, 3], 3, "loses", false, 26.982, false],
-  [14, "Si", "Silicon", 14, 3, "p", "metalloid", false, "1s2 2s2 2p6 3s2 3p2", [2, 8, 4], 4, "shares", false, 28.086, false],
-  [15, "P", "Phosphorus", 15, 3, "p", "nonmetal", false, "1s2 2s2 2p6 3s2 3p3", [2, 8, 5], 5, "gains", false, 30.974, false],
-  [16, "S", "Sulfur", 16, 3, "p", "nonmetal", false, "1s2 2s2 2p6 3s2 3p4", [2, 8, 6], 6, "gains", false, 32.066, false],
-  [17, "Cl", "Chlorine", 17, 3, "p", "halogen", false, "1s2 2s2 2p6 3s2 3p5", [2, 8, 7], 7, "gains", false, 35.453, false],
-  [18, "Ar", "Argon", 18, 3, "p", "noble", false, "1s2 2s2 2p6 3s2 3p6", [2, 8, 8], 8, "none", true, 39.948, false],
-  [19, "K", "Potassium", 1, 4, "s", "alkali", false, "1s2 2s2 2p6 3s2 3p6 4s1", [2, 8, 8, 1], 1, "loses", false, 39.098, false],
-  [20, "Ca", "Calcium", 2, 4, "s", "alkaline", false, "1s2 2s2 2p6 3s2 3p6 4s2", [2, 8, 8, 2], 2, "loses", false, 40.078, false],
-  [21, "Sc", "Scandium", 3, 4, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d1 4s2", [2, 8, 9, 2], 2, "loses", false, 44.956, false],
-  [22, "Ti", "Titanium", 4, 4, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d2 4s2", [2, 8, 10, 2], 2, "loses", false, 47.88, false],
-  [23, "V", "Vanadium", 5, 4, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d3 4s2", [2, 8, 11, 2], 2, "loses", false, 50.942, false],
-  [24, "Cr", "Chromium", 6, 4, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d5 4s1", [2, 8, 13, 1], 1, "loses", false, 51.996, false],
-  [25, "Mn", "Manganese", 7, 4, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d5 4s2", [2, 8, 13, 2], 2, "loses", false, 54.938, false],
-  [26, "Fe", "Iron", 8, 4, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d6 4s2", [2, 8, 14, 2], 2, "loses", false, 55.845, false],
-  [27, "Co", "Cobalt", 9, 4, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d7 4s2", [2, 8, 15, 2], 2, "loses", false, 58.933, false],
-  [28, "Ni", "Nickel", 10, 4, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d8 4s2", [2, 8, 16, 2], 2, "loses", false, 58.693, false],
-  [29, "Cu", "Copper", 11, 4, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s1", [2, 8, 18, 1], 1, "loses", false, 63.546, false],
-  [30, "Zn", "Zinc", 12, 4, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2", [2, 8, 18, 2], 2, "loses", false, 65.38, false],
-  [31, "Ga", "Gallium", 13, 4, "p", "post", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p1", [2, 8, 18, 3], 3, "loses", false, 69.723, false],
-  [32, "Ge", "Germanium", 14, 4, "p", "metalloid", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p2", [2, 8, 18, 4], 4, "shares", false, 72.631, false],
-  [33, "As", "Arsenic", 15, 4, "p", "metalloid", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p3", [2, 8, 18, 5], 5, "shares", false, 74.922, false],
-  [34, "Se", "Selenium", 16, 4, "p", "nonmetal", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p4", [2, 8, 18, 6], 6, "gains", false, 78.971, false],
-  [35, "Br", "Bromine", 17, 4, "p", "halogen", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p5", [2, 8, 18, 7], 7, "gains", false, 79.904, false],
-  [36, "Kr", "Krypton", 18, 4, "p", "noble", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6", [2, 8, 18, 8], 8, "none", true, 83.798, false],
-  [37, "Rb", "Rubidium", 1, 5, "s", "alkali", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 5s1", [2, 8, 18, 8, 1], 1, "loses", false, 85.468, false],
-  [38, "Sr", "Strontium", 2, 5, "s", "alkaline", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 5s2", [2, 8, 18, 8, 2], 2, "loses", false, 87.62, false],
-  [39, "Y", "Yttrium", 3, 5, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d1 5s2", [2, 8, 18, 9, 2], 2, "loses", false, 88.906, false],
-  [40, "Zr", "Zirconium", 4, 5, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d2 5s2", [2, 8, 18, 10, 2], 2, "loses", false, 91.224, false],
-  [41, "Nb", "Niobium", 5, 5, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d4 5s1", [2, 8, 18, 12, 1], 1, "loses", false, 92.906, false],
-  [42, "Mo", "Molybdenum", 6, 5, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d5 5s1", [2, 8, 18, 13, 1], 1, "loses", false, 95.95, false],
-  [43, "Tc", "Technetium", 7, 5, "d", "transition", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d5 5s2", [2, 8, 18, 13, 2], 2, "loses", false, 98.907, false],
-  [44, "Ru", "Ruthenium", 8, 5, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d7 5s1", [2, 8, 18, 15, 1], 1, "loses", false, 101.07, false],
-  [45, "Rh", "Rhodium", 9, 5, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d8 5s1", [2, 8, 18, 16, 1], 1, "loses", false, 102.906, false],
-  [46, "Pd", "Palladium", 10, 5, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10", [2, 8, 18, 18], 18, "loses", false, 106.42, false],
-  [47, "Ag", "Silver", 11, 5, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 5s1", [2, 8, 18, 18, 1], 1, "loses", false, 107.868, false],
-  [48, "Cd", "Cadmium", 12, 5, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 5s2", [2, 8, 18, 18, 2], 2, "loses", false, 112.414, false],
-  [49, "In", "Indium", 13, 5, "p", "post", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 5s2 5p1", [2, 8, 18, 18, 3], 3, "loses", false, 114.818, false],
-  [50, "Sn", "Tin", 14, 5, "p", "post", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 5s2 5p2", [2, 8, 18, 18, 4], 4, "loses", false, 118.711, false],
-  [51, "Sb", "Antimony", 15, 5, "p", "metalloid", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 5s2 5p3", [2, 8, 18, 18, 5], 5, "shares", false, 121.76, false],
-  [52, "Te", "Tellurium", 16, 5, "p", "metalloid", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 5s2 5p4", [2, 8, 18, 18, 6], 6, "shares", false, 127.6, false],
-  [53, "I", "Iodine", 17, 5, "p", "halogen", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 5s2 5p5", [2, 8, 18, 18, 7], 7, "gains", false, 126.904, false],
-  [54, "Xe", "Xenon", 18, 5, "p", "noble", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 5s2 5p6", [2, 8, 18, 18, 8], 8, "none", true, 131.294, false],
-  [55, "Cs", "Caesium", 1, 6, "s", "alkali", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 5s2 5p6 6s1", [2, 8, 18, 18, 8, 1], 1, "loses", false, 132.905, false],
-  [56, "Ba", "Barium", 2, 6, "s", "alkaline", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 5s2 5p6 6s2", [2, 8, 18, 18, 8, 2], 2, "loses", false, 137.328, false],
-  [57, "La", "Lanthanum", 3, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f1 5s2 5p6 5d1 6s2", [2, 8, 18, 19, 9, 2], 2, "loses", false, 138.905, false],
-  [58, "Ce", "Cerium", 4, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f1 5s2 5p6 5d1 6s2", [2, 8, 18, 19, 9, 2], 2, "loses", false, 140.116, false],
-  [59, "Pr", "Praseodymium", 5, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f3 5s2 5p6 6s2", [2, 8, 18, 21, 8, 2], 2, "loses", false, 140.908, false],
-  [60, "Nd", "Neodymium", 6, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f4 5s2 5p6 6s2", [2, 8, 18, 22, 8, 2], 2, "loses", false, 144.243, false],
-  [61, "Pm", "Promethium", 7, 6, "f", "lanthanide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f5 5s2 5p6 6s2", [2, 8, 18, 23, 8, 2], 2, "loses", false, 144.913, false],
-  [62, "Sm", "Samarium", 8, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f6 5s2 5p6 6s2", [2, 8, 18, 24, 8, 2], 2, "loses", false, 150.36, false],
-  [63, "Eu", "Europium", 9, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f7 5s2 5p6 6s2", [2, 8, 18, 25, 8, 2], 2, "loses", false, 151.964, false],
-  [64, "Gd", "Gadolinium", 10, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f7 5s2 5p6 5d1 6s2", [2, 8, 18, 25, 9, 2], 2, "loses", false, 157.25, false],
-  [65, "Tb", "Terbium", 11, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f9 5s2 5p6 6s2", [2, 8, 18, 27, 8, 2], 2, "loses", false, 158.925, false],
-  [66, "Dy", "Dysprosium", 12, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f10 5s2 5p6 6s2", [2, 8, 18, 28, 8, 2], 2, "loses", false, 162.5, false],
-  [67, "Ho", "Holmium", 13, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f11 5s2 5p6 6s2", [2, 8, 18, 29, 8, 2], 2, "loses", false, 164.93, false],
-  [68, "Er", "Erbium", 14, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f12 5s2 5p6 6s2", [2, 8, 18, 30, 8, 2], 2, "loses", false, 167.259, false],
-  [69, "Tm", "Thulium", 15, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f13 5s2 5p6 6s2", [2, 8, 18, 31, 8, 2], 2, "loses", false, 168.934, false],
-  [70, "Yb", "Ytterbium", 16, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 6s2", [2, 8, 18, 32, 8, 2], 2, "loses", false, 173.055, false],
-  [71, "Lu", "Lutetium", 17, 6, "f", "lanthanide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d1 6s2", [2, 8, 18, 32, 9, 2], 2, "loses", false, 174.967, false],
-  [72, "Hf", "Hafnium", 4, 6, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d2 6s2", [2, 8, 18, 32, 10, 2], 2, "loses", false, 178.49, false],
-  [73, "Ta", "Tantalum", 5, 6, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d3 6s2", [2, 8, 18, 32, 11, 2], 2, "loses", false, 180.948, false],
-  [74, "W", "Tungsten", 6, 6, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d4 6s2", [2, 8, 18, 32, 12, 2], 2, "loses", false, 183.85, false],
-  [75, "Re", "Rhenium", 7, 6, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d5 6s2", [2, 8, 18, 32, 13, 2], 2, "loses", false, 186.207, false],
-  [76, "Os", "Osmium", 8, 6, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d6 6s2", [2, 8, 18, 32, 14, 2], 2, "loses", false, 190.23, false],
-  [77, "Ir", "Iridium", 9, 6, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d7 6s2", [2, 8, 18, 32, 15, 2], 2, "loses", false, 192.22, false],
-  [78, "Pt", "Platinum", 10, 6, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d9 6s1", [2, 8, 18, 32, 17, 1], 1, "loses", false, 195.08, false],
-  [79, "Au", "Gold", 11, 6, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 6s1", [2, 8, 18, 32, 18, 1], 1, "loses", false, 196.967, false],
-  [80, "Hg", "Mercury", 12, 6, "d", "transition", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 6s2", [2, 8, 18, 32, 18, 2], 2, "loses", false, 200.59, false],
-  [81, "Tl", "Thallium", 13, 6, "p", "post", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 6s2 6p1", [2, 8, 18, 32, 18, 3], 3, "loses", false, 204.383, false],
-  [82, "Pb", "Lead", 14, 6, "p", "post", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 6s2 6p2", [2, 8, 18, 32, 18, 4], 4, "loses", false, 207.2, false],
-  [83, "Bi", "Bismuth", 15, 6, "p", "post", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 6s2 6p3", [2, 8, 18, 32, 18, 5], 5, "loses", false, 208.98, false],
-  [84, "Po", "Polonium", 16, 6, "p", "post", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 6s2 6p4", [2, 8, 18, 32, 18, 6], 6, "loses", false, 208.982, true],
-  [85, "At", "Astatine", 17, 6, "p", "halogen", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 6s2 6p5", [2, 8, 18, 32, 18, 7], 7, "gains", false, 209.987, true],
-  [86, "Rn", "Radon", 18, 6, "p", "noble", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 6s2 6p6", [2, 8, 18, 32, 18, 8], 8, "none", true, 222.018, false],
-  [87, "Fr", "Francium", 1, 7, "s", "alkali", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 6s2 6p6 7s1", [2, 8, 18, 32, 18, 8, 1], 1, "loses", false, 223.02, false],
-  [88, "Ra", "Radium", 2, 7, "s", "alkaline", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 6s2 6p6 7s2", [2, 8, 18, 32, 18, 8, 2], 2, "loses", false, 226.025, false],
-  [89, "Ac", "Actinium", 3, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f1 6s2 6p6 6d1 7s2", [2, 8, 18, 32, 19, 9, 2], 2, "loses", false, 227.028, false],
-  [90, "Th", "Thorium", 4, 7, "f", "actinide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f2 6s2 6p6 6d2 7s2", [2, 8, 18, 32, 20, 10, 2], 2, "loses", false, 232.038, false],
-  [91, "Pa", "Protactinium", 5, 7, "f", "actinide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f2 6s2 6p6 6d1 7s2", [2, 8, 18, 32, 20, 9, 2], 2, "loses", false, 231.036, false],
-  [92, "U", "Uranium", 6, 7, "f", "actinide", false, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f3 6s2 6p6 6d1 7s2", [2, 8, 18, 32, 21, 9, 2], 2, "loses", false, 238.029, false],
-  [93, "Np", "Neptunium", 7, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f4 6s2 6p6 6d1 7s2", [2, 8, 18, 32, 22, 9, 2], 2, "loses", false, 237.048, false],
-  [94, "Pu", "Plutonium", 8, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f6 6s2 6p6 7s2", [2, 8, 18, 32, 24, 8, 2], 2, "loses", false, 244.064, false],
-  [95, "Am", "Americium", 9, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f7 6s2 6p6 7s2", [2, 8, 18, 32, 25, 8, 2], 2, "loses", false, 243.061, false],
-  [96, "Cm", "Curium", 10, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f7 6s2 6p6 6d1 7s2", [2, 8, 18, 32, 25, 9, 2], 2, "loses", false, 247.07, false],
-  [97, "Bk", "Berkelium", 11, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f9 6s2 6p6 7s2", [2, 8, 18, 32, 27, 8, 2], 2, "loses", false, 247.07, false],
-  [98, "Cf", "Californium", 12, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f10 6s2 6p6 7s2", [2, 8, 18, 32, 28, 8, 2], 2, "loses", false, 251.08, false],
-  [99, "Es", "Einsteinium", 13, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f11 6s2 6p6 7s2", [2, 8, 18, 32, 29, 8, 2], 2, "loses", false, 254, true],
-  [100, "Fm", "Fermium", 14, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f12 6s2 6p6 7s2", [2, 8, 18, 32, 30, 8, 2], 2, "loses", false, 257.095, false],
-  [101, "Md", "Mendelevium", 15, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f13 6s2 6p6 7s2", [2, 8, 18, 32, 31, 8, 2], 2, "loses", false, 258.1, false],
-  [102, "No", "Nobelium", 16, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 7s2", [2, 8, 18, 32, 32, 8, 2], 2, "loses", false, 259.101, false],
-  [103, "Lr", "Lawrencium", 17, 7, "f", "actinide", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 7s2", [2, 8, 18, 32, 32, 8, 2], 2, "loses", false, 262, true],
-  [104, "Rf", "Rutherfordium", 4, 7, "d", "transition", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d2 7s2", [2, 8, 18, 32, 32, 10, 2], 2, "loses", false, 261, true],
-  [105, "Db", "Dubnium", 5, 7, "d", "transition", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d3 7s2", [2, 8, 18, 32, 32, 11, 2], 2, "loses", false, 262, true],
-  [106, "Sg", "Seaborgium", 6, 7, "d", "transition", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d4 7s2", [2, 8, 18, 32, 32, 12, 2], 2, "loses", false, 266, true],
-  [107, "Bh", "Bohrium", 7, 7, "d", "transition", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d5 7s2", [2, 8, 18, 32, 32, 13, 2], 2, "loses", false, 264, true],
-  [108, "Hs", "Hassium", 8, 7, "d", "transition", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d6 7s2", [2, 8, 18, 32, 32, 14, 2], 2, "loses", false, 269, true],
-  [109, "Mt", "Meitnerium", 9, 7, "d", "transition", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d7 7s2", [2, 8, 18, 32, 32, 15, 2], 2, "loses", false, 278, true],
-  [110, "Ds", "Darmstadtium", 10, 7, "d", "transition", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d8 7s2", [2, 8, 18, 32, 32, 16, 2], 2, "loses", false, 281, true],
-  [111, "Rg", "Roentgenium", 11, 7, "d", "transition", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d9 7s2", [2, 8, 18, 32, 32, 17, 2], 2, "loses", false, 280, true],
-  [112, "Cn", "Copernicium", 12, 7, "d", "transition", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d10 7s2", [2, 8, 18, 32, 32, 18, 2], 2, "loses", false, 285, true],
-  [113, "Nh", "Nihonium", 13, 7, "p", "post", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d10 7s2 7p1", [2, 8, 18, 32, 32, 18, 3], 3, "loses", false, 286, true],
-  [114, "Fl", "Flerovium", 14, 7, "p", "post", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d10 7s2 7p2", [2, 8, 18, 32, 32, 18, 4], 4, "loses", false, 289, true],
-  [115, "Mc", "Moscovium", 15, 7, "p", "post", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d10 7s2 7p3", [2, 8, 18, 32, 32, 18, 5], 5, "loses", false, 289, true],
-  [116, "Lv", "Livermorium", 16, 7, "p", "post", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d10 7s2 7p4", [2, 8, 18, 32, 32, 18, 6], 6, "loses", false, 293, true],
-  [117, "Ts", "Tennessine", 17, 7, "p", "halogen", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d10 7s2 7p5", [2, 8, 18, 32, 32, 18, 7], 7, "gains", false, 294, true],
-  [118, "Og", "Oganesson", 18, 7, "p", "noble", true, "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 4f14 5s2 5p6 5d10 5f14 6s2 6p6 6d10 7s2 7p6", [2, 8, 18, 32, 32, 18, 8], 8, "none", true, 294, true]
-];
-var ELEMENTS = ELEMENT_ROWS.map(([
-  number,
-  symbol,
-  name,
-  group,
-  period,
-  block,
-  family,
-  synthetic,
-  configuration,
-  shells,
-  valence,
-  tendency,
-  fullShell,
-  mass,
-  isotopeMass
-]) => ({
-  number,
-  symbol,
-  name,
-  group,
-  period,
-  block,
-  family,
-  synthetic,
-  configuration,
-  shells,
-  valence,
-  tendency,
-  full_shell: fullShell,
-  mass,
-  isotope_mass: isotopeMass
-}));
-var findElement = (test) => ELEMENTS.find(test) || null;
-var lookup = (key, value) => {
-  if (typeof value === "string") {
-    const wanted = value.trim().toLowerCase();
-    return findElement((e) => String(e[key]).toLowerCase() === wanted);
-  }
-  return findElement((e) => e[key] === value);
-};
-var field = (symbol, key) => {
-  const e = lookup("symbol", symbol);
-  return e ? e[key] : null;
-};
-var MOLECULE_ROWS = [
-  ["Water", "H2O", [["H", 2], ["O", 1]], "covalent", "bent", true, "the solvent of life"],
-  ["Carbon dioxide", "CO2", [["C", 1], ["O", 2]], "covalent", "linear", false, "what burning and breathing produce"],
-  ["Methane", "CH4", [["C", 1], ["H", 4]], "covalent", "tetrahedral", false, "natural gas"],
-  ["Ammonia", "NH3", [["N", 1], ["H", 3]], "covalent", "trigonal pyramidal", true, "fertiliser, cleaning"],
-  ["Oxygen", "O2", [["O", 2]], "covalent", "linear", false, "what we breathe"],
-  ["Nitrogen", "N2", [["N", 2]], "covalent", "linear", false, "78% of the air"],
-  ["Hydrogen", "H2", [["H", 2]], "covalent", "linear", false, "the lightest gas"],
-  ["Hydrogen chloride", "HCl", [["H", 1], ["Cl", 1]], "covalent", "linear", true, "an acid in water"],
-  ["Sodium chloride", "NaCl", [["Na", 1], ["Cl", 1]], "ionic", "lattice", false, "table salt"],
-  ["Sodium hydroxide", "NaOH", [["Na", 1], ["O", 1], ["H", 1]], "ionic", "lattice", false, "caustic soda"],
-  ["Glucose", "C6H12O6", [["C", 6], ["H", 12], ["O", 6]], "covalent", "ring", true, "sugar, and fuel for cells"],
-  ["Ethanol", "C2H6O", [["C", 2], ["H", 6], ["O", 1]], "covalent", "chain", true, "alcohol"],
-  ["Acetic acid", "C2H4O2", [["C", 2], ["H", 4], ["O", 2]], "covalent", "chain", true, "vinegar"],
-  ["Sulfuric acid", "H2SO4", [["H", 2], ["S", 1], ["O", 4]], "covalent", "tetrahedral", true, "the most made industrial chemical"],
-  ["Nitric acid", "HNO3", [["H", 1], ["N", 1], ["O", 3]], "covalent", "trigonal planar", true, "fertiliser and explosives"],
-  ["Phosphoric acid", "H3PO4", [["H", 3], ["P", 1], ["O", 4]], "covalent", "tetrahedral", true, "soft drinks and fertiliser"],
-  ["Ozone", "O3", [["O", 3]], "covalent", "bent", true, "the ozone layer"],
-  ["Carbon monoxide", "CO", [["C", 1], ["O", 1]], "covalent", "linear", true, "a poison from incomplete burning"],
-  ["Sulfur dioxide", "SO2", [["S", 1], ["O", 2]], "covalent", "bent", true, "acid rain"],
-  ["Nitrogen dioxide", "NO2", [["N", 1], ["O", 2]], "covalent", "bent", true, "smog, brown gas"],
-  ["Hydrogen peroxide", "H2O2", [["H", 2], ["O", 2]], "covalent", "bent", true, "bleach, disinfectant"],
-  ["Hydrogen sulfide", "H2S", [["H", 2], ["S", 1]], "covalent", "bent", true, "the smell of rotten eggs"],
-  ["Calcium carbonate", "CaCO3", [["Ca", 1], ["C", 1], ["O", 3]], "ionic", "lattice", false, "chalk, limestone, shells"],
-  ["Sodium bicarbonate", "NaHCO3", [["Na", 1], ["H", 1], ["C", 1], ["O", 3]], "ionic", "lattice", false, "baking soda"],
-  ["Ammonium chloride", "NH4Cl", [["N", 1], ["H", 4], ["Cl", 1]], "ionic", "lattice", false, "sal ammoniac"],
-  ["Magnesium oxide", "MgO", [["Mg", 1], ["O", 1]], "ionic", "lattice", false, "refractory white powder"],
-  ["Iron oxide", "Fe2O3", [["Fe", 2], ["O", 3]], "ionic", "lattice", false, "rust"],
-  ["Copper sulfate", "CuSO4", [["Cu", 1], ["S", 1], ["O", 4]], "ionic", "lattice", false, "blue crystals"],
-  ["Potassium permanganate", "KMnO4", [["K", 1], ["Mn", 1], ["O", 4]], "ionic", "lattice", false, "a purple oxidiser"],
-  ["Benzene", "C6H6", [["C", 6], ["H", 6]], "covalent", "ring", false, "the simplest aromatic ring"],
-  ["Ethane", "C2H6", [["C", 2], ["H", 6]], "covalent", "chain", false, "a fuel gas"],
-  ["Ethene", "C2H4", [["C", 2], ["H", 4]], "covalent", "planar", false, "makes plastic"],
-  ["Ethyne", "C2H2", [["C", 2], ["H", 2]], "covalent", "linear", false, "welding gas"],
-  ["Propane", "C3H8", [["C", 3], ["H", 8]], "covalent", "chain", false, "bottled gas"],
-  ["Formaldehyde", "CH2O", [["C", 1], ["H", 2], ["O", 1]], "covalent", "trigonal planar", true, "preservative, resin"],
-  ["Urea", "CH4N2O", [["C", 1], ["H", 4], ["N", 2], ["O", 1]], "covalent", "planar", true, "fertiliser, urine"]
-];
-var MOLECULES = MOLECULE_ROWS.map(([name, formula, parts, bond, shape2, polar, note]) => ({
-  name,
-  formula,
-  parts: parts.map(([symbol, count]) => ({ symbol, count })),
-  bond,
-  shape: shape2,
-  polar,
-  note
-}));
-var moleculeBy = (key, value) => {
-  const wanted = String(value).trim().toLowerCase();
-  return MOLECULES.find((m) => String(m[key]).toLowerCase() === wanted) || null;
-};
-var REACTION_ROWS = [
-  ["Methane burning", "CH4 + 2O2 -> CO2 + 2H2O", "combustion", "a blue flame, and the gas we cook with"],
-  ["Hydrogen burning", "2H2 + O2 -> 2H2O", "combustion", "the cleanest fuel there is"],
-  ["Carbon burning", "C + O2 -> CO2", "combustion", "coal, charcoal, soot"],
-  ["Propane burning", "C3H8 + 5O2 -> 3CO2 + 4H2O", "combustion", "bottled gas"],
-  ["Ethanol burning", "C2H6O + 3O2 -> 2CO2 + 3H2O", "combustion", "fuel and drink"],
-  ["Photosynthesis", "6CO2 + 6H2O -> C6H12O6 + 6O2", "synthesis", "light turns air and water into sugar"],
-  ["Respiration", "C6H12O6 + 6O2 -> 6CO2 + 6H2O", "oxidation", "the reverse of photosynthesis"],
-  ["Acid and base", "HCl + NaOH -> NaCl + H2O", "neutralisation", "salt and water from an acid and a base"],
-  ["Ammonia from nitrogen", "N2 + 3H2 -> 2NH3", "synthesis", "the Haber process, feeding the world"],
-  ["Rusting", "4Fe + 3O2 -> 2Fe2O3", "oxidation", "iron turning to rust"],
-  ["Limestone burning", "CaCO3 -> CaO + CO2", "decomposition", "making cement"],
-  ["Quicklime and water", "CaO + H2O -> Ca(OH)2", "combination", "slaking lime, and it gets hot"],
-  ["Hydrogen peroxide breaking down", "2H2O2 -> 2H2O + O2", "decomposition", "fizzing in a cut"],
-  ["Baking soda and vinegar", "NaHCO3 + C2H4O2 -> C2H3NaO2 + H2O + CO2", "neutralisation", "what makes a cake rise"],
-  ["Zinc and acid", "Zn + 2HCl -> ZnCl2 + H2", "displacement", "a metal pushing hydrogen out"],
-  ["Iron and copper sulfate", "Fe + CuSO4 -> FeSO4 + Cu", "displacement", "copper plating out of blue solution"],
-  ["Sodium and water", "2Na + 2H2O -> 2NaOH + H2", "displacement", "violent, and the hydrogen catches fire"],
-  ["Silver tarnishing", "2Ag + H2S -> Ag2S + H2", "oxidation", "why silver goes black"],
-  ["Ozone forming and breaking", "3O2 -> 2O3", "combination", "the ozone layer, made and unmade by light"],
-  ["Nitrogen and oxygen in a flame", "N2 + O2 -> 2NO", "combination", "why engines make smog"]
-];
-var REACTIONS = REACTION_ROWS.map(([name, equation, type, note]) => ({ name, equation, type, note }));
-var formulaParts = (formula) => {
-  const parts = [];
-  const text = String(formula).trim();
-  let i = 0;
-  while (i < text.length) {
-    if (!/[A-Za-z]/.test(text[i])) {
-      i += 1;
-      continue;
-    }
-    const start = i;
-    i += 1;
-    while (i < text.length && /[a-z]/.test(text[i])) i += 1;
-    const symbol = text.slice(start, i);
-    let digits = "";
-    while (i < text.length && /[0-9]/.test(text[i])) {
-      digits += text[i];
-      i += 1;
-    }
-    parts.push({ symbol, count: digits ? Number(digits) : 1 });
-  }
-  return parts;
-};
-var sideCounts = (side) => {
-  const counts = {};
-  side.split("+").forEach((raw) => {
-    const term = raw.trim();
-    if (!term) return;
-    let digits = "";
-    let i = 0;
-    while (i < term.length && /[0-9]/.test(term[i])) {
-      digits += term[i];
-      i += 1;
-    }
-    const factor = digits ? Number(digits) : 1;
-    formulaParts(term.slice(i)).forEach((p) => {
-      counts[p.symbol] = (counts[p.symbol] || 0) + p.count * factor;
-    });
-  });
-  return counts;
-};
-var isBalanced = (equation) => {
-  const text = String(equation);
-  if (!text.includes("->")) return false;
-  const [left, right2] = text.split("->");
-  const a = sideCounts(left);
-  const b = sideCounts(right2);
-  const keys = /* @__PURE__ */ new Set([...Object.keys(a), ...Object.keys(b)]);
-  return [...keys].every((k) => (a[k] || 0) === (b[k] || 0));
-};
-var ATOMS_MODULE = {
-  count: fn("atoms.count", () => ELEMENTS.length),
-  all: fn("atoms.all", () => ELEMENTS.map((e) => ({ ...e }))),
-  byNumber: fn("atoms.byNumber", (n) => lookup("number", n)),
-  bySymbol: fn("atoms.bySymbol", (s) => lookup("symbol", s)),
-  byName: fn("atoms.byName", (n) => lookup("name", n)),
-  inFamily: fn("atoms.inFamily", (name) => {
-    const wanted = String(name).trim().toLowerCase();
-    return ELEMENTS.filter((e) => e.family === wanted);
-  }),
-  inGroup: fn("atoms.inGroup", (g) => ELEMENTS.filter((e) => e.group === g)),
-  inPeriod: fn("atoms.inPeriod", (p) => ELEMENTS.filter((e) => e.period === p)),
-  nobles: fn("atoms.nobles", () => ELEMENTS.filter((e) => e.full_shell)),
-  molecules: fn("atoms.molecules", () => MOLECULES.map((m) => ({ ...m }))),
-  moleculeCount: fn("atoms.moleculeCount", () => MOLECULES.length),
-  molecule: fn("atoms.molecule", (f) => moleculeBy("formula", f)),
-  moleculeNamed: fn("atoms.moleculeNamed", (n) => moleculeBy("name", n)),
-  reactions: fn("atoms.reactions", () => REACTIONS.map((r) => ({ ...r }))),
-  reactionCount: fn("atoms.reactionCount", () => REACTIONS.length),
-  reaction: fn("atoms.reaction", (name) => {
-    const wanted = String(name).trim().toLowerCase();
-    return REACTIONS.find((r) => r.name.toLowerCase() === wanted) || null;
-  }),
-  formulaParts: fn("atoms.formulaParts", formulaParts),
-  formulaCount: fn("atoms.formulaCount", (f, s) => formulaParts(f).filter((p) => p.symbol.toLowerCase() === String(s).toLowerCase()).reduce((total, p) => total + p.count, 0)),
-  atomCount: fn("atoms.atomCount", (f) => formulaParts(f).reduce((total, p) => total + p.count, 0)),
-  isBalanced: fn("atoms.isBalanced", isBalanced),
-  mass: fn("atoms.mass", (s) => {
-    const e = lookup("symbol", s);
-    return e ? e.mass : null;
-  }),
-  molarMass: fn("atoms.molarMass", (formula) => {
-    const bySymbol = new Map(ELEMENTS.map((e) => [e.symbol, e.mass]));
-    return formulaParts(formula).reduce((total, p) => total + (bySymbol.get(p.symbol) || 0) * p.count, 0);
-  }),
-  moleculesWith: fn("atoms.moleculesWith", (symbol) => MOLECULES.filter((m) => m.parts.some(
-    (p) => p.symbol.toLowerCase() === String(symbol).toLowerCase()
-  ))),
-  moleculeDetails: fn("atoms.moleculeDetails", (formula) => {
-    const m = moleculeBy("formula", formula);
-    if (!m) return "no molecule with formula " + String(formula);
-    return [
-      m.name + " (" + m.formula + ")",
-      "made of: " + m.parts.map((p) => p.symbol + p.count).join(" + "),
-      "bond: " + m.bond + ", shape: " + m.shape,
-      "polar: " + (m.polar ? "yes" : "no"),
-      "note: " + m.note
-    ].join(String.fromCharCode(10));
-  }),
-  configuration: fn("atoms.configuration", (s) => field(s, "configuration")),
-  shells: fn("atoms.shells", (s) => field(s, "shells")),
-  valence: fn("atoms.valence", (s) => field(s, "valence")),
-  tendency: fn("atoms.tendency", (s) => field(s, "tendency")),
-  details: fn("atoms.details", (symbol) => {
-    const e = lookup("symbol", symbol);
-    if (!e) return "no element with symbol " + String(symbol);
-    return [
-      e.name + " (" + e.symbol + ")",
-      "number: " + e.number,
-      "group: " + e.group + ", period: " + e.period + ", block: " + e.block,
-      "family: " + e.family + ", synthetic: " + (e.synthetic ? "yes" : "no"),
-      "configuration: " + e.configuration,
-      "shells: " + e.shells.join(" ") + "  (valence " + e.valence + ")",
-      "electrons: " + e.tendency + ", full shell: " + (e.full_shell ? "yes" : "no"),
-      "mass: " + e.mass + (e.isotope_mass ? " (mass number of the most stable isotope)" : "")
-    ].join(String.fromCharCode(10));
-  })
-};
+// ../lib/omlang/Interpreter.js
+init_Values();
 
-// ../lib/omlang/quanta.js
-var fn2 = (name, call) => ({ [BUILTIN]: true, name, fn: call });
-var gcd = (a, b) => {
-  let x = Math.abs(Math.trunc(a));
-  let y = Math.abs(Math.trunc(b));
-  while (y) {
-    const t = y;
-    y = x % y;
-    x = t;
-  }
-  return x;
-};
-var factorial = (n) => {
-  const limit = Math.trunc(n);
-  if (limit < 0) return 0;
-  let total = 1;
-  for (let i = 2; i <= limit; i += 1) total *= i;
-  return total;
-};
-var fibonacci = (n) => {
-  const limit = Math.max(0, Math.trunc(n));
-  let a = 0;
-  let b = 1;
-  for (let i = 0; i < limit; i += 1) {
-    const next = a + b;
-    a = b;
-    b = next;
-  }
-  return a;
-};
-var isPrime = (n) => {
-  const value = Math.trunc(n);
-  if (value < 2) return false;
-  if (value % 2 === 0) return value === 2;
-  for (let i = 3; i * i <= value; i += 2) {
-    if (value % i === 0) return false;
-  }
-  return true;
-};
-var mean = (values) => values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0;
-var median = (values) => {
-  if (!values.length) return 0;
-  const ordered = [...values].sort((a, b) => a - b);
-  const middle = Math.floor(ordered.length / 2);
-  if (ordered.length % 2) return ordered[middle];
-  return (ordered[middle - 1] + ordered[middle]) / 2;
-};
-var mode = (values) => {
-  if (!values.length) return null;
-  const counts = /* @__PURE__ */ new Map();
-  values.forEach((v) => counts.set(v, (counts.get(v) || 0) + 1));
-  let best = 0;
-  counts.forEach((count) => {
-    if (count > best) best = count;
-  });
-  for (const v of values) {
-    if (counts.get(v) === best) return v;
-  }
-  return null;
-};
-var variance = (values) => {
-  if (values.length < 2) return 0;
-  const average = mean(values);
-  return values.reduce((total, v) => total + (v - average) ** 2, 0) / values.length;
-};
-var QUANTA = {
-  c: 299792458,
-  G: 66743e-15,
-  h: 662607015e-42,
-  hbar: 1054571817e-43,
-  e: 1602176634e-28,
-  k: 1380649e-29,
-  NA: 602214076e15,
-  g: 9.80665,
-  atm: 101325,
-  ke: 89875517923e-1,
-  kinetic: fn2("quanta.kinetic", (m, v) => 0.5 * m * v * v),
-  potential: fn2("quanta.potential", (m, h) => m * 9.80665 * h),
-  force: fn2("quanta.force", (m, a) => m * a),
-  weight: fn2("quanta.weight", (m) => m * 9.80665),
-  work: fn2("quanta.work", (f, d) => f * d),
-  power: fn2("quanta.power", (w, t) => t ? w / t : 0),
-  density: fn2("quanta.density", (m, v) => v ? m / v : 0),
-  pressure: fn2("quanta.pressure", (f, a) => a ? f / a : 0),
-  ohm: fn2("quanta.ohm", (v, r) => r ? v / r : 0),
-  voltage: fn2("quanta.voltage", (i, r) => i * r),
-  wave: fn2("quanta.wave", (f, wavelength) => f * wavelength),
-  photon: fn2("quanta.photon", (f) => 662607015e-42 * f),
-  gravity: fn2("quanta.gravity", (m1, m2, r) => r ? 66743e-15 * m1 * m2 / (r * r) : 0),
-  escape: fn2("quanta.escape", (m, r) => r ? Math.sqrt(2 * 66743e-15 * m / r) : 0),
-  celsius: fn2("quanta.celsius", (k) => k - 273.15),
-  kelvin: fn2("quanta.kelvin", (c) => c + 273.15)
-};
-var TALLY = {
-  gcd: fn2("tally.gcd", gcd),
-  lcm: fn2("tally.lcm", (a, b) => a === 0 || b === 0 ? 0 : Math.abs(Math.trunc(a) * Math.trunc(b)) / gcd(a, b)),
-  factorial: fn2("tally.factorial", factorial),
-  fibonacci: fn2("tally.fibonacci", fibonacci),
-  isPrime: fn2("tally.isPrime", isPrime),
-  primes: fn2("tally.primes", (limit) => {
-    const out = [];
-    for (let n = 2; n <= Math.trunc(limit); n += 1) if (isPrime(n)) out.push(n);
-    return out;
-  }),
-  mean: fn2("tally.mean", mean),
-  median: fn2("tally.median", median),
-  mode: fn2("tally.mode", mode),
-  variance: fn2("tally.variance", variance),
-  stddev: fn2("tally.stddev", (values) => Math.sqrt(variance(values))),
-  choose: fn2("tally.choose", (n, k) => {
-    if (k < 0 || k > n) return 0;
-    return factorial(n) / (factorial(k) * factorial(n - k));
-  }),
-  permute: fn2("tally.permute", (n, k) => {
-    if (k < 0 || k > n) return 0;
-    let total = 1;
-    for (let i = 0; i < k; i += 1) total *= n - i;
-    return total;
-  }),
-  clamp: fn2("tally.clamp", (n, low, high) => n < low ? low : n > high ? high : n),
-  lerp: fn2("tally.lerp", (a, b, t) => a + (b - a) * t)
-};
-
-// ../lib/omlang/heritage.js
-var fn3 = (name, call) => ({ [BUILTIN]: true, name, fn: call });
-var TEXTS = [
-  [
-    "Rigveda",
-    "veda",
-    "Vedic Sanskrit",
-    "c. 1500-1200 BCE",
-    "10 mandalas, 1028 hymns",
-    "the oldest of the four Vedas, hymns to the gods"
-  ],
-  [
-    "Samaveda",
-    "veda",
-    "Vedic Sanskrit",
-    "c. 1200-1000 BCE",
-    "two parts, melodies",
-    "the Veda of song, the root of Indian music"
-  ],
-  [
-    "Yajurveda",
-    "veda",
-    "Vedic Sanskrit",
-    "c. 1200-900 BCE",
-    "prose and verse formulas",
-    "the Veda of ritual formulas"
-  ],
-  [
-    "Atharvaveda",
-    "veda",
-    "Vedic Sanskrit",
-    "c. 1200-900 BCE",
-    "20 books, ~730 hymns",
-    "the Veda of everyday life: healing, charms, kingship"
-  ],
-  [
-    "Upanishads",
-    "philosophy",
-    "Sanskrit",
-    "c. 800-200 BCE",
-    "13 principal texts",
-    "the closing part of the Vedas, on the self and the absolute"
-  ],
-  [
-    "Mahabharata",
-    "epic",
-    "Sanskrit",
-    "c. 400 BCE-400 CE",
-    "18 parvas, ~100,000 verses",
-    "the longest epic ever composed, and the source of the Gita"
-  ],
-  [
-    "Bhagavad Gita",
-    "epic",
-    "Sanskrit",
-    "c. 200 BCE-200 CE",
-    "18 chapters, 700 verses",
-    "Krishna's counsel to Arjuna, inside the Mahabharata"
-  ],
-  [
-    "Ramayana",
-    "epic",
-    "Sanskrit",
-    "c. 500-100 BCE",
-    "7 kandas, ~24,000 verses",
-    "attributed to Valmiki, the story of Rama"
-  ],
-  [
-    "Arthashastra",
-    "treatise",
-    "Sanskrit",
-    "c. 4th century BCE",
-    "15 books",
-    "Kautilya on statecraft, economy and war"
-  ],
-  [
-    "Natyashastra",
-    "treatise",
-    "Sanskrit",
-    "c. 200 BCE-200 CE",
-    "36 chapters",
-    "Bharata on drama, dance and music"
-  ],
-  [
-    "Charaka Samhita",
-    "medicine",
-    "Sanskrit",
-    "c. 100 CE",
-    "8 sections",
-    "the founding text of Ayurveda on the body and its treatment"
-  ],
-  [
-    "Sushruta Samhita",
-    "medicine",
-    "Sanskrit",
-    "c. 600 BCE-100 CE",
-    "6 sections",
-    "surgery, instruments and reconstruction"
-  ],
-  [
-    "Panchatantra",
-    "fable",
-    "Sanskrit",
-    "c. 300 BCE-300 CE",
-    "5 books",
-    "Vishnu Sharma's animal fables, translated across the world"
-  ],
-  [
-    "Abhijnanashakuntalam",
-    "drama",
-    "Sanskrit",
-    "c. 5th century CE",
-    "7 acts",
-    "Kalidasa's play, among the first Indian works translated into English"
-  ],
-  [
-    "Aryabhatiya",
-    "mathematics",
-    "Sanskrit",
-    "499 CE",
-    "4 chapters, 121 verses",
-    "Aryabhata on numbers, planets and the earth's rotation"
-  ],
-  [
-    "Brahmasphutasiddhanta",
-    "mathematics",
-    "Sanskrit",
-    "628 CE",
-    "25 chapters",
-    "Brahmagupta, where zero becomes a number with rules"
-  ],
-  [
-    "Lilavati",
-    "mathematics",
-    "Sanskrit",
-    "1150 CE",
-    "13 chapters",
-    "Bhaskara II's arithmetic, taught through verse problems"
-  ],
-  [
-    "Sangam literature",
-    "poetry",
-    "Tamil",
-    "c. 300 BCE-300 CE",
-    "eight anthologies",
-    "the earliest Tamil poems, on love and war"
-  ],
-  [
-    "Tolkappiyam",
-    "grammar",
-    "Tamil",
-    "c. 300 BCE-200 CE",
-    "3 books",
-    "the oldest surviving Tamil grammar"
-  ]
-];
-var PERIODS = [
-  [
-    "Indus Valley Civilisation",
-    "c. 3300-1300 BCE",
-    "north-west",
-    "planned cities, drains, seals and a script still unread"
-  ],
-  ["Vedic period", "c. 1500-500 BCE", "north", "the Vedas composed, iron in use, kingdoms forming"],
-  [
-    "Mahajanapadas",
-    "c. 600-345 BCE",
-    "north",
-    "sixteen great states, and the rise of Buddhism and Jainism"
-  ],
-  [
-    "Maurya Empire",
-    "321-185 BCE",
-    "most of the subcontinent",
-    "Chandragupta and Ashoka; the first near-unified state"
-  ],
-  ["Gupta Empire", "c. 320-550 CE", "north", "called a golden age: mathematics, astronomy, literature"],
-  [
-    "Chola dynasty",
-    "c. 300 BCE-1279 CE",
-    "south",
-    "sea trade to south-east Asia, and the great temples"
-  ],
-  ["Delhi Sultanate", "1206-1526", "north", "five dynasties, and the building of Delhi"],
-  ["Vijayanagara", "1336-1646", "south", "Hampi, and a last great southern empire"],
-  [
-    "Mughal Empire",
-    "1526-1857",
-    "most of the subcontinent",
-    "architecture, painting, and a centralised revenue system"
-  ],
-  [
-    "British rule",
-    "1757-1947",
-    "the whole subcontinent",
-    "company rule, then the crown; railways, famine and unrest"
-  ],
-  [
-    "Independence",
-    "15 August 1947",
-    "the whole subcontinent",
-    "the end of colonial rule, and the partition"
-  ],
-  ["Republic", "26 January 1950", "the whole subcontinent", "the constitution comes into force"]
-];
-var CONTRIBUTIONS = [
-  [
-    "Zero as a number",
-    "Brahmagupta, 628 CE",
-    "not a place-holder but a number with rules for arithmetic"
-  ],
-  [
-    "Decimal place value",
-    "India, c. 500 CE",
-    "the system the world counts in, carried west through the Arabs"
-  ],
-  [
-    "Pythagorean triples",
-    "Baudhayana's Sulba Sutras, c. 800 BCE",
-    "triples listed for altar construction, centuries before Pythagoras"
-  ],
-  [
-    "Binary numbers",
-    "Pingala's Chandahshastra, c. 300 BCE",
-    "combinations of long and short syllables, counted in two states"
-  ],
-  [
-    "Fibonacci sequence",
-    "Pingala, then Hemachandra, c. 1150 CE",
-    "the same recurrence, used to count metre"
-  ],
-  [
-    "Earth rotates",
-    "Aryabhata, 499 CE",
-    "he said the apparent motion of the stars is the earth turning"
-  ],
-  ["Cause of eclipses", "Aryabhata, 499 CE", "shadows, not a demon swallowing the sun"],
-  ["Surgery", "Sushruta, c. 600 BCE", "instruments, procedures, and reconstruction of the nose"],
-  ["Ayurveda", "Charaka and Sushruta", "a system of medicine built on diagnosis and lifestyle"],
-  [
-    "Yoga",
-    "codified by Patanjali, c. 400 CE",
-    "a discipline of body and mind, now practised worldwide"
-  ],
-  [
-    "Chess",
-    "chaturanga, c. 6th century CE",
-    "the board game that travelled to Persia and then to Europe"
-  ],
-  [
-    "Wootz steel",
-    "south India, c. 300 BCE",
-    "crucible steel, exported and famous as Damascus steel"
-  ],
-  ["Iron pillar of Delhi", "c. 400 CE", "1600 years in the rain and barely rusted"],
-  [
-    "Stepwells",
-    "Gujarat and Rajasthan, c. 600-1500 CE",
-    "architecture that stores and cools water"
-  ],
-  ["Cotton cloth", "India, from antiquity", "spun and woven here long before Europe had it"]
-];
-var pick = (rows, key, value) => {
-  const wanted = String(value).trim().toLowerCase();
-  return rows.find((row) => String(row[key]).toLowerCase() === wanted) || null;
-};
-var textDetails = (name) => {
-  const row = pick(TEXTS, 0, name);
-  if (!row) return "no text called " + String(name);
-  return [
-    row[0] + " (" + row[1] + ")",
-    "language: " + row[2] + ", date: " + row[3],
-    "size: " + row[4],
-    "what it is: " + row[5]
-  ].join(String.fromCharCode(10));
-};
-var search = (word) => {
-  const wanted = String(word).trim().toLowerCase();
-  const found = [];
-  TEXTS.forEach((row) => {
-    if (row.some((cell) => String(cell).toLowerCase().includes(wanted))) {
-      found.push({ kind: "text", name: row[0], note: row[5] });
-    }
-  });
-  PERIODS.forEach((row) => {
-    if (row.some((cell) => String(cell).toLowerCase().includes(wanted))) {
-      found.push({ kind: "period", name: row[0], note: row[3] });
-    }
-  });
-  CONTRIBUTIONS.forEach((row) => {
-    if (row.some((cell) => String(cell).toLowerCase().includes(wanted))) {
-      found.push({ kind: "contribution", name: row[0], note: row[2] });
-    }
-  });
-  return found;
-};
-var HERITAGE = {
-  textCount: fn3("heritage.textCount", () => TEXTS.length),
-  texts: fn3("heritage.texts", () => TEXTS.map((t) => ({
-    name: t[0],
-    kind: t[1],
-    language: t[2],
-    date: t[3],
-    size: t[4],
-    note: t[5]
-  }))),
-  text: fn3("heritage.text", textDetails),
-  periods: fn3("heritage.periods", () => PERIODS.map((p) => ({
-    name: p[0],
-    span: p[1],
-    region: p[2],
-    note: p[3]
-  }))),
-  period: fn3("heritage.period", (name) => {
-    const row = pick(PERIODS, 0, name);
-    return row ? { name: row[0], span: row[1], region: row[2], note: row[3] } : null;
-  }),
-  contributions: fn3("heritage.contributions", () => CONTRIBUTIONS.map((c) => ({
-    what: c[0],
-    who: c[1],
-    why: c[2]
-  }))),
-  contribution: fn3("heritage.contribution", (name) => {
-    const row = pick(CONTRIBUTIONS, 0, name);
-    return row ? { what: row[0], who: row[1], why: row[2] } : null;
-  }),
-  search: fn3("heritage.search", search),
-  counts: fn3("heritage.counts", () => ({
-    texts: TEXTS.length,
-    periods: PERIODS.length,
-    contributions: CONTRIBUTIONS.length
-  }))
-};
-
-// ../lib/omlang/wire.js
-var fn4 = (name, call) => ({ [BUILTIN]: true, name, fn: call });
-var explain = (name) => fn4(`wire.${name}`, () => {
-  throw new OmlangError(
-    "wire works in the terminal compiler, not in the browser: a tab cannot wait for a reply",
-    null,
-    "Runtime"
-  );
-});
-var WIRE = {
-  get: explain("get"),
-  post: explain("post"),
-  status: explain("status"),
-  timeout: 10,
-  maxBytes: 1e6
-};
-
-// ../lib/omlang/lattice.js
-var fn5 = (name, call) => ({ [BUILTIN]: true, name, fn: call });
-var asGrid = (value, side) => {
-  if (!Array.isArray(value) || !value.length || !Array.isArray(value[0])) {
-    throw new Error(`lattice needs a grid on the ${side}`);
-  }
-  return value;
-};
-var LATTICE = {
-  multiply: fn5("lattice.multiply", (a, b) => {
-    asGrid(a, "left");
-    asGrid(b, "right");
-    if (a[0].length !== b.length) {
-      throw new Error(`Cannot multiply a ${a.length}x${a[0].length} grid by a ${b.length}x${b[0].length} one`);
-    }
-    return makeMatrix(a.map((row) => b[0].map((_, column) => row.reduce((total, cell, k) => total + cell * b[k][column], 0))));
-  }),
-  bias: fn5("lattice.bias", (a, offsets) => {
-    asGrid(a, "left");
-    const list = Array.isArray(offsets) ? offsets : [offsets];
-    return makeMatrix(a.map((row) => row.map((cell, i) => cell + (i < list.length ? list[i] : list[list.length - 1]))));
-  }),
-  scale: fn5("lattice.scale", (a, factor) => {
-    asGrid(a, "left");
-    return makeMatrix(a.map((row) => row.map((cell) => cell * factor)));
-  }),
-  mapCells: fn5("lattice.mapCells", (a, call) => {
-    asGrid(a, "left");
-    return makeMatrix(a.map((row) => row.map((cell) => call.fn(cell))));
-  })
-};
-
-// ../lib/omlang/glyph.js
-var fn6 = (name, call) => ({ [BUILTIN]: true, name, fn: call });
-var line = (x1, y1, x2, y2) => pushOp("line", [x1, y1, x2, y2]);
-var circle = (x, y, r) => pushOp("circle", [x, y, r]);
-var ink = (colour) => {
-  if (colour) pushOp("color", [colour]);
-};
-var polygonPath = (points) => {
-  for (let i = 0; i < points.length - 1; i += 1) {
-    line(points[i][0], points[i][1], points[i + 1][0], points[i + 1][1]);
-  }
-  const first = points[0];
-  const last = points[points.length - 1];
-  line(last[0], last[1], first[0], first[1]);
-};
-var GLYPH = {
-  polygon: fn6("glyph.polygon", (points, colour) => {
-    if (!Array.isArray(points) || points.length < 2) return null;
-    ink(colour);
-    polygonPath(points);
-    return null;
-  }),
-  star: fn6("glyph.star", (cx, cy, outer, inner, points = 5, colour) => {
-    ink(colour);
-    const count = Math.max(3, Math.trunc(points));
-    const path = [];
-    for (let i = 0; i < count * 2; i += 1) {
-      const radius = i % 2 === 0 ? outer : inner;
-      const angle = Math.PI * i / count - Math.PI / 2;
-      path.push([cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius]);
-    }
-    polygonPath(path);
-    return null;
-  }),
-  arc: fn6("glyph.arc", (cx, cy, radius, start = 0, end = 360, steps = 24, colour) => {
-    ink(colour);
-    const count = Math.max(2, Math.trunc(steps));
-    const span = (end - start) / count;
-    let previous = null;
-    for (let i = 0; i <= count; i += 1) {
-      const angle = (start + span * i) * Math.PI / 180;
-      const point = [cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius];
-      if (previous) line(previous[0], previous[1], point[0], point[1]);
-      previous = point;
-    }
-    return null;
-  }),
-  wedge: fn6("glyph.wedge", (cx, cy, radius, start = 0, end = 90, steps = 18, colour) => {
-    ink(colour);
-    const count = Math.max(2, Math.trunc(steps));
-    const span = (end - start) / count;
-    let previous = null;
-    for (let i = 0; i <= count; i += 1) {
-      const angle = (start + span * i) * Math.PI / 180;
-      const point = [cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius];
-      if (previous) line(previous[0], previous[1], point[0], point[1]);
-      else line(cx, cy, point[0], point[1]);
-      previous = point;
-    }
-    line(cx, cy, previous[0], previous[1]);
-    return null;
-  }),
-  ring: fn6("glyph.ring", (cx, cy, radius, thickness = 6, steps = 36, colour) => {
-    ink(colour);
-    const count = Math.max(8, Math.trunc(steps));
-    for (let i = 0; i < count; i += 1) {
-      const angle = 2 * Math.PI * i / count;
-      circle(cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius, thickness / 2);
-    }
-    return null;
-  }),
-  arrow: fn6("glyph.arrow", (x1, y1, x2, y2, head = 12, colour) => {
-    ink(colour);
-    line(x1, y1, x2, y2);
-    const angle = Math.atan2(y2 - y1, x2 - x1);
-    for (const turn2 of [150 * Math.PI / 180, -150 * Math.PI / 180]) {
-      line(x2, y2, x2 + Math.cos(angle + turn2) * head, y2 + Math.sin(angle + turn2) * head);
-    }
-    return null;
-  }),
-  grid: fn6("glyph.grid", (cols, rows, left, top, cell, gap = 0, colour) => {
-    ink(colour);
-    for (let r = 0; r < Math.trunc(rows); r += 1) {
-      for (let c = 0; c < Math.trunc(cols); c += 1) {
-        circle(left + c * (cell + gap), top + r * (cell + gap), cell / 6);
-      }
-    }
-    return null;
-  })
-};
+// ../lib/omlang/Modules.js
+init_Values();
+init_atoms();
+init_quanta();
+init_heritage();
+init_wire();
+init_lattice();
+init_glyph();
 
 // ../lib/omlang/Charts.js
+init_Values();
+init_Scene();
 var DEFAULT_INK = "#58a6ff";
 var AXIS_INK = "#8b949e";
 var MARGIN_LEFT = 44;
@@ -2186,6 +2269,8 @@ var CHART = {
 };
 
 // ../lib/omlang/Turtle.js
+init_Values();
+init_Scene();
 var DEFAULT_INK2 = "#58a6ff";
 var START_OFFSET = 24;
 var state = {
@@ -3093,6 +3178,7 @@ var Interpreter = class {
 };
 
 // ../lib/omlang/Checker.js
+init_Errors();
 var BUILTIN_NAMES = new Set(Object.keys(std).concat(["map", "filter", "reduce"]));
 function check(program) {
   const checker = new Checker();
@@ -3340,6 +3426,8 @@ var Checker = class {
 };
 
 // ../lib/omlang/Engine.js
+init_Scene();
+init_Errors();
 function createModuleLoader(resolve) {
   const cache = /* @__PURE__ */ new Map();
   const loading = [];
