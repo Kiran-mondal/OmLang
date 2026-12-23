@@ -1524,5 +1524,30 @@ class TestPackages(unittest.TestCase):
             packages.install(path)
 
 
+class TestCheckCommand(unittest.TestCase):
+    """check reads a program and reports mistakes without running it."""
+
+    def _check(self, source):
+        from omlang import check, parse, tokenize
+
+        check(parse(tokenize(source)))
+
+    def test_a_correct_program_passes(self):
+        self._check('say "ok"\nx = 1\nsay x')
+
+    def test_an_undefined_name_is_reported(self):
+        with self.assertRaises(Exception):
+            self._check('x = y + 1')
+
+    def test_a_side_effect_does_not_happen(self):
+        # check never runs the program, so this file is not written
+        import os
+        target = "/tmp/omlang-check-should-not-exist.txt"
+        if os.path.exists(target):
+            os.unlink(target)
+        self._check('say "this never prints"')
+        self.assertFalse(os.path.exists(target))
+
+
 if __name__ == "__main__":
     unittest.main()

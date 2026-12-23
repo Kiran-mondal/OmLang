@@ -77,6 +77,9 @@ def main(argv=None):
     render_cmd.add_argument("file")
     render_cmd.add_argument("-o", "--out", help="write the SVG here instead of stdout")
 
+    check_cmd = sub.add_parser("check", help="read a program and report mistakes without running it")
+    check_cmd.add_argument("file")
+
     sub.add_parser("repl", help="type statements and see them run straight away")
     sub.add_parser("version", help="print the version")
 
@@ -122,6 +125,16 @@ def main(argv=None):
     source = _read(args.file)
 
     try:
+        if args.command == "check":
+            # parse and check, and stop there: a program with a mistake in it
+            # can be reported without any of its side effects happening
+            from . import check as check_program, parse as parse_program, tokenize as tokenize_source
+
+            checked = parse_program(tokenize_source(source))
+            check_program(checked)
+            print(f"{args.file}: no problems found")
+            return 0
+
         if args.command == "compile":
             print(compile_source(source).disassemble())
             return 0
