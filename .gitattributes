@@ -1,0 +1,15 @@
+# OmLang source is the point of this repository, so GitHub must count it.
+#
+# Without this file GitHub reads the language bar from the compiler and the
+# editor instead: JavaScript 409 KB, Python 255 KB, and the 204 KB of OmLang
+# source not counted at all, because linguist does not know the .om extension.
+*.om linguist-language=OmLang linguist-detectable=true
+
+# A built file, not written by hand. It is 136 KB of bundled engine and would
+# otherwise be the largest JavaScript in the repository.
+vscode/engine.cjs linguist-generated=true linguist-detectable=false
+
+# The site's pictures and the lockfile are not source.
+*.png binary
+*.svg binary
+pnpm-lock.yaml linguist-generated=true linguist-detectable=false
