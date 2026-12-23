@@ -117,3 +117,19 @@ along with the rest of the repository.
 Create the grammar repository. A TextMate grammar in its own MIT repository is
 the only artefact that takes real work to produce later, and it is the one
 thing linguist needs that the main repository cannot provide.
+
+**It is already built.** `omlang-grammar.zip` holds the whole repository, ready
+to push: the grammar, a README, an MIT licence and a package.json. Three
+commands create it:
+
+```bash
+unzip omlang-grammar.zip
+cd omlang-grammar
+git init && git add -A
+git commit -m "OmLang grammar, in its own repository"
+gh repo create omlang-grammar --public --source=. --remote=origin --push
+```
+
+It could not be created from here: the GitHub App this project is connected
+through returns "Resource not accessible by integration (createRepository)",
+so creating repositories needs your own account.
