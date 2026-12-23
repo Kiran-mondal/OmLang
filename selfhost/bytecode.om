@@ -745,48 +745,85 @@ craft executeFrom code, start, vars {
     when ins.op == "TRACE" {
       say "op " + ins.op
     }
-    when ins.op == "CONST" {
+    handler = handlers()[ins.op]
+    when handler == nothing {
+      fling "unknown instruction " + ins.op
+    }
+    handler(state, ins, code)
+    state.pc = state.pc + 1
+  }
+
+  give record { vars: state.vars, value: state.value }
+}
+
+craft opConst state, ins, code {
       pushValue(state, ins.arg)
-    } elsewhen ins.op == "STR" {
+  give nothing
+}
+craft opStr state, ins, code {
       pushValue(state, ins.arg)
-    } elsewhen ins.op == "LOAD" {
+  give nothing
+}
+craft opLoad state, ins, code {
       pushValue(state, lookup(state.vars, ins.arg))
-    } elsewhen ins.op == "STORE" {
+  give nothing
+}
+craft opStore state, ins, code {
       state.vars = remember(state.vars, ins.arg, popValue(state))
-    } elsewhen ins.op == "POP" {
+  give nothing
+}
+craft opPop state, ins, code {
       popValue(state)
-    } elsewhen ins.op == "ADD" {
+  give nothing
+}
+craft opAdd state, ins, code {
       right = popValue(state)
       left = popValue(state)
       pushValue(state, left + right)
-    } elsewhen ins.op == "SUB" {
+  give nothing
+}
+craft opSub state, ins, code {
       right = popValue(state)
       left = popValue(state)
       pushValue(state, left - right)
-    } elsewhen ins.op == "MUL" {
+  give nothing
+}
+craft opMul state, ins, code {
       right = popValue(state)
       left = popValue(state)
       pushValue(state, left * right)
-    } elsewhen ins.op == "DIV" {
+  give nothing
+}
+craft opDiv state, ins, code {
       right = popValue(state)
       left = popValue(state)
       pushValue(state, left / right)
-    } elsewhen ins.op == "MOD" {
+  give nothing
+}
+craft opMod state, ins, code {
       right = popValue(state)
       left = popValue(state)
       pushValue(state, left % right)
-    } elsewhen ins.op == "LT" {
+  give nothing
+}
+craft opLt state, ins, code {
       right = popValue(state)
       left = popValue(state)
       pushValue(state, left < right)
-    } elsewhen ins.op == "GT" {
+  give nothing
+}
+craft opGt state, ins, code {
       right = popValue(state)
       left = popValue(state)
       pushValue(state, left > right)
-    } elsewhen ins.op == "MAKE_LIST" {
+  give nothing
+}
+craft opMakeList state, ins, code {
       items = takeArgs(state, ins.arg)
       pushValue(state, items)
-    } elsewhen ins.op == "MAKE_RECORD" {
+  give nothing
+}
+craft opMakeRecord state, ins, code {
       // The keys were pushed last, so they come off the stack first.
       keys = takeArgs(state, ins.arg)
       values = takeArgs(state, ins.arg)
@@ -797,14 +834,20 @@ craft executeFrom code, start, vars {
         i = i + 1
       }
       pushValue(state, built)
-    } elsewhen ins.op == "INDEX" {
+  give nothing
+}
+craft opIndex state, ins, code {
       where = popValue(state)
       target = popValue(state)
       pushValue(state, target[where])
-    } elsewhen ins.op == "MEMBER" {
+  give nothing
+}
+craft opMember state, ins, code {
       target = popValue(state)
       pushValue(state, target[ins.arg])
-    } elsewhen ins.op == "SET_INDEX_NAMED" {
+  give nothing
+}
+craft opSetIndexNamed state, ins, code {
       when ins.arg.depth == 2 {
         inner = popValue(state)
         outer = popValue(state)
@@ -817,13 +860,17 @@ craft executeFrom code, start, vars {
         target = lookup(state.vars, ins.arg.name)
         target[where] = value
       }
-    } elsewhen ins.op == "DEF_FUNC" {
+  give nothing
+}
+craft opDefFunc state, ins, code {
       // A closure: the function keeps the frame it was written in, so a
       // function returned by another one still sees the outer names.
       fn = ins.arg
       fn.scope = state.vars
       state.vars = remember(state.vars, ins.arg.name, fn)
-    } elsewhen ins.op == "CALL" {
+  give nothing
+}
+craft opCall state, ins, code {
       args = takeArgs(state, ins.arg.argc)
       when hasName(state.vars, ins.arg.name) {
         fn = lookup(state.vars, ins.arg.name)
@@ -835,19 +882,27 @@ craft executeFrom code, start, vars {
       } otherwise {
         pushValue(state, applyBuiltin(ins.arg.name, args))
       }
-    } elsewhen ins.op == "RET" {
+  give nothing
+}
+craft opRet state, ins, code {
       state.value = popValue(state)
       state.done = true
-    } elsewhen ins.op == "PUSH_HANDLER" {
+  give nothing
+}
+craft opPushHandler state, ins, code {
       when state.hdepth < len(state.handlers) {
         state.handlers[state.hdepth] = ins.arg
       } otherwise {
         state.handlers = append(state.handlers, ins.arg)
       }
       state.hdepth = state.hdepth + 1
-    } elsewhen ins.op == "POP_HANDLER" {
+  give nothing
+}
+craft opPopHandler state, ins, code {
       state.hdepth = state.hdepth - 1
-    } elsewhen ins.op == "FLING" {
+  give nothing
+}
+craft opFling state, ins, code {
       thrown = popValue(state)
       when state.hdepth > 0 {
         state.hdepth = state.hdepth - 1
@@ -856,53 +911,111 @@ craft executeFrom code, start, vars {
       } otherwise {
         fling thrown
       }
-    } elsewhen ins.op == "LEN" {
+  give nothing
+}
+craft opLen state, ins, code {
       pushValue(state, len(popValue(state)))
-    } elsewhen ins.op == "NOT" {
+  give nothing
+}
+craft opNot state, ins, code {
       pushValue(state, not isTrue(popValue(state)))
-    } elsewhen ins.op == "AND" {
+  give nothing
+}
+craft opAnd state, ins, code {
       right = popValue(state)
       left = popValue(state)
       pushValue(state, isTrue(left) and isTrue(right))
-    } elsewhen ins.op == "OR" {
+  give nothing
+}
+craft opOr state, ins, code {
       right = popValue(state)
       left = popValue(state)
       pushValue(state, isTrue(left) or isTrue(right))
-    } elsewhen ins.op == "LE" {
+  give nothing
+}
+craft opLe state, ins, code {
       right = popValue(state)
       left = popValue(state)
       pushValue(state, left <= right)
-    } elsewhen ins.op == "GE" {
+  give nothing
+}
+craft opGe state, ins, code {
       right = popValue(state)
       left = popValue(state)
       pushValue(state, left >= right)
-    } elsewhen ins.op == "EQ" {
+  give nothing
+}
+craft opEq state, ins, code {
       right = popValue(state)
       left = popValue(state)
       pushValue(state, left == right)
-    } elsewhen ins.op == "NE" {
+  give nothing
+}
+craft opNe state, ins, code {
       right = popValue(state)
       left = popValue(state)
       pushValue(state, left != right)
-    } elsewhen ins.op == "SAY" {
+  give nothing
+}
+craft opSay state, ins, code {
       say popValue(state)
-    } elsewhen ins.op == "ASK" {
+  give nothing
+}
+craft opAsk state, ins, code {
       say popValue(state)
       ask answer
       state.vars = remember(state.vars, ins.arg, answer)
-    } elsewhen ins.op == "JUMP" {
+  give nothing
+}
+craft opJump state, ins, code {
       state.pc = ins.arg - 1
-    } elsewhen ins.op == "JUMP_IF_FALSE" {
+  give nothing
+}
+craft opJumpIfFalse state, ins, code {
       when not isTrue(popValue(state)) {
         state.pc = ins.arg - 1
       }
-    } otherwise {
-      fling "unknown instruction " + ins.op
-    }
-    state.pc = state.pc + 1
-  }
+  give nothing
+}
 
-  give record { vars: state.vars, value: state.value }
+craft handlers {
+  give record {
+    CONST: opConst,
+    STR: opStr,
+    LOAD: opLoad,
+    STORE: opStore,
+    POP: opPop,
+    ADD: opAdd,
+    SUB: opSub,
+    MUL: opMul,
+    DIV: opDiv,
+    MOD: opMod,
+    LT: opLt,
+    GT: opGt,
+    MAKE_LIST: opMakeList,
+    MAKE_RECORD: opMakeRecord,
+    INDEX: opIndex,
+    MEMBER: opMember,
+    SET_INDEX_NAMED: opSetIndexNamed,
+    DEF_FUNC: opDefFunc,
+    CALL: opCall,
+    RET: opRet,
+    PUSH_HANDLER: opPushHandler,
+    POP_HANDLER: opPopHandler,
+    FLING: opFling,
+    LEN: opLen,
+    NOT: opNot,
+    AND: opAnd,
+    OR: opOr,
+    LE: opLe,
+    GE: opGe,
+    EQ: opEq,
+    NE: opNe,
+    SAY: opSay,
+    ASK: opAsk,
+    JUMP: opJump,
+    JUMP_IF_FALSE: opJumpIfFalse
+  }
 }
 
 // ------------------------------------------------------------------ main
