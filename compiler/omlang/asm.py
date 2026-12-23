@@ -62,6 +62,12 @@ class Emitter:
             self.next_slot += 1
         return self.slots[name]
 
+    def tag_at(self, name):
+        return 8 * (2 * self.slot(name) + 1)
+
+    def value_at(self, name):
+        return 8 * (2 * self.slot(name) + 2)
+
     # -- expressions ----------------------------------------------------
     def expression(self, node):
         """Leave the value in %rax."""
@@ -78,8 +84,16 @@ class Emitter:
             return
 
         if kind == "Var":
-            offset = self.slot(node["name"])
-            self.emit(f"mov -{8 * (offset + 1)}(%rbp), %rax")
+            self.emit(f"mov -{self.value_at(node['name'])}(%rbp), %rax")
+            return
+
+        if kind == "String":
+            # a string in expression position is a pointer, tagged as text
+            text = str(node["value"])
+            label = self.label("str")
+            self.strings.append((label, text))
+            self.emit(f"lea {label}(%rip), %rax")
+            self.emit("mov $1, %r10")            # the tag for text
             return
 
         if kind == "Unary":
@@ -156,7 +170,25 @@ class Emitter:
                 self.emit(f"mov ${len(text.encode()) + 1}, %rdx")
                 self.emit("syscall")
                 return
-            self.expression(node["expr"])
+            expr = node["expr"]
+            if expr.get("type") == "Var":
+                # the name may hold a number or text: the tag decides
+                name = expr["name"]
+                as_text = self.label("text")
+                done = self.label("said")
+                self.emit(f"cmpq $1, -{self.tag_at(name)}(%rbp)")
+                self.emit(f"je {as_text}")
+                self.emit(f"mov -{self.value_at(name)}(%rbp), %rdi")
+                self.emit("call print_int")
+                self.emit(f"jmp {done}")
+                self.mark(as_text)
+                self.emit("mov $1, %rax")
+                self.emit("mov $1, %rdi")
+                self.emit(f"mov -{self.value_at(name)}(%rbp), %rsi")
+                self.emit("call print_text")
+                self.mark(done)
+                return
+            self.expression(expr)
             self.emit("mov %rax, %rdi")
             self.emit("call print_int")
             return
@@ -165,9 +197,19 @@ class Emitter:
             target = node.get("target")
             name = target["name"] if isinstance(target, dict) else node.get("name")
             # the parser calls an assignment's right side "value"
-            self.expression(node.get("expr") or node["value"])
-            offset = self.slot(name)
-            self.emit(f"mov %rax, -{8 * (offset + 1)}(%rbp)")
+            right = node.get("expr") or node["value"]
+            if right.get("type") == "String":
+                self.emit(f"movq $-{self.tag_at(name)}, %rax")   # placeholder
+                self.emit(f"movq $1, -{self.tag_at(name)}(%rbp)")
+                text = str(right["value"])
+                label = self.label("str")
+                self.strings.append((label, text))
+                self.emit(f"lea {label}(%rip), %rax")
+                self.emit(f"mov %rax, -{self.value_at(name)}(%rbp)")
+                return
+            self.expression(right)
+            self.emit(f"movq $0, -{self.tag_at(name)}(%rbp)")
+            self.emit(f"mov %rax, -{self.value_at(name)}(%rbp)")
             return
 
         if kind == "set":
@@ -232,6 +274,19 @@ def program(ast):
     emitter.emit("xor %rdi, %rdi")
     emitter.emit("syscall")
 
+    # print_text: the pointer in %rsi points at a length word, and the text
+    # follows it. One write, no scan for a terminator.
+    emitter.mark("print_text")
+    emitter.emit("push %rbp")
+    emitter.emit("mov %rsp, %rbp")
+    emitter.emit("mov (%rsi), %rdx")            # the length
+    emitter.emit("add $8, %rsi")                # the text itself
+    emitter.emit("mov $1, %rax")                # write
+    emitter.emit("mov $1, %rdi")                # stdout
+    emitter.emit("syscall")
+    emitter.emit("leave")
+    emitter.emit("ret")
+
     # print_int: write the number in %rdi as decimal, then a newline
     emitter.mark("print_int")
     emitter.emit("push %rbp")
@@ -263,6 +318,7 @@ def program(ast):
         emitter.lines.append(".data")
         for label, text in emitter.strings:
             escaped = text.replace("\\", "\\\\").replace('"', '\\"')
-            emitter.lines.append(f'{label}: .ascii "{escaped}\\n"')
+            emitter.lines.append(f"{label}: .quad {len(text.encode()) + 1}")
+            emitter.lines.append(f'{label}_t: .ascii "{escaped}\\n"')
 
     return "\n".join(emitter.lines) + "\n"

@@ -1585,9 +1585,19 @@ class TestAssemblyBackend(unittest.TestCase):
         self.assertIn("mov $1, %rax", text)      # write, not print_int
         self.assertNotIn("call print_int", text)
 
+    def test_a_name_can_hold_text(self):
+        text = self._assembly('x = "hello"\nsay x')
+        self.assertIn("print_text", text)
+        self.assertIn(".quad", text)          # the length word
+
+    def test_a_name_can_hold_a_number(self):
+        text = self._assembly('n = 42\nsay n')
+        self.assertIn("print_int", text)
+        self.assertIn("cmpq $1", text)        # the tag is checked
+
     def test_an_unsupported_construct_says_so(self):
         with self.assertRaises(Exception):
-            self._assembly('say 1\nx = "text"')
+            self._assembly('l = [1, 2]\nsay 1')
 
 
 if __name__ == "__main__":
