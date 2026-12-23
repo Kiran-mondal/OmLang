@@ -35,6 +35,7 @@ class Emitter:
         self.slots = {}         # variable name -> offset from %rbp
         self.next_slot = 0
         self.counter = 0        # unique labels
+        self.strings = []       # (label, text) for the .data section
 
     def label(self, prefix="L"):
         self.counter += 1
@@ -65,6 +66,9 @@ class Emitter:
     def expression(self, node):
         """Leave the value in %rax."""
         kind = node.get("type")
+
+        if kind == "String":
+            raise AsmError("this backend can print a string, but not store one yet", node)
 
         if kind == "Number":
             value = node["value"]
@@ -139,6 +143,19 @@ class Emitter:
         kind = node.get("kind") or node.get("type")
 
         if kind in ("say", "Show"):
+            # A string literal goes straight to write: no conversion needed.
+            # Anything else is a number, and print_int turns it into digits.
+            literal = node["expr"]
+            if literal.get("type") == "String":
+                text = str(literal["value"])
+                label = self.label("str")
+                self.strings.append((label, text))
+                self.emit("mov $1, %rax")            # write
+                self.emit("mov $1, %rdi")            # stdout
+                self.emit(f"lea {label}(%rip), %rsi")
+                self.emit(f"mov ${len(text.encode()) + 1}, %rdx")
+                self.emit("syscall")
+                return
             self.expression(node["expr"])
             self.emit("mov %rax, %rdi")
             self.emit("call print_int")
@@ -241,5 +258,11 @@ def program(ast):
     emitter.emit("syscall")
     emitter.emit("leave")
     emitter.emit("ret")
+
+    if emitter.strings:
+        emitter.lines.append(".data")
+        for label, text in emitter.strings:
+            escaped = text.replace("\\", "\\\\").replace('"', '\\"')
+            emitter.lines.append(f'{label}: .ascii "{escaped}\\n"')
 
     return "\n".join(emitter.lines) + "\n"

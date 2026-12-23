@@ -1575,9 +1575,19 @@ class TestAssemblyBackend(unittest.TestCase):
         text = self._assembly('i = 0\nloop i < 3 {\n  i = i + 1\n}')
         self.assertIn('jmp', text)
 
+    def test_a_string_literal_becomes_data(self):
+        text = self._assembly('say "hello"')
+        self.assertIn(".data", text)
+        self.assertIn('.ascii "hello', text)
+
+    def test_a_string_is_written_not_converted(self):
+        text = self._assembly('say "hi"')
+        self.assertIn("mov $1, %rax", text)      # write, not print_int
+        self.assertNotIn("call print_int", text)
+
     def test_an_unsupported_construct_says_so(self):
         with self.assertRaises(Exception):
-            self._assembly('say "text"')
+            self._assembly('say 1\nx = "text"')
 
 
 if __name__ == "__main__":
