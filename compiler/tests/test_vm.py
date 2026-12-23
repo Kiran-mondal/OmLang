@@ -1385,8 +1385,9 @@ class TestSelfHostingSplit(unittest.TestCase):
     WORKING = ["parser.om", "sums.om", "shades.om", "physics.om", "geometry.om",
                "tokenizer.om", "modules.om", "wander.om"]
 
-    # the one that is known not to parse; when it is fixed, this list shrinks
-    KNOWN_BROKEN = ["bytecode.om"]
+    # nothing is known to fail now: the last one, bytecode.om, parses after
+    # the parser learned name.field[index] = value
+    KNOWN_BROKEN = []
 
     def _run_under_interpreter(self, name):
         import os

@@ -1040,6 +1040,18 @@ craft run statements, vars, signal {
     } elsewhen node.kind == "setmember" {
       holder = lookup(vars, node.name)
       holder[node.field] = evaluateExpr(node.expr, vars)
+    } elsewhen node.kind == "setmemberindex" {
+      // name.field[index] = value: reach into the list a field holds
+      holder = lookup(vars, node.name)
+      target = holder[node.field]
+      slot = evaluateExpr(node.indexes[0], vars)
+      when len(node.indexes) > 1 {
+        inner = evaluateExpr(node.indexes[1], vars)
+        row = target[slot]
+        row[inner] = evaluateExpr(node.expr, vars)
+      } otherwise {
+        target[slot] = evaluateExpr(node.expr, vars)
+      }
     } elsewhen node.kind == "halt" {
       signal.loop = "halt"
     } elsewhen node.kind == "skip" {

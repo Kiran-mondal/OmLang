@@ -588,6 +588,30 @@ craft parseStatements tokens, pos, stopAtBrace {
           })
           skip
         }
+        // name.field[index] = value: a field that holds a list, changed at one
+        // position. Without this, state.handlers[state.hdepth] = x was read as
+        // a member call and the '=' started a statement of its own.
+        when fieldToken.kind == "name" and isSign(tokens, afterField, "[") {
+          pos[0] = pos[0] + 2
+          indexes = []
+          when isSign(tokens, pos, "[") {
+            pos[0] = pos[0] + 1
+            indexes = append(indexes, parseExpression(tokens, pos))
+            expectSign(tokens, pos, "]")
+          }
+          when isSign(tokens, pos, "[") {
+            pos[0] = pos[0] + 1
+            indexes = append(indexes, parseExpression(tokens, pos))
+            expectSign(tokens, pos, "]")
+          }
+          expectSign(tokens, pos, "=")
+          value = parseExpression(tokens, pos)
+          statements = append(statements, record {
+            kind: "setmemberindex", name: token.text, field: fieldToken.text,
+            indexes: indexes, expr: value
+          })
+          skip
+        }
         pos[0] = pos[0] - 1
         statements = append(statements, record { kind: "expr", expr: parseExpression(tokens, pos) })
         // skip, not halt: halt leaves the statement loop, so everything after

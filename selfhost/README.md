@@ -34,25 +34,29 @@ harness:
 | `geometry.om` | 26 | distance, angle, midpoint |
 | `tokenizer.om` | 57 | a standalone tokenizer |
 
-## The known failure
+## The last failure, and how it was found
 
-`bytecode.om` fails to parse when `mini.om` reads it:
+`bytecode.om` did not parse, and nine attempts to split its instruction chain
+failed. The bug was elsewhere entirely, and splitting the file into its parts
+and testing each one found it in a single run:
 
 ```
-craft executeFrom code, start, vars {   →  unexpected '=' at the start of a statement
+craft opPushHandler state, ins, code {
+  when state.hdepth < len(state.handlers) {
+    state.handlers[state.hdepth] = ins.arg      <- this line
+  } otherwise {
+    state.handlers = append(state.handlers, ins.arg)
+  }
 ```
 
-It has been narrowed to the function above and, inside it, to the long `when`
-chain. Every single construct in that chain has been tested on its own and
-works; the failure needs the chain and the statement after it together. That
-is where the next attempt starts.
+The parser handled `name.field = value` and `name[index] = value`, but not the
+two together. `state.handlers[state.hdepth] = ins.arg` was read as a member
+call, and the `=` started a statement of its own, which is exactly what
+"unexpected '=' at the start of a statement" meant.
 
-## Naming: a file cannot take a module's name
-
-`use "heritage"` loads the compiler's module, and a file called `heritage.om`
-is never read. That is why the OmLang versions of tally, heritage and glyph
-are called `stats.om`, `past.om` and `shapes.om`. Check the module list before
-naming a new file here.
+`setmemberindex` is the node that fixes it. Every file in this folder now
+parses under the interpreter, and the test that enforces the list has nothing
+left to list.
 
 ## The rule for this folder
 
