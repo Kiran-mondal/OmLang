@@ -1,0 +1,245 @@
+"""A small assembly backend: OmLang to x86-64, assembled with as and ld.
+
+This is the first step of the plan to stop walking a tree. It handles a
+deliberately small subset — whole numbers, arithmetic, variables, `say` and
+`loop` — because the question it answers is not "can it compile everything",
+it is "how fast is it when it does". If this subset is not dramatically faster
+than the interpreter, the whole approach is wrong, and it is better to learn
+that in a day than in a month.
+
+It talks to the kernel directly: write and exit, no C library. That keeps the
+output small and the linking simple — `as` and `ld` are all it needs.
+"""
+
+from .errors import OmLangError
+
+# The subset this backend understands, named so a caller can say so plainly.
+SUPPORTED = {
+    "say", "loop", "take", "when", "otherwise", "elsewhen",
+}
+
+REGISTERS = ["%r8", "%r9", "%r10", "%r11"]
+
+
+class AsmError(OmLangError):
+    def __init__(self, message, node=None):
+        # a node carries its token, and the token carries the line and column
+        token = node.get("token") if isinstance(node, dict) else None
+        super().__init__(message, token, "Assembly")
+
+
+class Emitter:
+    def __init__(self):
+        self.lines = []
+        self.depth = 0          # stack depth in 8-byte slots
+        self.slots = {}         # variable name -> offset from %rbp
+        self.next_slot = 0
+        self.counter = 0        # unique labels
+
+    def label(self, prefix="L"):
+        self.counter += 1
+        return f".{prefix}{self.counter}"
+
+    def emit(self, line):
+        self.lines.append("    " + line)
+
+    def mark(self, label):
+        self.lines.append(f"{label}:")
+
+    # -- values ---------------------------------------------------------
+    def push(self, register):
+        self.emit(f"push {register}")
+        self.depth += 1
+
+    def pop(self, register):
+        self.emit(f"pop {register}")
+        self.depth -= 1
+
+    def slot(self, name):
+        if name not in self.slots:
+            self.slots[name] = self.next_slot
+            self.next_slot += 1
+        return self.slots[name]
+
+    # -- expressions ----------------------------------------------------
+    def expression(self, node):
+        """Leave the value in %rax."""
+        kind = node.get("type")
+
+        if kind == "Number":
+            value = node["value"]
+            if isinstance(value, float) and not value.is_integer():
+                raise AsmError("this backend handles whole numbers only", node)
+            self.emit(f"mov ${int(value)}, %rax")
+            return
+
+        if kind == "Var":
+            offset = self.slot(node["name"])
+            self.emit(f"mov -{8 * (offset + 1)}(%rbp), %rax")
+            return
+
+        if kind == "Unary":
+            self.expression(node["operand"])
+            if node["op"] == "-":
+                self.emit("neg %rax")
+            elif node["op"] == "not":
+                self.emit("cmp $0, %rax")
+                self.emit("sete %al")
+                self.emit("movzbq %al, %rax")
+            return
+
+        if kind == "Binary":
+            op = node["op"]
+            self.expression(node["left"])
+            self.push("%rax")
+            self.expression(node["right"])
+            self.pop("%r8")            # left in r8, right in rax
+
+            if op == "+":
+                self.emit("add %r8, %rax")
+            elif op == "-":
+                self.emit("sub %rax, %r8")
+                self.emit("mov %r8, %rax")
+            elif op == "*":
+                self.emit("imul %r8, %rax")
+            elif op in ("/", "%"):
+                self.emit("mov %rax, %r9")      # divisor
+                self.emit("mov %r8, %rax")      # dividend
+                self.emit("cqto")
+                self.emit("idiv %r9")
+                if op == "%":
+                    self.emit("mov %rdx, %rax")
+            elif op in ("<", ">", "<=", ">=", "==", "!="):
+                self.emit("cmp %rax, %r8")
+                table = {"<": "setl", ">": "setg", "<=": "setle",
+                         ">=": "setge", "==": "sete", "!=": "setne"}
+                self.emit(f"{table[op]} %al")
+                self.emit("movzbq %al, %rax")
+            else:
+                raise AsmError(f"this backend does not handle '{op}' yet", node)
+            return
+
+        if kind == "IfExpr":
+            self.expression(node["condition"])
+            otherwise = self.label("else")
+            done = self.label("end")
+            self.emit("cmp $0, %rax")
+            self.emit(f"je {otherwise}")
+            self.expression(node["then"])
+            self.emit(f"jmp {done}")
+            self.mark(otherwise)
+            self.expression(node["else"])
+            self.mark(done)
+            return
+
+        raise AsmError(f"this backend does not handle {kind} yet", node)
+
+    # -- statements -----------------------------------------------------
+    def statement(self, node):
+        kind = node.get("kind") or node.get("type")
+
+        if kind in ("say", "Show"):
+            self.expression(node["expr"])
+            self.emit("mov %rax, %rdi")
+            self.emit("call print_int")
+            return
+
+        if kind in ("take", "assign", "Assign"):
+            target = node.get("target")
+            name = target["name"] if isinstance(target, dict) else node.get("name")
+            # the parser calls an assignment's right side "value"
+            self.expression(node.get("expr") or node["value"])
+            offset = self.slot(name)
+            self.emit(f"mov %rax, -{8 * (offset + 1)}(%rbp)")
+            return
+
+        if kind == "set":
+            # only plain names here; a field or an index needs a heap, which
+            # this first step deliberately does not have
+            self.expression(node["expr"])
+            offset = self.slot(node["name"])
+            self.emit(f"mov %rax, -{8 * (offset + 1)}(%rbp)")
+            return
+
+        if kind == "If":
+            done = self.label("endif")
+            for branch in node["branches"]:
+                nxt = self.label("next")
+                self.expression(branch["condition"])
+                self.emit("cmp $0, %rax")
+                self.emit(f"je {nxt}")
+                for inner in branch["body"]:
+                    self.statement(inner)
+                self.emit(f"jmp {done}")
+                self.mark(nxt)
+            if node.get("elseBody"):
+                for inner in node["elseBody"]:
+                    self.statement(inner)
+            self.mark(done)
+            return
+
+        if kind == "While":
+            top = self.label("while")
+            done = self.label("endwhile")
+            self.mark(top)
+            self.expression(node["condition"])
+            self.emit("cmp $0, %rax")
+            self.emit(f"je {done}")
+            for inner in node["body"]:
+                self.statement(inner)
+            self.emit(f"jmp {top}")
+            self.mark(done)
+            return
+
+        if kind == "loop":
+            raise AsmError("'loop' as a bare repeat is not in this backend yet", node)
+
+        raise AsmError(f"this backend does not handle a {kind} statement yet", node)
+
+
+def program(ast):
+    """Compile a parsed program to x86-64 assembly text."""
+    emitter = Emitter()
+    body = ast if isinstance(ast, list) else ast.get("body", [])
+
+    emitter.lines.append(".global _start")
+    emitter.lines.append(".text")
+    emitter.mark("_start")
+    emitter.emit("mov %rsp, %rbp")
+    emitter.emit(f"sub ${8 * 64}, %rsp")        # room for 64 variables
+
+    for node in body:
+        emitter.statement(node)
+
+    emitter.emit("mov $60, %rax")               # exit
+    emitter.emit("xor %rdi, %rdi")
+    emitter.emit("syscall")
+
+    # print_int: write the number in %rdi as decimal, then a newline
+    emitter.mark("print_int")
+    emitter.emit("push %rbp")
+    emitter.emit("mov %rsp, %rbp")
+    emitter.emit("sub $32, %rsp")
+    emitter.emit("lea -1(%rbp), %rsi")
+    emitter.emit("movb $10, (%rsi)")            # the newline
+    emitter.emit("mov %rdi, %rax")
+    emitter.emit("mov $10, %rcx")
+    emitter.emit("xor %r8, %r8")                # digit count
+    emitter.mark("print_digit")
+    emitter.emit("xor %rdx, %rdx")
+    emitter.emit("div %rcx")
+    emitter.emit("add $48, %dl")
+    emitter.emit("dec %rsi")
+    emitter.emit("mov %dl, (%rsi)")
+    emitter.emit("inc %r8")
+    emitter.emit("test %rax, %rax")
+    emitter.emit("jnz print_digit")
+    emitter.emit("mov $1, %rax")                # write
+    emitter.emit("mov $1, %rdi")
+    emitter.emit("mov %r8, %rdx")
+    emitter.emit("inc %rdx")                    # the newline
+    emitter.emit("syscall")
+    emitter.emit("leave")
+    emitter.emit("ret")
+
+    return "\n".join(emitter.lines) + "\n"

@@ -1549,5 +1549,36 @@ class TestCheckCommand(unittest.TestCase):
         self.assertFalse(os.path.exists(target))
 
 
+class TestAssemblyBackend(unittest.TestCase):
+    """A small x86-64 backend: whole numbers, arithmetic, say, loops."""
+
+    def _assembly(self, source):
+        from omlang import parse, tokenize
+        from omlang.asm import program
+
+        return program(parse(tokenize(source)))
+
+    def test_it_emits_a_start_symbol(self):
+        text = self._assembly('say 1 + 2')
+        self.assertIn('.global _start', text)
+        self.assertIn('syscall', text)
+
+    def test_arithmetic_becomes_one_instruction(self):
+        text = self._assembly('a = 3\nb = 4\nsay a * b')
+        self.assertIn('imul', text)
+
+    def test_a_comparison_becomes_a_set(self):
+        text = self._assembly('a = 1\nsay a < 2')
+        self.assertIn('setl', text)
+
+    def test_a_loop_becomes_a_jump(self):
+        text = self._assembly('i = 0\nloop i < 3 {\n  i = i + 1\n}')
+        self.assertIn('jmp', text)
+
+    def test_an_unsupported_construct_says_so(self):
+        with self.assertRaises(Exception):
+            self._assembly('say "text"')
+
+
 if __name__ == "__main__":
     unittest.main()

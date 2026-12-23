@@ -80,6 +80,10 @@ def main(argv=None):
     check_cmd = sub.add_parser("check", help="read a program and report mistakes without running it")
     check_cmd.add_argument("file")
 
+    asm_cmd = sub.add_parser("asm", help="compile a program to x86-64 assembly")
+    asm_cmd.add_argument("file")
+    asm_cmd.add_argument("-o", "--out", help="write the assembly here instead of stdout")
+
     sub.add_parser("repl", help="type statements and see them run straight away")
     sub.add_parser("version", help="print the version")
 
@@ -133,6 +137,19 @@ def main(argv=None):
             checked = parse_program(tokenize_source(source))
             check_program(checked)
             print(f"{args.file}: no problems found")
+            return 0
+
+        if args.command == "asm":
+            from .asm import program as to_assembly
+            from . import parse as parse_program, tokenize as tokenize_source
+
+            text = to_assembly(parse_program(tokenize_source(source)))
+            if args.out:
+                with open(args.out, "w", encoding="utf-8") as handle:
+                    handle.write(text)
+                print(f"wrote {args.out}")
+            else:
+                print(text, end="")
             return 0
 
         if args.command == "compile":
