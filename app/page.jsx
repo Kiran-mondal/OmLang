@@ -171,7 +171,7 @@ export default function Home() {
       
       if (response.ok) {
         setIsError(false);
-        setOutput(`\n--- CLOUD SYNC ---\nCode is Saved successfully\nSnippet ID: ${data.data?.id || 'N/A'}\n------------------\n\n` + (data.output || output));
+        setOutput(`\n--- CLOUD SYNC ---\nCode saved successfully\nSnippet ID: ${data.data?.id || 'N/A'}\n------------------\n\n` + (data.output || output));
       } else {
         setIsError(true);
         setOutput(`\n--- CLOUD SYNC ---\n[Error] ${data.error || data.output}\n------------------\n\n` + output);
