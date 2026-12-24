@@ -89,29 +89,26 @@ class Emitter:
             return
 
         if kind == "List":
-            # a list is a length word followed by its elements. Written into
-            # the data section, so a literal costs nothing at run time.
-            items = node.get("items", [])
-            values = []
-            for item in items:
-                if item.get("type") != "Number":
-                    raise AsmError("a list of numbers only, for now", item)
-                values.append(int(item["value"]))
+            # a list is a length word followed by tagged elements: 16 bytes
+            # each, the tag then the value. A list may hold numbers, text or
+            # other lists, because every element says what it is.
             label = self.label("list")
-            self.lists.append((label, values))
+            self.lists.append((label, self.list_elements(node)))
             self.emit(f"lea {label}(%rip), %rax")
             self.emit("mov $2, %r10")            # the tag for a list
             return
 
         if kind == "Index":
-            # elements sit after the length word, 8 bytes each
+            # the element is 16 bytes: tag first, value second
             self.expression(node["object"])
             self.push("%rax")
             self.expression(node["index"])
             self.emit("mov %rax, %r9")           # the position
             self.pop("%r8")                      # the list
-            self.emit("lea 8(%r8, %r9, 8), %rax")
-            self.emit("mov (%rax), %rax")
+            self.emit("shl $4, %r9")             # 16 bytes per element
+            self.emit("lea 8(%r8, %r9), %rax")   # past the length word
+            self.emit("mov (%rax), %r10")        # the element's tag
+            self.emit("mov 8(%rax), %rax")       # the element's value
             return
 
         if kind == "Call":
@@ -190,6 +187,26 @@ class Emitter:
 
         raise AsmError(f"this backend does not handle {kind} yet", node)
 
+    def list_elements(self, node):
+        """The tagged elements of a list literal: (tag, value) pairs."""
+        out = []
+        for item in node.get("items", []):
+            kind = item.get("type")
+            if kind == "Number":
+                out.append((0, int(item["value"])))
+            elif kind == "String":
+                text = str(item["value"])
+                label = self.label("str")
+                self.strings.append((label, text))
+                out.append((1, label))
+            elif kind == "List":
+                inner = self.label("list")
+                self.lists.append((inner, self.list_elements(item)))
+                out.append((2, inner))
+            else:
+                raise AsmError("this backend does not handle that in a list yet", item)
+        return out
+
     # -- statements -----------------------------------------------------
     def statement(self, node):
         kind = node.get("kind") or node.get("type")
@@ -226,6 +243,23 @@ class Emitter:
                 self.emit("call print_text")
                 self.mark(done)
                 return
+            if expr.get("type") == "Index":
+                # the element carries its own tag, so a list may mix numbers
+                # and text and each is printed the way it should be
+                as_text = self.label("text")
+                done = self.label("said")
+                self.expression(expr)
+                self.emit("cmp $1, %r10")
+                self.emit(f"je {as_text}")
+                self.emit("mov %rax, %rdi")
+                self.emit("call print_int")
+                self.emit(f"jmp {done}")
+                self.mark(as_text)
+                self.emit("mov %rax, %rsi")
+                self.emit("call print_text")
+                self.mark(done)
+                return
+
             self.expression(expr)
             self.emit("mov %rax, %rdi")
             self.emit("call print_int")
@@ -237,14 +271,8 @@ class Emitter:
             # the parser calls an assignment's right side "value"
             right = node.get("expr") or node["value"]
             if right.get("type") == "List":
-                items = right.get("items", [])
-                values = []
-                for item in items:
-                    if item.get("type") != "Number":
-                        raise AsmError("a list of numbers only, for now", item)
-                    values.append(int(item["value"]))
                 label = self.label("list")
-                self.lists.append((label, values))
+                self.lists.append((label, self.list_elements(right)))
                 self.emit(f"movq $2, -{self.tag_at(name)}(%rbp)")
                 self.emit(f"lea {label}(%rip), %rax")
                 self.emit(f"mov %rax, -{self.value_at(name)}(%rbp)")
@@ -368,9 +396,10 @@ def program(ast):
 
     if emitter.lists:
         emitter.lines.append(".data")
-        for label, values in emitter.lists:
-            emitter.lines.append(f"{label}: .quad {len(values)}")
-            for value in values:
+        for label, elements in emitter.lists:
+            emitter.lines.append(f"{label}: .quad {len(elements)}")
+            for tag, value in elements:
+                emitter.lines.append(f"    .quad {tag}")
                 emitter.lines.append(f"    .quad {value}")
 
     if emitter.strings:

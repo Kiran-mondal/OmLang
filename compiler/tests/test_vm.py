@@ -1608,6 +1608,21 @@ class TestAssemblyBackend(unittest.TestCase):
         text = self._assembly('l = [5, 6]\nsay l[1]')
         self.assertIn("lea 8(", text)
 
+    def test_a_list_holds_text(self):
+        text = self._assembly('l = [10, "two", 30]\nsay l[1]')
+        self.assertIn("print_text", text)
+
+    def test_a_list_element_carries_a_tag(self):
+        text = self._assembly('l = [1, "a"]\nsay l[0]')
+        self.assertIn("shl $4", text)        # 16 bytes: tag then value
+        self.assertIn(".quad 0", text)       # the number's tag
+        self.assertIn(".quad 1", text)       # the text's tag
+
+    def test_a_list_of_lists(self):
+        text = self._assembly('rows = [[1, 2], [3, 4]]\nsay len(rows)')
+        self.assertIn(".quad 2", text)
+        self.assertIn(".quad 1", text)
+
     def test_an_unsupported_construct_says_so(self):
         with self.assertRaises(Exception):
             self._assembly('craft f x {\n  give x\n}\nsay 1')
