@@ -28,12 +28,30 @@ export async function POST(request) {
     // 1. Run the code through the updated OmLang Engine
     const executionResult = runOmLang(code);
 
-    // 2. Insert the code snippet into the Neon Database
-    const result = await sql`
+    // 2. Insert the code snippet into the Neon Database.
+    // The table can be missing on a fresh database, so create it and try
+    // once more rather than failing the save.
+    const insert = () => sql`
       INSERT INTO code_snippets (title, code)
       VALUES (${safeTitle}, ${code})
       RETURNING id, title, created_at;
-    `; //
+    `;
+
+    let result;
+    try {
+      result = await insert();
+    } catch (error) {
+      if (error?.code !== '42P01') throw error;   // not "table does not exist"
+      await sql`
+        CREATE TABLE IF NOT EXISTS code_snippets (
+          id SERIAL PRIMARY KEY,
+          title VARCHAR(255) NOT NULL,
+          code TEXT NOT NULL,
+          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        );
+      `;
+      result = await insert();
+    }
 
     // 3. Return structured payload for the frontend
     if (!executionResult.success) {
