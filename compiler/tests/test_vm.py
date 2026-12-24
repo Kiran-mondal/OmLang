@@ -1595,9 +1595,22 @@ class TestAssemblyBackend(unittest.TestCase):
         self.assertIn("print_int", text)
         self.assertIn("cmpq $1", text)        # the tag is checked
 
+    def test_a_list_literal_becomes_data(self):
+        text = self._assembly('l = [10, 20, 30]\nsay len(l)')
+        self.assertIn(".quad 3", text)        # the length word
+        self.assertIn(".quad 10", text)       # the first element
+
+    def test_len_reads_the_length_word(self):
+        text = self._assembly('l = [1, 2]\nsay len(l)')
+        self.assertIn("mov (%rax), %rax", text)
+
+    def test_an_index_reads_the_element(self):
+        text = self._assembly('l = [5, 6]\nsay l[1]')
+        self.assertIn("lea 8(", text)
+
     def test_an_unsupported_construct_says_so(self):
         with self.assertRaises(Exception):
-            self._assembly('l = [1, 2]\nsay 1')
+            self._assembly('craft f x {\n  give x\n}\nsay 1')
 
 
 if __name__ == "__main__":

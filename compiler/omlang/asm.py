@@ -36,6 +36,7 @@ class Emitter:
         self.next_slot = 0
         self.counter = 0        # unique labels
         self.strings = []       # (label, text) for the .data section
+        self.lists = []         # (label, values) for the .data section
 
     def label(self, prefix="L"):
         self.counter += 1
@@ -86,6 +87,43 @@ class Emitter:
         if kind == "Var":
             self.emit(f"mov -{self.value_at(node['name'])}(%rbp), %rax")
             return
+
+        if kind == "List":
+            # a list is a length word followed by its elements. Written into
+            # the data section, so a literal costs nothing at run time.
+            items = node.get("items", [])
+            values = []
+            for item in items:
+                if item.get("type") != "Number":
+                    raise AsmError("a list of numbers only, for now", item)
+                values.append(int(item["value"]))
+            label = self.label("list")
+            self.lists.append((label, values))
+            self.emit(f"lea {label}(%rip), %rax")
+            self.emit("mov $2, %r10")            # the tag for a list
+            return
+
+        if kind == "Index":
+            # elements sit after the length word, 8 bytes each
+            self.expression(node["object"])
+            self.push("%rax")
+            self.expression(node["index"])
+            self.emit("mov %rax, %r9")           # the position
+            self.pop("%r8")                      # the list
+            self.emit("lea 8(%r8, %r9, 8), %rax")
+            self.emit("mov (%rax), %rax")
+            return
+
+        if kind == "Call":
+            callee = node.get("callee", {})
+            if callee.get("type") == "Var" and callee.get("name") == "len":
+                args = node.get("args", [])
+                if len(args) != 1:
+                    raise AsmError("len takes one value", node)
+                self.expression(args[0])
+                self.emit("mov (%rax), %rax")    # the length word
+                return
+            raise AsmError("this backend does not handle that function yet", node)
 
         if kind == "String":
             # a string in expression position is a pointer, tagged as text
@@ -198,6 +236,20 @@ class Emitter:
             name = target["name"] if isinstance(target, dict) else node.get("name")
             # the parser calls an assignment's right side "value"
             right = node.get("expr") or node["value"]
+            if right.get("type") == "List":
+                items = right.get("items", [])
+                values = []
+                for item in items:
+                    if item.get("type") != "Number":
+                        raise AsmError("a list of numbers only, for now", item)
+                    values.append(int(item["value"]))
+                label = self.label("list")
+                self.lists.append((label, values))
+                self.emit(f"movq $2, -{self.tag_at(name)}(%rbp)")
+                self.emit(f"lea {label}(%rip), %rax")
+                self.emit(f"mov %rax, -{self.value_at(name)}(%rbp)")
+                return
+
             if right.get("type") == "String":
                 self.emit(f"movq $-{self.tag_at(name)}, %rax")   # placeholder
                 self.emit(f"movq $1, -{self.tag_at(name)}(%rbp)")
@@ -313,6 +365,13 @@ def program(ast):
     emitter.emit("syscall")
     emitter.emit("leave")
     emitter.emit("ret")
+
+    if emitter.lists:
+        emitter.lines.append(".data")
+        for label, values in emitter.lists:
+            emitter.lines.append(f"{label}: .quad {len(values)}")
+            for value in values:
+                emitter.lines.append(f"    .quad {value}")
 
     if emitter.strings:
         emitter.lines.append(".data")
