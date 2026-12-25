@@ -8,7 +8,7 @@ import Canvas from '../components/Canvas';
 import { highlightCode } from '../lib/highlight';
 
 export default function Home() {
-  const [files, setFiles] = useState([{ name: 'main.om', code: 'say "Hello World"\nrepeat x = 1 to 3 {\n  say "OmLang " + x\n}' }]);
+  const [files, setFiles] = useState([{ name: 'main.om', code: 'say "Hello World"\nrepeat x = 1 till 3 {\n  say "OmLang " + x\n}' }]);
   const [activeIndex, setActiveIndex] = useState(0);
   
   const [output, setOutput] = useState('');
@@ -85,7 +85,7 @@ export default function Home() {
       return;
     }
     
-    // `use "name"` resolves to another open file with that name, or to a
+    // `bring "name"` resolves to another open file with that name, or to a
     // built-in module when no tab matches.
     if (!engineRef.current) {
       setOutput(`Compiling ${safeName}...\n\nLoading the OmLang compiler, one moment...`);
@@ -107,7 +107,7 @@ export default function Home() {
     loaderRef.current = loader;
 
     // Fetch only the modules this program names, before running it. A program
-    // that says `use "reckon"` never downloads the periodic table, the
+    // that says `bring "reckon"` never downloads the periodic table, the
     // heritage texts or the shape library — they stay on the server.
     try {
       const { loadFor } = await import('../lib/omlang/Modules');
