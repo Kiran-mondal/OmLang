@@ -6,7 +6,7 @@ craft upper text {
   i = 0
   loop i < len(text) {
     ch = text[i]
-    when ch >= "a" and ch <= "z" {
+    when ch >= "a" both ch <= "z" {
       out = out + charsAt("ABCDEFGHIJKLMNOPQRSTUVWXYZ", ch)
     } otherwise {
       out = out + ch
@@ -21,7 +21,7 @@ craft lower text {
   i = 0
   loop i < len(text) {
     ch = text[i]
-    when ch >= "A" and ch <= "Z" {
+    when ch >= "A" both ch <= "Z" {
       out = out + charsAt("abcdefghijklmnopqrstuvwxyz", ch)
     } otherwise {
       out = out + ch
@@ -37,7 +37,7 @@ craft charsAt alphabet, ch {
   lowerCase = "abcdefghijklmnopqrstuvwxyz"
   i = 0
   loop i < 26 {
-    when upperCase[i] == ch or lowerCase[i] == ch {
+    when upperCase[i] == ch either lowerCase[i] == ch {
       give alphabet[i]
     }
     i = i + 1
@@ -48,10 +48,10 @@ craft charsAt alphabet, ch {
 craft trim text {
   start = 0
   finish = len(text)
-  loop start < finish and text[start] == " " {
+  loop start < finish both text[start] == " " {
     start = start + 1
   }
-  loop finish > start and text[finish - 1] == " " {
+  loop finish > start both text[finish - 1] == " " {
     finish = finish - 1
   }
   out = ""
@@ -161,7 +161,7 @@ craft replace text, old, fresh {
   out = ""
   i = 0
   loop i < len(text) {
-    when i + len(old) <= len(text) and slice(text, i, i + len(old)) == old {
+    when i + len(old) <= len(text) both slice(text, i, i + len(old)) == old {
       out = out + fresh
       i = i + len(old)
     } otherwise {
@@ -176,7 +176,7 @@ craft replace text, old, fresh {
 craft slice text, begin, finish {
   out = ""
   i = begin
-  loop i < finish and i < len(text) {
+  loop i < finish both i < len(text) {
     out = out + text[i]
     i = i + 1
   }

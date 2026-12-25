@@ -3,7 +3,7 @@
 // Every element comes from the atoms module, so there is no list of 118 rows
 // to keep right by hand.
 
-use "atoms"
+bring "atoms"
 
 say "elements: " + atoms.count()
 

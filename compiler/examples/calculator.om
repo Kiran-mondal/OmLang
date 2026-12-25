@@ -2,7 +2,7 @@
 // operator precedence, then evaluates. Nothing here comes from a library.
 
 craft isDigit(ch) {
-  give ch >= "0" and ch <= "9"
+  give ch >= "0" both ch <= "9"
 }
 
 craft digitValue(ch) {
@@ -34,14 +34,14 @@ craft tokenize(text) {
     ch = text[i]
     when ch == " " {
       i = i + 1
-    } else when isDigit(ch) {
+    } otherwise when isDigit(ch) {
       number = ""
-      loop i < len(text) and isDigit(text[i]) {
+      loop i < len(text) both isDigit(text[i]) {
         number = number + text[i]
         i = i + 1
       }
       tokens = append(tokens, toNumber(number))
-    } else {
+    } otherwise {
       tokens = append(tokens, ch)
       i = i + 1
     }
@@ -77,15 +77,15 @@ craft parseAtom(tokens, pos) {
 craft parseProduct(tokens, pos) {
   value = parseAtom(tokens, pos)
   done = no
-  loop not done and pos[0] < len(tokens) {
+  loop invert done both pos[0] < len(tokens) {
     op = peek(tokens, pos)
     when op == "*" {
       pos[0] = pos[0] + 1
       value = value * parseAtom(tokens, pos)
-    } else when op == "/" {
+    } otherwise when op == "/" {
       pos[0] = pos[0] + 1
       value = value / parseAtom(tokens, pos)
-    } else {
+    } otherwise {
       done = yes
     }
   }
@@ -95,15 +95,15 @@ craft parseProduct(tokens, pos) {
 craft parseSum(tokens, pos) {
   value = parseProduct(tokens, pos)
   done = no
-  loop not done and pos[0] < len(tokens) {
+  loop invert done both pos[0] < len(tokens) {
     op = peek(tokens, pos)
     when op == "+" {
       pos[0] = pos[0] + 1
       value = value + parseProduct(tokens, pos)
-    } else when op == "-" {
+    } otherwise when op == "-" {
       pos[0] = pos[0] + 1
       value = value - parseProduct(tokens, pos)
-    } else {
+    } otherwise {
       done = yes
     }
   }

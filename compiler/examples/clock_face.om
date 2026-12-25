@@ -1,11 +1,11 @@
 // An analog clock, drawn from trigonometry and the turtle.
 // The time is set by hand: OmLang has no clock module yet, so nothing here
 // reads the real time - this draws a face, not a running clock.
-use "reckon"
-use "atlas"
-use "palette"
-use "wander"
-use "mural"
+bring "reckon"
+bring "atlas"
+bring "palette"
+bring "wander"
+bring "mural"
 
 size(360, 360)
 clear("#0d1117")

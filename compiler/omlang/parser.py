@@ -67,33 +67,20 @@ class _Parser:
             return None
         if tok["type"] == "KEYWORD":
             handler = {
-                "show": self.show,
                 "say": self.show,
                 "ask": self.ask_stmt,
-                "if": self.if_stmt,
                 "when": self.if_stmt,
-                "while": self.while_stmt,
                 "loop": self.while_stmt,
-                "for": self.for_stmt,
                 "each": self.for_stmt,
                 "repeat": self.for_stmt,
-                "func": self.func_decl,
                 "craft": self.func_decl,
-                "return": self.return_stmt,
                 "give": self.return_stmt,
-                "break": self.break_stmt,
                 "halt": self.break_stmt,
-                "continue": self.continue_stmt,
                 "skip": self.continue_stmt,
-                "throw": self.throw_stmt,
                 "fling": self.throw_stmt,
-                "try": self.try_stmt,
                 "guard": self.try_stmt,
-                "matrix": self.matrix_decl,
                 "grid": self.matrix_decl,
-                "use": self.use_stmt,
                 "bring": self.use_stmt,
-                "from": self.from_import,
                 "take": self.from_import,
             }.get(tok["value"])
             if handler:
@@ -130,23 +117,17 @@ class _Parser:
         tok = self.advance()
         branches = [{"condition": self.expression(), "body": self.block()}]
 
-        # `maybe` is the documented word; `else if` / `elif`-style `else <cond>`
-        # is accepted so newcomers are not punished for typing what they know.
         while True:
             self.skip_newlines()
-            if self.is_keyword("maybe") or self.is_keyword("elsewhen"):
+            if self.is_keyword("elsewhen"):
                 self.advance()
-            elif self.is_keyword("else") and not self._next_is_brace():
-                self.advance()
-                if self.is_keyword("if") or self.is_keyword("when"):
-                    self.advance()
             else:
                 break
             branches.append({"condition": self.expression(), "body": self.block()})
 
         self.skip_newlines()
         else_body = None
-        if self.is_keyword("otherwise") or (self.is_keyword("else") and self._next_is_brace()):
+        if self.is_keyword("otherwise"):
             self.advance()
             else_body = self.block()
         return {"type": "If", "branches": branches, "elseBody": else_body, "token": tok}
@@ -165,14 +146,14 @@ class _Parser:
         name = self.expect("IDENT", None, "Expected a variable name after 'for'")["value"]
 
         # for item in list { ... }
-        if self.is_keyword("in"):
+        if self.is_keyword("among"):
             self.advance()
             source = self.expression()
             return {"type": "ForIn", "name": name, "list": source, "body": self.block(), "token": tok}
 
-        self.expect("OP", "=", "Expected '=' or 'in' after the loop variable")
+        self.expect("OP", "=", "Expected '=' or 'among' after the loop variable")
         start = self.expression()
-        self.expect("KEYWORD", "to", "Expected 'to' in the for loop")
+        self.expect("KEYWORD", "till", "Expected 'till' in the counting loop")
         end = self.expression()
         return {"type": "For", "name": name, "from": start, "to": end, "body": self.block(), "token": tok}
 
@@ -251,7 +232,7 @@ class _Parser:
     def from_import(self):
         tok = self.advance()  # 'from'
         path = self.expect("STRING", None, "Expected a module name in quotes after 'from'")["value"]
-        self.expect("KEYWORD", "import", "Expected 'import' after the module name")
+        self.expect("KEYWORD", "pick", "Expected 'pick' after the module name")
         names = [self.expect("IDENT", None, "Expected a name to import")["value"]]
         while self.eat("PUNCT", ","):
             names.append(self.expect("IDENT", None, "Expected a name to import")["value"])
@@ -303,10 +284,10 @@ class _Parser:
         return left
 
     def logical_or(self):
-        return self._binary(self.logical_and, {"||"}, {"or": "||"})
+        return self._binary(self.logical_and, {"||"}, {"either": "||"})
 
     def logical_and(self):
-        return self._binary(self.equality, {"&&"}, {"and": "&&"})
+        return self._binary(self.equality, {"&&"}, {"both": "&&"})
 
     def equality(self):
         return self._binary(self.comparison, {"==", "!="})
@@ -321,9 +302,9 @@ class _Parser:
         return self._binary(self.unary, {"*", "/", "%"})
 
     def unary(self):
-        if self.is_op("!") or self.is_op("-") or self.is_keyword("not"):
+        if self.is_op("!") or self.is_op("-") or self.is_keyword("invert"):
             tok = self.advance()
-            op = "!" if tok["value"] == "not" else tok["value"]
+            op = "!" if tok["value"] == "invert" else tok["value"]
             return {"type": "Unary", "op": op, "operand": self.unary(), "token": tok}
         return self.postfix()
 
@@ -333,7 +314,7 @@ class _Parser:
         if tok["type"] in ("NUMBER", "STRING", "IDENT"):
             return True
         if tok["type"] == "KEYWORD" and tok["value"] in (
-            "true", "false", "null", "data", "yes", "no", "nothing", "record"
+            "yes", "no", "nothing", "record"
         ):
             return True
         return False
@@ -420,15 +401,15 @@ class _Parser:
             self.advance()
             return {"type": "Var", "name": tok["value"], "token": tok}
         if tok["type"] == "KEYWORD":
-            if tok["value"] in ("true", "false", "yes", "no"):
+            if tok["value"] in ("yes", "no"):
                 self.advance()
-                return {"type": "Boolean", "value": tok["value"] in ("true", "yes"), "token": tok}
-            if tok["value"] in ("null", "nothing"):
+                return {"type": "Boolean", "value": tok["value"] == "yes", "token": tok}
+            if tok["value"] == "nothing":
                 self.advance()
                 return {"type": "Null", "token": tok}
-            if tok["value"] in ("data", "record"):
+            if tok["value"] == "record":
                 return self.dict_literal()
-            if tok["value"] in ("func", "craft"):
+            if tok["value"] == "craft":
                 return self.lambda_expr()
         if self.is_punct("("):
             self.advance()

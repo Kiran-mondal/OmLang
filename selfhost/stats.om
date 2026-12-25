@@ -80,7 +80,7 @@ craft atPercent values, share {
     key = ordered[a]
     b = a - 1
     moving = yes
-    loop b >= 0 and moving {
+    loop b >= 0 both moving {
       when ordered[b] > key {
         ordered[b + 1] = ordered[b]
         b = b - 1
@@ -102,7 +102,7 @@ craft atPercent values, share {
 }
 
 craft spreadOf left, right {
-  when len(left) != len(right) or len(left) < 2 {
+  when len(left) != len(right) either len(left) < 2 {
     give 0
   }
   meanLeft = 0
@@ -127,7 +127,7 @@ craft spreadOf left, right {
     bottomRight = bottomRight + gapRight * gapRight
     i = i + 1
   }
-  when bottomLeft == 0 or bottomRight == 0 {
+  when bottomLeft == 0 either bottomRight == 0 {
     give 0
   }
   give top / sqrt(bottomLeft * bottomRight)
@@ -175,7 +175,7 @@ craft normalise values {
 }
 
 craft buckets values, size {
-  when len(values) == 0 or size <= 0 {
+  when len(values) == 0 either size <= 0 {
     give []
   }
   low = values[0]

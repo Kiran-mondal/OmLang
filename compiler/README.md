@@ -32,7 +32,7 @@ From Python:
 ```python
 from omlang import run_source
 
-print(run_source('show "Hello World"'))
+print(run_source('say "Hello World"'))
 ```
 
 ## Pipeline
@@ -83,56 +83,56 @@ Everything the browser IDE accepts, plus:
 - **`map`, `filter`, `reduce`** — take a function and a list.
 
 ```omlang
-matrix A = [1, 2 | 3, 4]
-matrix B = [5, 6 | 7, 8]
-show A * B              // 19  22
+grid A = [1, 2 | 3, 4]
+grid B = [5, 6 | 7, 8]
+say A * B              // 19  22
                         // 43  50
-show determinant(A)     // -2
+say determinant(A)     // -2
 
-for n in [10, 20, 30] {
-  show n * 2
+each n among [10, 20, 30] {
+  say n * 2
 }
 ```
 
 ```omlang
 nums = [1, 2, 3, 4]
-doubled = map(func (n) { return n * 2 }, nums)
-evens = filter(func (n) { return n % 2 == 0 }, nums)
-total = reduce(func (a, b) { return a + b }, nums, 0)
+doubled = map(craft (n) { give n * 2 }, nums)
+evens = filter(craft (n) { give n % 2 == 0 }, nums)
+total = reduce(craft (a, b) { give a + b }, nums, 0)
 ```
 
 ## Modules
 
 ```omlang
-use "reckon"
-show reckon.sqrt(16)      // 4
-show reckon.pi
+bring "reckon"
+say reckon.sqrt(16)      // 4
+say reckon.pi
 
-use "words"
-show words.upper("omlang")
-show words.split("a,b", ",")
+bring "words"
+say words.upper("omlang")
+say words.split("a,b", ",")
 
-use "batch"
-show batch.range(0, 4)   // [0, 1, 2, 3]
-show batch.sum([1, 2, 3])
+bring "batch"
+say batch.range(0, 4)   // [0, 1, 2, 3]
+say batch.sum([1, 2, 3])
 ```
 
 A module is a plain record of values, so `reckon.sqrt` is ordinary member access
 and the language needed no new expression syntax.
 
 ```omlang
-from "math" import sqrt, pi     // bring names into scope directly
-show sqrt(81)                   // 9
+take "math" pick sqrt, pi     // bring names into scope directly
+say sqrt(81)                   // 9
 ```
 
-`use "name"` looks for a built-in module first, then for `name.om` next to the
+`bring "name"` looks for a built-in module first, then for `name.om` next to the
 file being run:
 
 Two files in the same folder. `helpers.om`:
 
 ```omlang
-func double(n) {
-  return n * 2
+craft double(n) {
+  give n * 2
 }
 greeting = "hello"
 ```
@@ -140,9 +140,9 @@ greeting = "hello"
 `main.om`:
 
 ```omlang
-use "helpers"
-show helpers.double(21)   // 42
-show helpers.greeting     // hello
+bring "helpers"
+say helpers.double(21)   // 42
+say helpers.greeting     // hello
 ```
 
 | Module | Contents |
@@ -154,7 +154,7 @@ show helpers.greeting     // hello
 | `mural` | `bar`, `line`, `scatter` — draw axes, ticks and labels, then the data |
 | `wander` | `forward`, `back`, `turn`, `right`, `pen_up`, `pen_down`, `color`, `go`, `position`, `heading` |
 
-In the browser IDE, `use "name"` resolves to another open tab with that name,
+In the browser IDE, `bring "name"` resolves to another open tab with that name,
 so a program and its modules can live side by side in the editor.
 
 Each module is loaded once per run, so using it twice does not re-execute it,
@@ -172,14 +172,14 @@ values and draws rectangles, lines or dots; the turtle keeps a position and a he
 a line per step.
 
 ```omlang
-use "mural"
+bring "mural"
 size(360, 240)
 clear("#0d1117")
 mural.bar([3, 7, 2, 9])
 ```
 
 ```omlang
-use "wander"
+bring "wander"
 size(300, 300)
 wander.forward(120)
 wander.turn(90)
@@ -193,11 +193,11 @@ exported here.
 ## Parentheses are optional
 
 ```omlang
-func add a, b {
-  return a + b
+craft add a, b {
+  give a + b
 }
 
-show add 2, 3
+say add 2, 3
 ```
 
 The parenthesised form (`func add(a, b)` and `add(2, 3)`) is still accepted, so

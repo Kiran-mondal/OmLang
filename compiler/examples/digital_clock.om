@@ -1,6 +1,6 @@
 // A digital clock face: seven segments, drawn as rectangles.
 // Like the analog one, it shows a fixed time - OmLang has no clock module yet.
-use "palette"
+bring "palette"
 
 size(420, 220)
 clear("#0d1117")
@@ -13,25 +13,25 @@ clear("#0d1117")
 //   ddd
 craft digit(shape, x, y, w, h) {
   when shape == "0" {
-    give [true, true, true, true, true, true, false]
+    give [yes, yes, yes, yes, yes, yes, no]
   } elsewhen shape == "1" {
-    give [false, true, true, false, false, false, false]
+    give [no, yes, yes, no, no, no, no]
   } elsewhen shape == "2" {
-    give [true, true, false, true, true, false, true]
+    give [yes, yes, no, yes, yes, no, yes]
   } elsewhen shape == "3" {
-    give [true, true, true, true, false, false, true]
+    give [yes, yes, yes, yes, no, no, yes]
   } elsewhen shape == "4" {
-    give [false, true, true, false, false, true, true]
+    give [no, yes, yes, no, no, yes, yes]
   } elsewhen shape == "5" {
-    give [true, false, true, true, false, true, true]
+    give [yes, no, yes, yes, no, yes, yes]
   } elsewhen shape == "6" {
-    give [true, false, true, true, true, true, true]
+    give [yes, no, yes, yes, yes, yes, yes]
   } elsewhen shape == "7" {
-    give [true, true, true, false, false, false, false]
+    give [yes, yes, yes, no, no, no, no]
   } elsewhen shape == "8" {
-    give [true, true, true, true, true, true, true]
+    give [yes, yes, yes, yes, yes, yes, yes]
   } otherwise {
-    give [true, true, true, true, false, true, true]
+    give [yes, yes, yes, yes, no, yes, yes]
   }
 }
 

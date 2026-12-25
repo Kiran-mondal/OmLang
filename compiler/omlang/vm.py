@@ -135,7 +135,7 @@ def format_value(value, depth=0):
     if value is None:
         return "nothing"
     if isinstance(value, bool):
-        return "true" if value else "false"
+        return "yes" if value else "no"
     if isinstance(value, (int, float)):
         return number_str(value)
     if isinstance(value, str):

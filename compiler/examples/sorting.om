@@ -2,7 +2,7 @@
 
 craft copy(items) {
   result = []
-  repeat i = 0 to len(items) - 1 {
+  repeat i = 0 till len(items) - 1 {
     result = append(result, items[i])
   }
   give result
@@ -11,8 +11,8 @@ craft copy(items) {
 craft bubbleSort(items) {
   working = copy(items)
   n = len(working)
-  repeat i = 0 to n - 2 {
-    repeat j = 0 to n - 2 - i {
+  repeat i = 0 till n - 2 {
+    repeat j = 0 till n - 2 - i {
       when working[j] > working[j + 1] {
         swap = working[j]
         working[j] = working[j + 1]
@@ -30,17 +30,17 @@ craft quickSort(items) {
   pivot = items[0]
   smaller = []
   larger = []
-  repeat i = 1 to len(items) - 1 {
+  repeat i = 1 till len(items) - 1 {
     when items[i] < pivot {
       smaller = append(smaller, items[i])
-    } else {
+    } otherwise {
       larger = append(larger, items[i])
     }
   }
   result = quickSort(smaller)
   result = append(result, pivot)
   rest = quickSort(larger)
-  repeat i = 0 to len(rest) - 1 {
+  repeat i = 0 till len(rest) - 1 {
     result = append(result, rest[i])
   }
   give result

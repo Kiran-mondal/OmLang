@@ -5,19 +5,19 @@
 // shortcut, only strings, loops and functions.
 
 craft isDigit ch {
-  give ch >= "0" and ch <= "9"
+  give ch >= "0" both ch <= "9"
 }
 
 craft isLetter ch {
   // no brackets needed: and binds tighter than or, so this reads the
   // same way the compiler reads it
-  give ch >= "a" and ch <= "z" or ch >= "A" and ch <= "Z" or ch == "_"
+  give ch >= "a" both ch <= "z" either ch >= "A" both ch <= "Z" either ch == "_"
 }
 
 craft tokenize text {
   tokens = []
   i = 0
-  while i < len(text) {
+  loop i < len(text) {
     ch = text[i]
     when ch == " " {
       i = i + 1
@@ -25,7 +25,7 @@ craft tokenize text {
       i = i + 1
     } elsewhen isDigit(ch) {
       word = ""
-      loop i < len(text) and isDigit(text[i]) {
+      loop i < len(text) both isDigit(text[i]) {
         word = word + text[i]
         i = i + 1
       }
@@ -36,14 +36,14 @@ craft tokenize text {
       // nor a digit, which reads the same and parses without grouping
       loop i < len(text) {
         ch2 = text[i]
-        when not isLetter(ch2) and not isDigit(ch2) {
+        when invert isLetter(ch2) both invert isDigit(ch2) {
           halt
         }
         word = word + ch2
         i = i + 1
       }
       tokens = append(tokens, "name " + word)
-    } else {
+    } otherwise {
       tokens = append(tokens, "sign " + ch)
       i = i + 1
     }
@@ -52,6 +52,6 @@ craft tokenize text {
 }
 
 source = read("selfhost/sample.om")
-each token in tokenize(source) {
+each token among tokenize(source) {
   say token
 }

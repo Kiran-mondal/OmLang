@@ -15,7 +15,7 @@ craft gcd a, b {
 }
 
 craft lcm a, b {
-  when a == 0 or b == 0 {
+  when a == 0 either b == 0 {
     give 0
   }
   give abs(a * b) / gcd(a, b)
@@ -105,13 +105,13 @@ craft sortCopy values {
   loop a < len(ordered) {
     key = ordered[a]
     b = a - 1
-    moved = true
-    loop b >= 0 and moved {
+    moved = yes
+    loop b >= 0 both moved {
       when ordered[b] > key {
         ordered[b + 1] = ordered[b]
         b = b - 1
       } otherwise {
-        moved = false
+        moved = no
       }
     }
     ordered[b + 1] = key
@@ -153,7 +153,7 @@ craft stddev values {
 }
 
 craft choose n, k {
-  when k < 0 or k > n {
+  when k < 0 either k > n {
     give 0
   }
   give factorial(n) / (factorial(k) * factorial(n - k))

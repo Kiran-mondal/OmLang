@@ -64,7 +64,7 @@ craft sortedAscending items {
     key = ordered[a]
     b = a - 1
     moving = yes
-    loop b >= 0 and moving {
+    loop b >= 0 both moving {
       when ordered[b] > key {
         ordered[b + 1] = ordered[b]
         b = b - 1
@@ -90,7 +90,7 @@ craft unique items {
       }
       j = j + 1
     }
-    when not seen {
+    when invert seen {
       out = append(out, items[i])
     }
     i = i + 1
@@ -120,7 +120,7 @@ craft flat items {
 craft firstOf items, count {
   out = []
   i = 0
-  loop i < count and i < len(items) {
+  loop i < count both i < len(items) {
     out = append(out, items[i])
     i = i + 1
   }

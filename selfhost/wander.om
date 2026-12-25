@@ -1,6 +1,6 @@
 // Turtle and charts, drawn by the interpreter written in OmLang.
-use "wander"
-use "mural"
+bring "wander"
+bring "mural"
 
 size(320, 240)
 clear("#0d1117")

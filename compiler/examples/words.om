@@ -2,7 +2,7 @@
 //
 // Splitting, trimming, replacing and counting are all in the language.
 
-use "words"
+bring "words"
 
 line = "  the quick brown fox jumps over the lazy dog  "
 clean = words.trim(line)

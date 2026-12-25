@@ -22,10 +22,10 @@ craft solve(placed, size) {
     give 1
   }
   total = 0
-  repeat col = 0 to size - 1 {
+  repeat col = 0 till size - 1 {
     when safe(placed, row, col) {
       next = []
-      repeat i = 0 to len(placed) - 1 {
+      repeat i = 0 till len(placed) - 1 {
         next = append(next, placed[i])
       }
       next = append(next, col)
@@ -35,6 +35,6 @@ craft solve(placed, size) {
   give total
 }
 
-repeat n = 4 to 7 {
+repeat n = 4 till 7 {
   say "N=" + n + " -> " + solve([], n) + " solutions"
 }

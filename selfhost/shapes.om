@@ -2,7 +2,7 @@
 // The file is shapes.om because `use "glyph"` loads the builtin module.
 // Every shape is built from line and circle, so no new drawing op is needed.
 
-use "reckon"
+bring "reckon"
 
 craft shapeLine x1, y1, x2, y2 {
   line(x1, y1, x2, y2)

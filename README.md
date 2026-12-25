@@ -74,20 +74,23 @@ deliberate: the extension is the official way to use the language.
 
 ## The language in one table
 
-| OmLang | older word | meaning |
-| --- | --- | --- |
-| `say` | `show` | print |
-| `ask` | — | read a line of text |
-| `craft` / `give` | `func` / `return` | define a function / return |
-| `when` / `elsewhen` / `otherwise` | `if` / `maybe` / `else` | conditions |
-| `loop` / `repeat` / `each` | `while` / `for` / `for … in` | loops |
-| `halt` / `skip` | `break` / `continue` | leave / next |
-| `fling` / `guard` / `oops` | `throw` / `try` / `except` | errors |
-| `record` / `grid` | `data` / `matrix` | a record / a matrix |
-| `bring` / `take` | `use` / `from` | modules |
-| `yes` / `no` / `nothing` | `true` / `false` / `null` | values |
+| OmLang | meaning |
+| --- | --- |
+| `say` / `ask` | print / read a line of text |
+| `craft` / `give` | define a function / return |
+| `when` / `elsewhen` / `otherwise` | conditions |
+| `loop` / `repeat` / `each` | loops |
+| `halt` / `skip` | leave / next |
+| `fling` / `guard` / `oops` | errors |
+| `record` / `grid` | a record / a matrix |
+| `bring` / `take` / `pick` | load a module / named import |
+| `yes` / `no` / `nothing` | values |
+| `both` / `either` / `invert` | and / or / not |
+| `till` / `among` | the end of a count / the list being walked |
 
-`and`, `or`, `not` are the only keywords shared with another language.
+**No keyword is shared with another language.** Not even `and`, `or` and
+`not`: OmLang says `both`, `either` and `invert`, so a program cannot be read
+two ways at once.
 
 **Modules**, each named so no other language's standard library owns the word:
 `reckon` (numbers, trigonometry), `chance` (random), `words` (text), `batch` (lists),
@@ -97,7 +100,7 @@ deliberate: the extension is the official way to use the language.
 `quanta` (physics), `tally` (statistics), `heritage` (texts and periods).
 
 ```omlang
-use "reckon"
+bring "reckon"
 
 grid M = [1, 2 | 3, 4]
 say determinant(M)          // -2

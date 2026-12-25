@@ -2,9 +2,9 @@
 
 craft makeGrid(size) {
   board = []
-  repeat r = 1 to size {
+  repeat r = 1 till size {
     row = []
-    repeat c = 1 to size {
+    repeat c = 1 till size {
       row = append(row, 0)
     }
     board = append(board, row)
@@ -14,12 +14,12 @@ craft makeGrid(size) {
 
 craft neighbours(board, r, c) {
   count = 0
-  repeat dr = -1 to 1 {
-    repeat dc = -1 to 1 {
-      when dr != 0 or dc != 0 {
+  repeat dr = -1 till 1 {
+    repeat dc = -1 till 1 {
+      when dr != 0 either dc != 0 {
         rr = r + dr
         cc = c + dc
-        when rr >= 0 and rr < len(board) and cc >= 0 and cc < len(board[0]) {
+        when rr >= 0 both rr < len(board) both cc >= 0 both cc < len(board[0]) {
           count = count + board[rr][cc]
         }
       }
@@ -30,14 +30,14 @@ craft neighbours(board, r, c) {
 
 craft step(board) {
   next = makeGrid(len(board))
-  repeat r = 0 to len(board) - 1 {
-    repeat c = 0 to len(board[0]) - 1 {
+  repeat r = 0 till len(board) - 1 {
+    repeat c = 0 till len(board[0]) - 1 {
       n = neighbours(board, r, c)
       when board[r][c] == 1 {
-        when n == 2 or n == 3 {
+        when n == 2 either n == 3 {
           next[r][c] = 1
         }
-      } else when n == 3 {
+      } otherwise when n == 3 {
         next[r][c] = 1
       }
     }
@@ -46,12 +46,12 @@ craft step(board) {
 }
 
 craft printGrid(board) {
-  repeat r = 0 to len(board) - 1 {
+  repeat r = 0 till len(board) - 1 {
     line = ""
-    repeat c = 0 to len(board[0]) - 1 {
+    repeat c = 0 till len(board[0]) - 1 {
       when board[r][c] == 1 {
         line = line + "#"
-      } else {
+      } otherwise {
         line = line + "."
       }
     }
@@ -70,7 +70,7 @@ say "generation 0"
 printGrid(board)
 
 g = board
-repeat i = 1 to 4 {
+repeat i = 1 till 4 {
   g = step(g)
 }
 say "generation 4"

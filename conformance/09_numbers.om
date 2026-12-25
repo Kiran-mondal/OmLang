@@ -1,4 +1,4 @@
-use "reckon"
+bring "reckon"
 
 say 1 == 1.0
 say 5 / 0

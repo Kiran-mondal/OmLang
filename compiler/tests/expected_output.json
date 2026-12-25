@@ -45,7 +45,7 @@
   },
   "bools": {
     "ok": true,
-    "output": "true\nfalse\nfalse\nfalse"
+    "output": "yes\nno\nno\nno"
   },
   "nestedData": {
     "ok": true,
@@ -101,7 +101,7 @@
   },
   "stringModule": {
     "ok": true,
-    "output": "OM\n[\"a\", \"b\"]\ntrue\n[\"a\", \"b\"]"
+    "output": "OM\n[\"a\", \"b\"]\nyes\n[\"a\", \"b\"]"
   },
   "listModule": {
     "ok": true,

@@ -15,8 +15,8 @@ export const metadata = {
   },
 };
 
-// The words that make the language itself. Every one of these is OmLang's own
-// except and, or and not — there is no honest alternative for those three.
+// The words that make the language itself. Every one is OmLang's own: no
+// other language's keyword is accepted, so a program cannot be read two ways.
 const KEYWORDS = [
   ['say', 'print a value to the terminal'],
   ['ask', 'read a line the person types'],
@@ -37,8 +37,14 @@ const KEYWORDS = [
   ['grid', 'a matrix, written with rows and | between them'],
   ['bring', 'pull a module in by name'],
   ['take', 'bind a name to a value'],
-  ['yes / no', 'true and false'],
+  ['yes / no', 'the two boolean values'],
   ['nothing', 'the absence of a value'],
+  ['both', 'and — a condition joined to another'],
+  ['either', 'or'],
+  ['invert', 'not'],
+  ['till', 'the last number of a counting loop'],
+  ['among', 'the list an each loop walks'],
+  ['pick', 'the names a take statement brings in'],
 ];
 
 const MODULES = [
@@ -72,18 +78,18 @@ loop i <= 3 {
   ['A conditional that answers a value', `a = 5
 b = 3
 say when a > b { "a is bigger" } otherwise { "b is bigger" }`],
-  ['A matrix, and its product', `use "lattice"
+  ['A matrix, and its product', `bring "lattice"
 
 grid A = [1, 2 | 3, 4]
 grid B = [5, 6 | 7, 8]
 
 say lattice.multiply(A, B)`],
-  ['A drawing, in five lines', `use "glyph"
+  ['A drawing, in five lines', `bring "glyph"
 
 size(300, 300)
 glyph.star(150, 150, 90, 36, 5, "#ffc46b")
 glyph.ring(150, 150, 60, 6, 24, "#58a6ff")`],
-  ['The periodic table, without a table', `use "atoms"
+  ['The periodic table, without a table', `bring "atoms"
 
 say atoms.count()
 say atoms.bySymbol("Fe").name`],
@@ -114,11 +120,11 @@ export default function Docs() {
         say <code className="text-[#e6edf3]">print</code>, OmLang says{' '}
         <code className="text-[#e6edf3]">say</code>; a function is a{' '}
         <code className="text-[#e6edf3]">craft</code> and it returns with{' '}
-        <code className="text-[#e6edf3]">give</code>. Only{' '}
-        <code className="text-[#e6edf3]">and</code>,{' '}
-        <code className="text-[#e6edf3]">or</code> and{' '}
-        <code className="text-[#e6edf3]">not</code> are shared, because there is no honest
-        alternative for those three.
+        <code className="text-[#e6edf3]">give</code>. Even the logical words are its own:{' '}
+        <code className="text-[#e6edf3]">both</code>,{' '}
+        <code className="text-[#e6edf3]">either</code> and{' '}
+        <code className="text-[#e6edf3]">invert</code>. No other language's keyword is
+        accepted, so a program cannot be read two ways at once.
       </p>
 
       <h2 className="mt-10 text-xl font-bold text-[#e6edf3]">Keywords</h2>

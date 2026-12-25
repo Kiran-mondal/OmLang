@@ -3,13 +3,12 @@
 from .errors import OmLangError
 
 KEYWORDS = {
-    "show", "if", "maybe", "otherwise", "while", "for", "to",
-    "func", "return", "throw", "try", "except", "data", "matrix", "else", "in", "use", "from", "import",
-    "true", "false", "null", "and", "or", "not", "break", "continue",
-    # OmLang's own words, kept alongside the familiar ones.
-    "say", "ask", "when", "elsewhen", "loop", "each", "repeat", "craft", "give",
-    "halt", "skip", "fling", "guard", "oops", "record", "grid", "bring",
-    "take", "yes", "no", "nothing",
+    # Every keyword is OmLang's own word. None of them is a keyword in
+    # another language, so a program cannot be read as two different things.
+    "say", "ask", "when", "elsewhen", "otherwise", "loop", "each", "repeat",
+    "craft", "give", "halt", "skip", "fling", "guard", "oops", "record",
+    "grid", "bring", "take", "yes", "no", "nothing",
+    "both", "either", "invert", "till", "among", "pick",
 }
 
 TWO_CHAR_OPS = {"==", "!=", "<=", ">=", "&&", "||"}

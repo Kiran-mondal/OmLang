@@ -1,7 +1,7 @@
 // Geometry, written in OmLang: the same answers as compiler/omlang/atlas.py.
 // The trigonometry comes from reckon, which the compiler provides.
 
-use "reckon"
+bring "reckon"
 
 craft distance x1, y1, x2, y2 {
   dx = x2 - x1

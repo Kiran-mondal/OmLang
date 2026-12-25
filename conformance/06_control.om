@@ -1,4 +1,4 @@
-repeat i = 1 to 5 {
+repeat i = 1 till 5 {
   when i == 2 {
     skip
   }
@@ -12,6 +12,6 @@ loop n < 3 {
   n = n + 1
 }
 say n
-each item in [10, 20] {
+each item among [10, 20] {
   say item
 }

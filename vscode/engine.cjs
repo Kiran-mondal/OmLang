@@ -24,10 +24,10 @@ var __copyProps = (to, from, except, desc) => {
 };
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
-// ../lib/omlang/Errors.js
+// lib/omlang/Errors.js
 var OmlangError;
 var init_Errors = __esm({
-  "../lib/omlang/Errors.js"() {
+  "lib/omlang/Errors.js"() {
     OmlangError = class extends Error {
       /**
        * @param {string} message
@@ -47,7 +47,7 @@ var init_Errors = __esm({
   }
 });
 
-// ../lib/omlang/Values.js
+// lib/omlang/Values.js
 function makeMatrix(rows) {
   Object.defineProperty(rows, MATRIX_MARK, { value: true, enumerable: false });
   return rows;
@@ -64,14 +64,14 @@ function sameShape(a, b) {
 }
 var MATRIX_MARK, BUILTIN, isMatrix;
 var init_Values = __esm({
-  "../lib/omlang/Values.js"() {
+  "lib/omlang/Values.js"() {
     MATRIX_MARK = "__omlangMatrix__";
     BUILTIN = /* @__PURE__ */ Symbol("builtin");
     isMatrix = (value) => Array.isArray(value) && value[MATRIX_MARK] === true;
   }
 });
 
-// ../lib/omlang/Scene.js
+// lib/omlang/Scene.js
 function beginScene() {
   active = { width: DEFAULT_WIDTH, height: DEFAULT_HEIGHT, ops: [] };
   return active;
@@ -91,17 +91,17 @@ function resetScene() {
 }
 var DEFAULT_WIDTH, DEFAULT_HEIGHT, active;
 var init_Scene = __esm({
-  "../lib/omlang/Scene.js"() {
+  "lib/omlang/Scene.js"() {
     DEFAULT_WIDTH = 480;
     DEFAULT_HEIGHT = 320;
     active = null;
   }
 });
 
-// ../lib/omlang/atoms.js
+// lib/omlang/atoms.js
 var fn, ELEMENT_ROWS, ELEMENTS, findElement, lookup, field, MOLECULE_ROWS, MOLECULES, moleculeBy, REACTION_ROWS, REACTIONS, formulaParts, sideCounts, isBalanced, ATOMS_MODULE;
 var init_atoms = __esm({
-  "../lib/omlang/atoms.js"() {
+  "lib/omlang/atoms.js"() {
     init_Values();
     fn = (name, call) => ({ [BUILTIN]: true, name, fn: call });
     ELEMENT_ROWS = [
@@ -463,10 +463,10 @@ var init_atoms = __esm({
   }
 });
 
-// ../lib/omlang/quanta.js
+// lib/omlang/quanta.js
 var fn2, gcd, factorial, fibonacci, isPrime, mean, median, mode, variance, QUANTA, TALLY;
 var init_quanta = __esm({
-  "../lib/omlang/quanta.js"() {
+  "lib/omlang/quanta.js"() {
     init_Values();
     fn2 = (name, call) => ({ [BUILTIN]: true, name, fn: call });
     gcd = (a, b) => {
@@ -592,10 +592,10 @@ var init_quanta = __esm({
   }
 });
 
-// ../lib/omlang/heritage.js
+// lib/omlang/heritage.js
 var fn3, TEXTS, PERIODS, CONTRIBUTIONS, pick, textDetails, search, HERITAGE;
 var init_heritage = __esm({
-  "../lib/omlang/heritage.js"() {
+  "lib/omlang/heritage.js"() {
     init_Values();
     fn3 = (name, call) => ({ [BUILTIN]: true, name, fn: call });
     TEXTS = [
@@ -932,10 +932,10 @@ var init_heritage = __esm({
   }
 });
 
-// ../lib/omlang/wire.js
+// lib/omlang/wire.js
 var fn4, explain, WIRE;
 var init_wire = __esm({
-  "../lib/omlang/wire.js"() {
+  "lib/omlang/wire.js"() {
     init_Values();
     init_Errors();
     fn4 = (name, call) => ({ [BUILTIN]: true, name, fn: call });
@@ -956,10 +956,10 @@ var init_wire = __esm({
   }
 });
 
-// ../lib/omlang/lattice.js
+// lib/omlang/lattice.js
 var fn5, asGrid, LATTICE;
 var init_lattice = __esm({
-  "../lib/omlang/lattice.js"() {
+  "lib/omlang/lattice.js"() {
     init_Values();
     fn5 = (name, call) => ({ [BUILTIN]: true, name, fn: call });
     asGrid = (value, side) => {
@@ -994,10 +994,10 @@ var init_lattice = __esm({
   }
 });
 
-// ../lib/omlang/glyph.js
+// lib/omlang/glyph.js
 var fn6, line, circle, ink, polygonPath, GLYPH;
 var init_glyph = __esm({
-  "../lib/omlang/glyph.js"() {
+  "lib/omlang/glyph.js"() {
     init_Values();
     init_Scene();
     fn6 = (name, call) => ({ [BUILTIN]: true, name, fn: call });
@@ -1092,7 +1092,7 @@ var init_glyph = __esm({
   }
 });
 
-// ../lib/omlang/Engine.js
+// lib/omlang/Engine.js
 var Engine_exports = {};
 __export(Engine_exports, {
   checkSource: () => checkSource,
@@ -1102,41 +1102,14 @@ __export(Engine_exports, {
 });
 module.exports = __toCommonJS(Engine_exports);
 
-// ../lib/omlang/Lexer.js
+// lib/omlang/Lexer.js
 init_Errors();
 var KEYWORDS = /* @__PURE__ */ new Set([
-  "show",
-  "if",
-  "maybe",
-  "otherwise",
-  "while",
-  "for",
-  "to",
-  "func",
-  "return",
-  "throw",
-  "try",
-  "except",
-  "data",
-  "matrix",
-  "else",
-  "in",
-  "use",
-  "from",
-  "import",
-  "true",
-  "false",
-  "null",
-  "and",
-  "or",
-  "not",
-  ,
-  "break",
-  "continue",
   "say",
   "ask",
   "when",
   "elsewhen",
+  "otherwise",
   "loop",
   "each",
   "repeat",
@@ -1153,7 +1126,13 @@ var KEYWORDS = /* @__PURE__ */ new Set([
   "take",
   "yes",
   "no",
-  "nothing"
+  "nothing",
+  "both",
+  "either",
+  "invert",
+  "till",
+  "among",
+  "pick"
 ]);
 var TWO_CHAR_OPS = /* @__PURE__ */ new Set(["==", "!=", "<=", ">=", "&&", "||"]);
 var ONE_CHAR_OPS = /* @__PURE__ */ new Set(["+", "-", "*", "/", "%", "<", ">", "=", "!"]);
@@ -1305,7 +1284,7 @@ function tokenize(source) {
   return tokens;
 }
 
-// ../lib/omlang/Parser.js
+// lib/omlang/Parser.js
 init_Errors();
 function parse(tokens) {
   return new Parser(tokens).parseProgram();
@@ -1366,60 +1345,34 @@ var Parser = class {
     }
     if (token.type === "KEYWORD") {
       switch (token.value) {
-        case "show":
+        case "say":
           return this.parseShow();
         case "ask":
           return this.parseAsk();
-        case "say":
-          return this.parseShow();
-        case "if":
-          return this.parseIf();
         case "when":
           return this.parseIf();
-        case "while":
-          return this.parseWhile();
         case "loop":
           return this.parseWhile();
-        case "for":
-          return this.parseFor();
         case "each":
           return this.parseFor();
         case "repeat":
           return this.parseFor();
-        case "func":
-          return this.parseFunc();
         case "craft":
           return this.parseFunc();
-        case "return":
-          return this.parseReturn();
         case "give":
           return this.parseReturn();
-        case "break":
-          return { type: "Break", token: this.next() };
         case "halt":
           return { type: "Break", token: this.next() };
-        case "continue":
-          return { type: "Continue", token: this.next() };
         case "skip":
           return { type: "Continue", token: this.next() };
-        case "throw":
-          return this.parseThrow();
         case "fling":
           return this.parseThrow();
-        case "try":
-          return this.parseTry();
         case "guard":
           return this.parseTry();
-        case "matrix":
-          return this.parseMatrix();
         case "grid":
           return this.parseMatrix();
-        case "use":
-          return this.parseUse();
         case "bring":
           return this.parseUse();
-        case "from":
-          return this.parseFromImport();
         case "take":
           return this.parseFromImport();
         default:
@@ -1462,11 +1415,8 @@ var Parser = class {
     branches.push({ condition: firstCondition, body: this.parseBlock() });
     for (; ; ) {
       this.skipNewlines();
-      if (this.isKeyword("maybe") || this.isKeyword("elsewhen")) {
+      if (this.isKeyword("elsewhen")) {
         this.next();
-      } else if (this.isKeyword("else") && !this.nextIsBrace()) {
-        this.next();
-        if (this.isKeyword("if")) this.next();
       } else {
         break;
       }
@@ -1475,7 +1425,7 @@ var Parser = class {
     }
     this.skipNewlines();
     let elseBody = null;
-    if (this.isKeyword("otherwise") || this.isKeyword("else") && this.nextIsBrace()) {
+    if (this.isKeyword("otherwise")) {
       this.next();
       elseBody = this.parseBlock();
     }
@@ -1494,15 +1444,15 @@ var Parser = class {
   parseFor() {
     const token = this.next();
     const nameToken = this.expect("IDENT", void 0, "Expected a variable name after 'for'");
-    if (this.isKeyword("in")) {
+    if (this.isKeyword("among")) {
       this.next();
       const list = this.parseExpression();
       const body2 = this.parseBlock();
       return { type: "ForIn", name: nameToken.value, list, body: body2, token };
     }
-    this.expect("OP", "=", "Expected '=' or 'in' after the loop variable");
+    this.expect("OP", "=", "Expected '=' or 'among' after the loop variable");
     const from = this.parseExpression();
-    this.expect("KEYWORD", "to", "Expected 'to' in the for loop");
+    this.expect("KEYWORD", "till", "Expected 'till' in the counting loop");
     const to = this.parseExpression();
     const body = this.parseBlock();
     return { type: "For", name: nameToken.value, from, to, body, token };
@@ -1546,7 +1496,7 @@ var Parser = class {
   startsArgument() {
     const token = this.peek();
     if (token.type === "NUMBER" || token.type === "STRING" || token.type === "IDENT") return true;
-    if (token.type === "KEYWORD" && ["true", "false", "null", "data"].includes(token.value)) return true;
+    if (token.type === "KEYWORD" && ["yes", "no", "nothing", "record"].includes(token.value)) return true;
     return false;
   }
   bareArguments() {
@@ -1586,7 +1536,7 @@ var Parser = class {
   parseFromImport() {
     const token = this.next();
     const pathToken = this.expect("STRING", void 0, "Expected a module name in quotes after 'from'");
-    this.expect("KEYWORD", "import", "Expected 'import' after the module name");
+    this.expect("KEYWORD", "pick", "Expected 'pick' after the module name");
     const names = [this.expect("IDENT", void 0, "Expected a name to import").value];
     while (this.eat("PUNCT", ",")) {
       names.push(this.expect("IDENT", void 0, "Expected a name to import").value);
@@ -1627,19 +1577,19 @@ var Parser = class {
   }
   parseOr() {
     let left = this.parseAnd();
-    while (this.isOp("||") || this.isKeyword("or")) {
+    while (this.isOp("||") || this.isKeyword("either")) {
       const token = this.next();
       const right2 = this.parseAnd();
-      left = { type: "Binary", op: token.value === "or" ? "||" : token.value, left, right: right2, token };
+      left = { type: "Binary", op: token.value === "either" ? "||" : token.value, left, right: right2, token };
     }
     return left;
   }
   parseAnd() {
     let left = this.parseEquality();
-    while (this.isOp("&&") || this.isKeyword("and")) {
+    while (this.isOp("&&") || this.isKeyword("both")) {
       const token = this.next();
       const right2 = this.parseEquality();
-      left = { type: "Binary", op: token.value === "and" ? "&&" : token.value, left, right: right2, token };
+      left = { type: "Binary", op: token.value === "both" ? "&&" : token.value, left, right: right2, token };
     }
     return left;
   }
@@ -1680,10 +1630,10 @@ var Parser = class {
     return left;
   }
   parseUnary() {
-    if (this.isOp("!") || this.isOp("-") || this.isKeyword("not")) {
+    if (this.isOp("!") || this.isOp("-") || this.isKeyword("invert")) {
       const token = this.next();
       const operand = this.parseUnary();
-      const op = token.value === "not" ? "!" : token.value;
+      const op = token.value === "invert" ? "!" : token.value;
       return { type: "Unary", op, operand, token };
     }
     return this.parsePostfix();
@@ -1763,15 +1713,15 @@ var Parser = class {
       return { type: "Var", name: token.value, token };
     }
     if (token.type === "KEYWORD") {
-      if (["true", "false", "yes", "no"].includes(token.value)) {
+      if (["yes", "no"].includes(token.value)) {
         this.next();
-        return { type: "Boolean", value: token.value === "true" || token.value === "yes", token };
+        return { type: "Boolean", value: token.value === "yes", token };
       }
-      if (token.value === "null" || token.value === "nothing") {
+      if (token.value === "nothing") {
         this.next();
         return { type: "Null", token };
       }
-      if (token.value === "data" || token.value === "record") {
+      if (token.value === "record") {
         return this.parseDict();
       }
     }
@@ -1856,10 +1806,10 @@ var Parser = class {
   }
 };
 
-// ../lib/omlang/Interpreter.js
+// lib/omlang/Interpreter.js
 init_Errors();
 
-// ../lib/omlang/StandardLibrary.js
+// lib/omlang/StandardLibrary.js
 init_Values();
 init_Errors();
 init_Scene();
@@ -2157,10 +2107,10 @@ var std = {
   sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 };
 
-// ../lib/omlang/Interpreter.js
+// lib/omlang/Interpreter.js
 init_Values();
 
-// ../lib/omlang/Modules.js
+// lib/omlang/Modules.js
 init_Values();
 init_atoms();
 init_quanta();
@@ -2169,7 +2119,7 @@ init_wire();
 init_lattice();
 init_glyph();
 
-// ../lib/omlang/Charts.js
+// lib/omlang/Charts.js
 init_Values();
 init_Scene();
 var DEFAULT_INK = "#58a6ff";
@@ -2289,7 +2239,7 @@ var CHART = {
   scatter: fn7("chart.scatter", scatter)
 };
 
-// ../lib/omlang/Turtle.js
+// lib/omlang/Turtle.js
 init_Values();
 init_Scene();
 var DEFAULT_INK2 = "#58a6ff";
@@ -2401,7 +2351,7 @@ var TURTLE = {
   heading: fn8("turtle.heading", heading)
 };
 
-// ../lib/omlang/Modules.js
+// lib/omlang/Modules.js
 var fn9 = (name, call) => ({ [BUILTIN]: true, name, fn: call });
 var isNum2 = (value) => typeof value === "number" && Number.isFinite(value);
 var roundHalfUp = (value, places = null) => {
@@ -2587,7 +2537,7 @@ function moduleName(path) {
   return base.endsWith(".om") ? base.slice(0, -3) : base;
 }
 
-// ../lib/omlang/Interpreter.js
+// lib/omlang/Interpreter.js
 var MAX_STEPS = 1e6;
 var MAX_CALL_DEPTH = 200;
 var MAX_OUTPUT_LINES = 5e3;
@@ -2660,7 +2610,7 @@ function formatValue(value, depth = 0) {
   if (value === null || value === void 0) return "nothing";
   if (typeof value === "string") return depth === 0 ? value : JSON.stringify(value);
   if (typeof value === "number") return String(value);
-  if (typeof value === "boolean") return value ? "true" : "false";
+  if (typeof value === "boolean") return value ? "yes" : "no";
   if (typeof value === "function") return "[native function]";
   if (value instanceof FunctionValue) return `func ${value.name}(${value.params.join(", ")})`;
   if (value[BUILTIN]) return `builtin ${value.name}`;
@@ -3202,7 +3152,7 @@ var Interpreter = class {
   }
 };
 
-// ../lib/omlang/Checker.js
+// lib/omlang/Checker.js
 init_Errors();
 var BUILTIN_NAMES = new Set(Object.keys(std).concat(["map", "filter", "reduce"]));
 function check(program) {
@@ -3450,7 +3400,7 @@ var Checker = class {
   }
 };
 
-// ../lib/omlang/Engine.js
+// lib/omlang/Engine.js
 init_Scene();
 init_Errors();
 function createModuleLoader(resolve) {

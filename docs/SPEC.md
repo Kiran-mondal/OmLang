@@ -22,32 +22,27 @@ implementations disagree with it, the implementations are wrong.
   `9007199254740992`.
 - **Strings** are double-quoted, with `\"`, `\\`, `\n` and `\t` escapes.
 - **Names** start with a letter or `_` and continue with letters, digits or `_`.
-- **Keywords** (reserved, cannot be names). OmLang's own words come first; the
-  familiar word after the slash still works, so older programs keep running:
+- **Keywords** (reserved, cannot be names). Every one is OmLang's own word: no
+  other language's keyword is accepted here, so a program cannot be read two
+  ways at once.
 
-  | OmLang | also accepted | meaning |
-  | --- | --- | --- |
-  | `say` | `show` | print |
-  | `when` | `if` | condition |
-  | `elsewhen` | `maybe` | else if |
-  | `otherwise` | `else` | else |
-  | `loop` | `while` | loop while true |
-  | `repeat` | `for` | counting loop |
-  | `each` | `for` | loop over a list |
-  | `craft` | `func` | define a function |
-  | `give` | `return` | return |
-  | `halt` | `break` | leave the loop |
-  | `skip` | `continue` | next turn |
-  | `fling` | `throw` | raise an error |
-  | `guard` / `oops` | `try` / `except` | handle an error |
-  | `record` | `data` | a record |
-  | `grid` | `matrix` | a matrix |
-  | `bring` | `use` | load a module |
-  | `take` | `from` | named import |
-  | `yes` / `no` | `true` / `false` | booleans |
-  | `nothing` | `null` | the empty value |
-  | `and` `or` `not` `to` `in` | — | unchanged |
-- **Operators:** `+ - * / %` `== != < <= > >=` `and or not` `=` `[ ] ( ) { } , .`
+  | OmLang | meaning |
+  | --- | --- |
+  | `say` | print |
+  | `ask` | read a line of text |
+  | `when` / `elsewhen` / `otherwise` | condition, else if, else |
+  | `loop` | loop while a condition holds |
+  | `repeat` | counting loop |
+  | `each` | loop over a list |
+  | `craft` / `give` | define a function / return |
+  | `halt` / `skip` | leave the loop / next turn |
+  | `fling` / `guard` / `oops` | raise, catch, handle an error |
+  | `record` / `grid` | a record / a matrix |
+  | `bring` / `take` / `pick` | load a module / named import |
+  | `yes` / `no` / `nothing` | the values |
+  | `both` / `either` / `invert` | and / or / not |
+  | `till` / `among` | the end of a count / the list being walked |
+- **Operators:** `+ - * / %` `== != < <= > >=` `both either invert` `=` `[ ] ( ) { } , .`
 
 ## 3. Values
 
@@ -141,7 +136,7 @@ func name a, b { return expr }  // parens optional; also func name(a, b)
 return expr
 throw expr
 try { } except e { }            // e is the message without the line and column
-use "module"                    // math random string list charts turtle
+bring "module"                  // math random string list charts turtle
 from "module" import name
 ```
 

@@ -3,10 +3,10 @@
 // mistakes, suggestions while typing, and a line of help when you hover a name.
 
 const KEYWORDS = [
-  'show', 'if', 'maybe', 'otherwise', 'else', 'while', 'for', 'to', 'in',
-  'func', 'return', 'throw', 'try', 'except', 'data', 'matrix', 'use',
-  'from', 'import', 'break', 'continue', 'true', 'false', 'null', 'and',
-  'or', 'not',
+  'say', 'ask', 'when', 'elsewhen', 'otherwise', 'loop', 'repeat', 'each',
+  'till', 'among', 'craft', 'give', 'fling', 'guard', 'oops', 'halt', 'skip',
+  'record', 'grid', 'bring', 'take', 'pick', 'yes', 'no', 'nothing',
+  'both', 'either', 'invert',
 ];
 
 const BUILTIN_DOCS = {

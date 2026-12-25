@@ -3,8 +3,8 @@
 // The matrix product, the bias and the per-cell function are the language's
 // own, so nothing here is a loop over indices.
 
-use "lattice"
-use "reckon"
+bring "lattice"
+bring "reckon"
 
 craft sigmoid x {
   give 1 / (1 + reckon.exp(0 - x))

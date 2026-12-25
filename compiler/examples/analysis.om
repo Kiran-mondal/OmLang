@@ -3,7 +3,7 @@
 // mean, median, mode, variance and standard deviation are all in the
 // language, so this is a report rather than a calculation.
 
-use "tally"
+bring "tally"
 
 readings = [12, 15, 11, 19, 14, 15, 23, 9, 15, 18]
 

@@ -3,9 +3,9 @@
 // Twelve stars round a circle, three rings and eight wedges. The angles are
 // the only numbers in the program; the shapes do the rest.
 
-use "glyph"
-use "palette"
-use "reckon"
+bring "glyph"
+bring "palette"
+bring "reckon"
 
 size(560, 560)
 color("#0d1117")

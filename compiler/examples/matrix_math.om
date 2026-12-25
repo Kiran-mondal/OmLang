@@ -6,15 +6,15 @@ say A * B
 say transpose(A)
 say determinant(A)
 
-repeat row in [10, 20, 30] {
+repeat row among [10, 20, 30] {
   say row * 2
 }
 
 x = 5
 when x > 10 {
   say "big"
-} else when x > 3 {
+} otherwise when x > 3 {
   say "medium"
-} else {
+} otherwise {
   say "small"
 }

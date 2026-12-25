@@ -1,4 +1,4 @@
-use "mural"
+bring "mural"
 size(200, 100)
 clear("#000000")
 mural.bar([1, 2, 3])

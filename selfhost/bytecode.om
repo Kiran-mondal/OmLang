@@ -8,18 +8,18 @@
 // The front half - tokenizer and parser - is the same code as mini.om's,
 // copied in so the file stands alone.
 
-use "reckon"
-use "chance"
-use "words"
-use "batch"
-use "mural"
-use "wander"
-use "palette"
-use "atlas"
-use "heritage"
-use "tally"
-use "quanta"
-use "atoms"
+bring "reckon"
+bring "chance"
+bring "words"
+bring "batch"
+bring "mural"
+bring "wander"
+bring "palette"
+bring "atlas"
+bring "heritage"
+bring "tally"
+bring "quanta"
+bring "atoms"
 
 // An OmLang interpreter, written in OmLang.
 //
@@ -31,7 +31,7 @@ use "atoms"
 
 // use, not bring: the host resolves a file module for use, and the
 // aliases below put the names in this scope.
-use "parser"
+bring "parser"
 tokenize = parser.tokenize
 peek = parser.peek
 nextIsSign = parser.nextIsSign
@@ -49,34 +49,34 @@ parseStatements = parser.parseStatements
 // for the first load only; everything after that uses the shared parser.
 
 craft bootDigit ch {
-  give ch >= "0" and ch <= "9"
+  give ch >= "0" both ch <= "9"
 }
 
 craft bootLetter ch {
-  give ch >= "a" and ch <= "z" or ch >= "A" and ch <= "Z" or ch == "_"
+  give ch >= "a" both ch <= "z" either ch >= "A" both ch <= "Z" either ch == "_"
 }
 
 craft bootstrapTokens text {
   tokens = []
   i = 0
-  while i < len(text) {
+  loop i < len(text) {
     ch = text[i]
-    when ch == " " or ch == "\t" or ch == "\r" or ch == "\n" {
+    when ch == " " either ch == "\t" either ch == "\r" either ch == "\n" {
       i = i + 1
-    } elsewhen ch == "/" and i + 1 < len(text) and text[i + 1] == "/" {
-      loop i < len(text) and text[i] != "\n" {
+    } elsewhen ch == "/" both i + 1 < len(text) both text[i + 1] == "/" {
+      loop i < len(text) both text[i] != "\n" {
         i = i + 1
       }
     } elsewhen bootDigit(ch) {
       word = ""
-      loop i < len(text) and bootDigit(text[i]) {
+      loop i < len(text) both bootDigit(text[i]) {
         word = word + text[i]
         i = i + 1
       }
-      when i < len(text) and text[i] == "." {
+      when i < len(text) both text[i] == "." {
         word = word + "."
         i = i + 1
-        loop i < len(text) and bootDigit(text[i]) {
+        loop i < len(text) both bootDigit(text[i]) {
           word = word + text[i]
           i = i + 1
         }
@@ -86,7 +86,7 @@ craft bootstrapTokens text {
       word = ""
       loop i < len(text) {
         ch2 = text[i]
-        when not bootLetter(ch2) and not bootDigit(ch2) {
+        when invert bootLetter(ch2) both invert bootDigit(ch2) {
           halt
         }
         word = word + ch2
@@ -96,8 +96,8 @@ craft bootstrapTokens text {
     } elsewhen ch == "\"" {
       word = ""
       i = i + 1
-      loop i < len(text) and text[i] != "\"" {
-        when text[i] == "\\" and i + 1 < len(text) {
+      loop i < len(text) both text[i] != "\"" {
+        when text[i] == "\\" both i + 1 < len(text) {
           next = text[i + 1]
           when next == "n" {
             word = word + "\n"
@@ -118,12 +118,12 @@ craft bootstrapTokens text {
       }
       i = i + 1
       tokens = append(tokens, record { kind: "string", text: word })
-    } else {
+    } otherwise {
       next = ""
       when i + 1 < len(text) {
         next = text[i + 1]
       }
-      when (ch == "<" or ch == ">" or ch == "=" or ch == "!") and next == "=" {
+      when (ch == "<" either ch == ">" either ch == "=" either ch == "!") both next == "=" {
         tokens = append(tokens, record { kind: "sign", text: ch + next })
         i = i + 2
       } otherwise {
@@ -138,7 +138,7 @@ craft bootstrapTokens text {
 craft digitValue ch {
   digits = "0123456789"
   i = 0
-  while i < len(digits) {
+  loop i < len(digits) {
     when digits[i] == ch {
       give i
     }
@@ -150,7 +150,7 @@ craft digitValue ch {
 craft toNumber text {
   whole = 0
   i = 0
-  while i < len(text) and text[i] != "." {
+  loop i < len(text) both text[i] != "." {
     whole = whole * 10 + digitValue(text[i])
     i = i + 1
   }
@@ -160,7 +160,7 @@ craft toNumber text {
   i = i + 1
   part = 0
   scale = 1
-  while i < len(text) {
+  loop i < len(text) {
     part = part * 10 + digitValue(text[i])
     scale = scale * 10
     i = i + 1
@@ -170,7 +170,7 @@ craft toNumber text {
 
 craft lookup vars, name {
   i = len(vars) - 1
-  while i >= 0 {
+  loop i >= 0 {
     when vars[i].name == name {
       give vars[i].value
     }
@@ -181,16 +181,16 @@ craft lookup vars, name {
 
 craft remember vars, name, value {
   i = 0
-  found = false
-  while i < len(vars) and not found {
+  found = no
+  loop i < len(vars) both invert found {
     when vars[i].name == name {
       entry = vars[i]
       entry.value = value
-      found = true
+      found = yes
     }
     i = i + 1
   }
-  when not found {
+  when invert found {
     vars = append(vars, record { name: name, value: value })
   }
   give vars
@@ -198,13 +198,13 @@ craft remember vars, name, value {
 
 craft hasName vars, name {
   i = 0
-  while i < len(vars) {
+  loop i < len(vars) {
     when vars[i].name == name {
-      give true
+      give yes
     }
     i = i + 1
   }
-  give false
+  give no
 }
 
 craft applyBuiltin name, args {
@@ -386,10 +386,10 @@ craft applyBuiltin name, args {
 }
 
 craft isTrue value {
-  when value == false or value == nothing or value == 0 or value == "" {
-    give false
+  when value == no either value == nothing either value == 0 either value == "" {
+    give no
   }
-  give true
+  give yes
 }
 
 // ------------------------------------------------------- the compiler
@@ -416,7 +416,7 @@ craft compileExpr node, code {
   }
   when node.kind == "list" {
     i = 0
-    while i < len(node.items) {
+    loop i < len(node.items) {
       code = compileExpr(node.items[i], code)
       i = i + 1
     }
@@ -426,12 +426,12 @@ craft compileExpr node, code {
     // Values first, then the keys, because the machine pops in reverse: this
     // way each take leaves the pairs in the order they were written.
     i = 0
-    while i < len(node.values) {
+    loop i < len(node.values) {
       code = compileExpr(node.values[i], code)
       i = i + 1
     }
     i = 0
-    while i < len(node.keys) {
+    loop i < len(node.keys) {
       code = emit(code, "STR", node.keys[i])
       i = i + 1
     }
@@ -461,7 +461,7 @@ craft compileExpr node, code {
   }
   when node.kind == "call" {
     i = 0
-    while i < len(node.args) {
+    loop i < len(node.args) {
       code = compileExpr(node.args[i], code)
       i = i + 1
     }
@@ -525,7 +525,7 @@ craft compileExpr node, code {
 
 craft compile statements, code {
   i = 0
-  while i < len(statements) {
+  loop i < len(statements) {
     node = statements[i]
     when node.kind == "say" {
       code = compileExpr(node.expr, code)
@@ -541,7 +541,7 @@ craft compile statements, code {
       // `slot`, not `i`: compile() already uses i for the statement loop, and
       // assignment reaches the nearest binding.
       slot = 0
-      while slot < len(node.indexes) {
+      loop slot < len(node.indexes) {
         code = compileExpr(node.indexes[slot], code)
         slot = slot + 1
       }
@@ -576,9 +576,9 @@ craft compile statements, code {
       // the addresses of its functions are addresses in this program. Running
       // it in a separate list would leave every call pointing at the wrong
       // place.
-      when node.path != "reckon" and node.path != "chance" and node.path != "words" and node.path != "batch" and node.path != "mural" and node.path != "wander" and node.path != "palette" and node.path != "atlas" and node.path != "atoms" and node.path != "quanta" and node.path != "tally" and node.path != "heritage" and node.path != "wire" {
+      when node.path != "reckon" both node.path != "chance" both node.path != "words" both node.path != "batch" both node.path != "mural" both node.path != "wander" both node.path != "palette" both node.path != "atlas" both node.path != "atoms" both node.path != "quanta" both node.path != "tally" both node.path != "heritage" both node.path != "wire" {
         text = read(node.path + ".om")
-        moduleStatements = parseStatements(tokenize(text), [0], false)
+        moduleStatements = parseStatements(tokenize(text), [0], no)
         code = compile(moduleStatements, code)
       }
     } elsewhen node.kind == "guard" {
@@ -629,9 +629,9 @@ craft compile statements, code {
       key = len(code)
       counterName = "__count" + key
       limitName = "__upto" + key
-      code = compileExpr(node.from, code)
+      code = compileExpr(node.take, code)
       code = emit(code, "STORE", counterName)
-      code = compileExpr(node.to, code)
+      code = compileExpr(node.till, code)
       code = emit(code, "STORE", limitName)
       top = len(code)
       code = emit(code, "LOAD", counterName)
@@ -650,9 +650,9 @@ craft compile statements, code {
       code = patch(code, leave, len(code))
     } elsewhen node.kind == "matrix" {
       r = 0
-      while r < len(node.rows) {
+      loop r < len(node.rows) {
         c = 0
-        while c < len(node.rows[r]) {
+        loop c < len(node.rows[r]) {
           code = compileExpr(node.rows[r][c], code)
           c = c + 1
         }
@@ -705,7 +705,7 @@ craft callFunction code, fn, args {
   // A function can see its own name, which is what makes recursion work.
   inner = remember(inner, fn.name, fn)
   i = 0
-  while i < len(fn.params) {
+  loop i < len(fn.params) {
     inner = remember(inner, fn.params[i], args[i])
     i = i + 1
   }
@@ -717,13 +717,13 @@ craft callFunction code, fn, args {
 craft takeArgs state, count {
   args = []
   i = 0
-  while i < count {
+  loop i < count {
     args = append(args, popValue(state))
     i = i + 1
   }
   flipped = []
   i = len(args) - 1
-  while i >= 0 {
+  loop i >= 0 {
     flipped = append(flipped, args[i])
     i = i - 1
   }
@@ -736,11 +736,11 @@ craft execute code, vars {
 
 craft executeFrom code, start, vars {
   state = record {
-    stack: [], sp: 0, pc: start, vars: vars, done: false, value: nothing,
+    stack: [], sp: 0, pc: start, vars: vars, done: no, value: nothing,
     handlers: [], hdepth: 0
   }
 
-  while state.pc < len(code) and not state.done {
+  loop state.pc < len(code) both invert state.done {
     ins = code[state.pc]
     when ins.op == "TRACE" {
       say "op " + ins.op
@@ -829,7 +829,7 @@ craft opMakeRecord state, ins, code {
       values = takeArgs(state, ins.arg)
       built = record { }
       i = 0
-      while i < len(keys) {
+      loop i < len(keys) {
         built[keys[i]] = values[i]
         i = i + 1
       }
@@ -886,7 +886,7 @@ craft opCall state, ins, code {
 }
 craft opRet state, ins, code {
       state.value = popValue(state)
-      state.done = true
+      state.done = yes
   give nothing
 }
 craft opPushHandler state, ins, code {
@@ -918,19 +918,19 @@ craft opLen state, ins, code {
   give nothing
 }
 craft opNot state, ins, code {
-      pushValue(state, not isTrue(popValue(state)))
+      pushValue(state, invert isTrue(popValue(state)))
   give nothing
 }
 craft opAnd state, ins, code {
       right = popValue(state)
       left = popValue(state)
-      pushValue(state, isTrue(left) and isTrue(right))
+      pushValue(state, isTrue(left) both isTrue(right))
   give nothing
 }
 craft opOr state, ins, code {
       right = popValue(state)
       left = popValue(state)
-      pushValue(state, isTrue(left) or isTrue(right))
+      pushValue(state, isTrue(left) either isTrue(right))
   give nothing
 }
 craft opLe state, ins, code {
@@ -972,7 +972,7 @@ craft opJump state, ins, code {
   give nothing
 }
 craft opJumpIfFalse state, ins, code {
-      when not isTrue(popValue(state)) {
+      when invert isTrue(popValue(state)) {
         state.pc = ins.arg - 1
       }
   give nothing
@@ -1021,7 +1021,7 @@ craft handlers {
 // ------------------------------------------------------------------ main
 
 craft interpret source {
-  statements = parseStatements(tokenize(source), [0], false)
+  statements = parseStatements(tokenize(source), [0], no)
   code = compile(statements, [])
   execute(code, [])
 }
