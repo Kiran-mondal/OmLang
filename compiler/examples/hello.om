@@ -1,4 +1,0 @@
-say "Hello World"
-repeat x = 1 till 3 {
-  say "OmLang " + x
-}

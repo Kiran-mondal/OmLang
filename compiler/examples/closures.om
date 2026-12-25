@@ -1,8 +1,0 @@
-craft makeAdder(n) {
-  craft add(x) {
-    give x + n
-  }
-  give add
-}
-add5 = makeAdder(5)
-say add5(3)

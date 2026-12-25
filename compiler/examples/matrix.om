@@ -1,4 +1,0 @@
-grid M = [1, 2 | 3, 4]
-say M
-say M[1][0]
-say len(M)

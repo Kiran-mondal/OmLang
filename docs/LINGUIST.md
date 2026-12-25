@@ -68,11 +68,11 @@ files are already in the repository and are the right kind:
 
 | File | Why it is a good sample |
 | --- | --- |
-| `compiler/examples/neural.om` | a two-layer network, real matrix work |
-| `compiler/examples/table.om` | module use, loops, member access |
-| `compiler/examples/analysis.om` | statistics over a list |
-| `compiler/examples/rosette.om` | drawing, trigonometry, colour |
-| `selfhost/mini.om` | 1,200 lines: the language written in itself |
+| `selfhost/mini.om` | 1,480 lines: the language written in itself |
+| `selfhost/bytecode.om` | a compiler and a bytecode machine, in OmLang |
+| `selfhost/parser.om` | the lexer and parser, in OmLang |
+| `conformance/06_control.om` | loops, conditions and functions |
+| `tools/omlang/scene.om` | a drawing, with colour and trigonometry |
 
 Five files, each showing a different part of the language. That is a stronger
 sample set than most accepted PRs carry.

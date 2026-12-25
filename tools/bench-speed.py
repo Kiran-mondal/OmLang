@@ -22,7 +22,7 @@ WORKLOADS = [
     ("calls-5k", 'craft add a, b {\n  give a + b\n}\ni = 0\ntotal = 0\nloop i < 5000 {\n  total = add(total, i)\n  i = i + 1\n}\nsay total', 5000),
     ("list-5k", 'items = []\ni = 0\nloop i < 5000 {\n  items = append(items, i)\n  i = i + 1\n}\nsay len(items)', 5000),
     ("string-2k", 'text = ""\ni = 0\nloop i < 2000 {\n  text = text + "x"\n  i = i + 1\n}\nsay len(text)', 2000),
-    ("primes-2k", open(ROOT / "compiler" / "examples" / "sorting.om").read() if (ROOT / "compiler" / "examples" / "sorting.om").exists() else 'say 1', 0),
+    ("sort-5k", 'items = []\ni = 0\nloop i < 5000 {\n  items = append(items, (i * 7919) % 5000)\n  i = i + 1\n}\nitems = sort(items)\nsay items[0]', 0),
 ]
 
 

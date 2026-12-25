@@ -4,9 +4,8 @@ This is the trainer: it runs every .om file it is given, records what
 happened, and writes a Markdown report. It never sends anything anywhere -
 the report is a file on this machine, and that is the whole of it.
 
-    python3 tools/trainer.py                      # compiler/examples
-    python3 tools/trainer.py path/to/folder       # your own programs
-    python3 tools/trainer.py one.om other.om
+    python3 tools/trainer.py path/to/folder       # every .om in a folder
+    python3 tools/trainer.py one.om other.om      # named programs
 
 A report entry is a problem, not a crash: a syntax error, a check error, a
 runtime error, a limit hit, or a program that printed nothing at all.
@@ -113,7 +112,10 @@ def main():
     parser.add_argument("paths", nargs="*")
     args = parser.parse_args()
 
-    targets = args.paths or [str(COMPILER / "examples")]
+    targets = args.paths
+    if not targets:
+        print("give a folder or one or more .om files")
+        return 1
     files = []
     for target in targets:
         path = Path(target)

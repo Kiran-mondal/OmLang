@@ -5,7 +5,7 @@
 
 bring "words"
 
-folders = ["compiler/examples", "conformance", "selfhost", "tools/omlang"]
+folders = ["conformance", "selfhost", "tools/omlang"]
 
 totalFiles = 0
 totalLines = 0

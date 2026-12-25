@@ -17,13 +17,13 @@ extension is installed — that is the product decision, not an accident. Instal
 
 ```bash
 pip install ./compiler          # gives you an `omlang` command anywhere
-omlang run examples/hello.om
+omlang run main.om
 
 # or without installing:
 cd compiler
-python3 -m omlang run examples/hello.om
-python3 -m omlang compile examples/hello.om     # print the bytecode
-python3 -m omlang render examples/drawing.om -o mural.svg
+python3 -m omlang run main.om
+python3 -m omlang compile main.om     # print the bytecode
+python3 -m omlang render main.om -o mural.svg
 python3 -m omlang version
 ```
 
@@ -234,7 +234,7 @@ line(10, 180, 300, 180)
 ```
 
 ```bash
-python3 -m omlang render examples/drawing.om -o mural.svg
+python3 -m omlang render main.om -o mural.svg
 ```
 
 From Python, `run_with_scene(source)` returns `(printed output, scene)`.
