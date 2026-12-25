@@ -30,7 +30,8 @@
   "pnpm": {
     "overrides": {
       "ws": ">=8.23.0",
-      "parse5": ">=8.1.1"
+      "parse5": ">=8.1.1",
+      "postcss-selector-parser": ">=6.1.6"
     }
   }
 }
