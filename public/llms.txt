@@ -8,19 +8,19 @@ OmLang is designed for learning: the words are readable, the editor needs no ins
 
 - Free and open source. No account, no subscription, no paid tier.
 - Two implementations: a bytecode compiler and VM in Python, and a tree-walking engine in JavaScript.
-- Keywords are its own: `say` `craft` `give` `when` `elsewhen` `otherwise` `loop` `repeat` `each` `halt` `skip` `fling` `guard` `oops` `record` `grid` `bring` `take` `yes` `no` `nothing`. The older words (`show` `func` `return` `if` `else` `while` `for` `break` `continue` `throw` `try` `except` `data` `matrix` `use` `from` `true` `false` `null`) still work.
-- `and`, `or` and `not` are the only keywords shared with another language.
+- Every keyword is OmLang's own and none is shared with another language: `say` `ask` `when` `elsewhen` `otherwise` `loop` `repeat` `each` `till` `among` `craft` `give` `halt` `skip` `fling` `guard` `oops` `record` `grid` `bring` `take` `pick` `yes` `no` `nothing` `both` `either` `invert`. No other language's keyword is accepted, so a program cannot be read two ways.
 - Numbers are doubles only; there is no integer type.
 - A program is limited to one million execution steps per run.
 - `read` and `write` exist in the terminal compiler only; a browser cannot open files.
-- There is a partial compiler written in OmLang itself, in `selfhost/`.
+- A compiler is written in OmLang itself, in `selfhost/`: an interpreter that runs its own source, and a bytecode machine.
 - The `atoms` module also holds 36 molecules and 20 reactions, and can check whether a
   chemical equation balances.
-- Nine modules, each named so no other language's standard library owns the word: `reckon`
-  (numbers, trigonometry), `chance` (random), `words` (text), `batch` (lists), `mural`
-  (charts), `wander` (the turtle), `palette` (colour), `atlas` (geometry), `atoms` (the
-  periodic table: 118 elements with electron configuration, shells and valence).
-- Current version: 0.10.3.
+- Fifteen modules, each named so no other language's standard library owns the word:
+  `reckon` (numbers, trigonometry), `chance` (random), `words` (text), `batch` (lists),
+  `mural` (charts), `wander` (the turtle), `palette` (colour), `atlas` (geometry),
+  `glyph` (shapes), `lattice` (matrix maths), `atoms` (the periodic table: 118 elements),
+  `quanta` (physics), `tally` (statistics), `heritage` (texts and periods), `wire` (http).
+- Current version: 0.10.4.
 
 ## Pages
 
