@@ -147,9 +147,19 @@ JavaScript, used by the browser IDE. `selfhost/` is the compiler written in OmLa
 interpreter that runs its own source, and a bytecode machine. Two engines run the same
 programs, and the conformance suite fails if they disagree.
 
-`compiler/omlang/asm.py` is a small x86-64 backend. It compiles whole numbers, text, lists of
-numbers and control flow to assembly, assembled with `as` and `ld` — no C library. On a
-100,000-iteration loop it runs in 0.6 ms against the interpreter's 434 ms.
+`compiler/omlang/asm.py` is a small x86-64 backend. It compiles whole numbers, text, lists,
+records, functions and control flow to assembly, assembled with `as` and `ld` — no C library.
+It handles no floats and no modules yet, and it is x86-64 only.
+
+Two measurements, both with the interpreter's number beside them:
+
+| Workload | Interpreter | Compiled | Python |
+| --- | --- | --- | --- |
+| 100,000-iteration loop | 434 ms | 0.6 ms | 2.6 ms |
+| recursive `fib(25)` | 1,140 ms | 0.7 ms | 6.1 ms |
+
+The loop shows the ceiling; `fib` is the fairer test, since it pays for a call and a frame
+about 240,000 times.
 
 ## Licence
 
