@@ -1443,7 +1443,7 @@ var Parser = class {
   }
   parseFor() {
     const token = this.next();
-    const nameToken = this.expect("IDENT", void 0, "Expected a variable name after 'for'");
+    const nameToken = this.expect("IDENT", void 0, "Expected a variable name after 'each'");
     if (this.isKeyword("among")) {
       this.next();
       const list = this.parseExpression();
@@ -1459,7 +1459,7 @@ var Parser = class {
   }
   parseFunc() {
     const token = this.next();
-    const nameToken = this.expect("IDENT", void 0, "Expected a function name after 'func'");
+    const nameToken = this.expect("IDENT", void 0, "Expected a function name after 'craft'");
     const params = this.isPunct("(") ? this.parenthesisedParams() : this.bareParams();
     const body = this.parseBlock();
     return { type: "FuncDecl", name: nameToken.value, params, body, token };
@@ -1530,12 +1530,12 @@ var Parser = class {
   }
   parseUse() {
     const token = this.next();
-    const pathToken = this.expect("STRING", void 0, "Expected a module name in quotes after 'use'");
+    const pathToken = this.expect("STRING", void 0, "Expected a module name in quotes after 'bring'");
     return { type: "Use", path: pathToken.value, token };
   }
   parseFromImport() {
     const token = this.next();
-    const pathToken = this.expect("STRING", void 0, "Expected a module name in quotes after 'from'");
+    const pathToken = this.expect("STRING", void 0, "Expected a module name in quotes after 'take'");
     this.expect("KEYWORD", "pick", "Expected 'pick' after the module name");
     const names = [this.expect("IDENT", void 0, "Expected a name to import").value];
     while (this.eat("PUNCT", ",")) {
@@ -1545,7 +1545,7 @@ var Parser = class {
   }
   parseMatrix() {
     const token = this.next();
-    const nameToken = this.expect("IDENT", void 0, "Expected a name after 'matrix'");
+    const nameToken = this.expect("IDENT", void 0, "Expected a name after 'grid'");
     this.expect("OP", "=", "Expected '=' after the matrix name");
     const value = this.parseExpression();
     return { type: "MatrixDecl", name: nameToken.value, value, token };
@@ -1777,7 +1777,7 @@ var Parser = class {
         "Syntax"
       );
     }
-    this.expect("PUNCT", "{", "Expected '{' after 'data'");
+    this.expect("PUNCT", "{", "Expected '{' after 'record'");
     const pairs = [];
     this.skipNewlines();
     if (!this.isPunct("}")) {

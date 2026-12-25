@@ -116,7 +116,10 @@ jobs:
       - name: Check the binary runs
         shell: bash
         run: |
-          mkdir -p "$HOME/.vscode/extensions/kiran-mondal.omlang-0.4.0"
+          # the CLI refuses to run without the extension installed; make the
+          # folder it looks for, named for the version in vscode/package.json
+          VERSION=$(python -c "import json; print(json.load(open('vscode/package.json'))['version'])")
+          mkdir -p "$HOME/.vscode/extensions/kiran-mondal.omlang-$VERSION"
           ./"dist/${{ matrix.asset }}" version
 
       - name: Attach to the release

@@ -26,7 +26,7 @@ MESSAGE = """OmLang runs through the official VS Code extension.
 
 Install it once:
 
-    code --install-extension omlang-0.2.0.vsix
+    code --install-extension omlang.vsix
 
 Then open a .om file and use "OmLang: Run File", or run this command again.
 """

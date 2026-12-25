@@ -59,7 +59,7 @@ the work is wiring, not new analysis.
 ```bash
 npm run bundle-engine      # rebuild engine.cjs from ../lib/omlang
 npm run package            # bundle + vsce package
-code --install-extension omlang-0.2.0.vsix
+code --install-extension omlang.vsix
 ```
 
 `engine.cjs` is generated; commit it so the `.vsix` can be rebuilt anywhere.

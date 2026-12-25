@@ -20,25 +20,15 @@ export const metadata = {
 const UNIVERSAL = 'https://github.com/Kiran-mondal/OmLang/releases/latest/download/omlang.vsix';
 const VSIX = '/downloads/omlang-0.10.4.vsix';
 
-// Every published version, newest first. Add a line here when you tag a release.
+// Every version with a published release, newest first. Add a line here when
+// you tag a release: each one links to its own tag on GitHub.
 const VERSIONS = [
-  { version: '0.10.4', note: 'inline when, packages, check, and an assembly backend 1600x faster than the interpreter', current: true },
+  { version: '0.10.4', note: 'own keywords, inline when, packages, check, and an assembly backend', current: true },
   { version: '0.10.3', note: 'a guard against committed credentials, and five short examples' },
   { version: '0.10.1', note: 'docs and module table brought up to the code, and an update check' },
-  { version: '0.10.0', note: 'glyph shapes, the interpreter running itself, and 102% self-hosting' },
   { version: '0.9.0', note: 'brackets, logic gates, bit operators, matrix maths, and timing' },
-  { version: '0.8.3', note: 'type() in the browser engine too, so both engines agree' },
-  { version: '0.8.2', note: 'a type builtin, and a bootstrap lexer for the interpreter' },
-  { version: '0.8.1', note: 'booleans and the bare ask form in the self-hosted parser' },
-  { version: '0.8.0', note: 'one parser, physics, maths, heritage, wire, and atomic mass' },
-  { version: '0.7.0', note: 'molecules, reactions, a balance checker, and one logo everywhere' },
-  { version: '0.6.0', note: 'the bytecode machine draws, ask, and a periodic table module' },
   { version: '0.5.0', note: 'a repl, a conformance suite, and a compiler written in OmLang' },
   { version: '0.4.0', note: 'own words, file access' },
-  { version: '0.3.1', note: 'squiggles, suggestions, hover, visual mode' },
-  { version: '0.3.0', note: 'editor intelligence, break and continue' },
-  { version: '0.2.0', note: 'the compiler inside the extension' },
-  { version: '0.1.0', note: 'highlighting and Run' },
 ];
 
 function Code({ children }) {

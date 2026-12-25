@@ -1,6 +1,6 @@
 # The OmLang Language Specification
 
-Version 0.4.0. This document is the definition of the language. Where the two
+Version 0.10.4. This document is the definition of the language. Where the two
 implementations disagree with it, the implementations are wrong.
 
 ## 1. Design rules

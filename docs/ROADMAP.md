@@ -3,6 +3,8 @@
 Where the language stands against "a real, independent language", what is left,
 and the order it will be done in. Updated as work lands.
 
+Version 0.10.4.
+
 ## The report
 
 ### Done
@@ -18,59 +20,41 @@ and the order it will be done in. Updated as work lands.
 | 7 | Releases published only when both test suites and the build pass | `.github/workflows/release.yml` |
 | 8 | A **conformance suite**: ten programs, exact expected output, both engines checked in CI | `conformance/`, `compiler/tools/conformance.py` |
 | 9 | An **`omlang repl`** for typing statements one at a time | `compiler/omlang/cli.py` |
-| 10 | **The first self-hosted interpreter** — OmLang reading and running OmLang, for a subset | `selfhost/mini.om` |
-| 11 | 152 compiler tests, 159 engine tests, 10 conformance programs | `compiler/tests/`, `lib/omlang/__tests__/` |
+| 10 | **Self-hosting** — an interpreter written in OmLang that runs its own source, and a bytecode machine | `selfhost/` |
+| 11 | **Its own keywords** — no other language's keyword is accepted: `both`, `either`, `invert`, `till`, `among`, `pick` | `compiler/omlang/lexer.py`, `lib/omlang/Lexer.js` |
+| 12 | **An assembly backend** — x86-64, numbers, text, lists, records, functions, recursion | `compiler/omlang/asm.py` |
+| 13 | Packages: `omlang install`, `packages`, `remove`; and `omlang check` | `compiler/omlang/packages.py`, `cli.py` |
+| 14 | 270 compiler tests, 168 engine tests, 10 conformance programs | `compiler/tests/`, `lib/omlang/__tests__/` |
 
 ### Not done
 
 | # | What | Why it matters | Size |
 | --- | --- | --- | --- |
-| A | Binaries for Windows, macOS and Android | a Linux binary helps only Linux users | small — CI matrix |
-| B | `ask` — a program declares the inputs it needs | the first program anyone writes needs input | medium |
-| C | Step-through mode in the IDE | the single best teaching feature | medium |
-| D | `check` statements for testing your own code | teaches testing from day one | small |
-| E | A language server for editors other than VS Code | Neovim, JetBrains, Sublime get nothing today | large |
-| F | **Full** self-hosting — the compiler written in OmLang | the real proof of independence | large: the interpreter is a start, not the finish |
-| G | An integer type, or exact large integers | money and big factorials are wrong today | large, and it costs speed |
-| H | Mobile editor fixes: long lines, short pane | the site is barely usable on a phone | small |
-| I | Marketplace listing | needs the author's Microsoft account | blocked on the author |
+| A | **dict / hash map** | no key-value type: `{ "a": 1 }` is a syntax error | medium |
+| B | **set** | no set type | small |
+| C | **list slicing** — `l[0:2]` | a syntax error today | small |
+| D | **json, regex, date modules** | `bring "json"` says Unknown module | medium |
+| E | **f-string, default arguments** | neither exists | small |
+| F | **The speed of the interpreter** — 4th of 4 against Python, Perl and JavaScript | measured by `tools/bench-compare.py` | large |
+| G | **Floats and modules in the assembly backend** | the fast path covers only part of the language | large |
+| H | An integer type, or exact large integers | money and big factorials are wrong today | large, and it costs speed |
+| I | **Debugger, formatter, package registry** | no tool for any of them | medium |
+| J | A language server for editors other than VS Code | Neovim, JetBrains, Sublime get nothing today | large |
+| K | Step-through mode in the IDE | the single best teaching feature | medium |
+| L | Marketplace listing | needs the author's Microsoft account | blocked on the author |
 
-## The schedule
+`docs/LIMITATIONS.md` is the full list of what is known to be missing.
 
-**Now (this release, 0.4.0)**
+## The order
 
-1. Specification, published and linked from the README. ✅
-2. File input and output, with the path guard and tests. ✅
-3. A standalone Linux binary, built and attached to the release. ✅
-4. CI building Windows and macOS binaries alongside it. ← in progress
-
-**Next (0.5.0)** — the things a beginner meets first
-
-5. `ask` with fields the IDE builds from the default value.
-6. `check` statements, so a program can test itself.
-7. Mobile editor: wrap long lines, give the editor room.
-
-**After that (0.6.0)** — teaching and reach
-
-8. Step-through mode: run line by line, show every variable.
-9. A graded examples path, twenty programs from hello to fractals.
-10. A language server, so other editors get the squiggles and suggestions.
-
-**Later (0.7.0 and beyond)**
-
-11. Self-hosting, step by step. `selfhost/mini.om` now lexes, parses and runs:
-    numbers, strings, variables, arithmetic with brackets, comparisons, say,
-    assignment, when/otherwise, repeat, each, lists, records, indexing, member
-    access, functions with parameters and give, and the builtins len, upper,
-    lower, abs, floor and append. Its output matches the compiler on the test
-    program, which is checked in the suite.
-
-    Still to write in OmLang before the loop closes: closures, modules, the
-    static checker, bytecode and the VM, the drawing library, and finally the
-    compiler compiling itself.
-12. The number model: either an integer type, or a documented decision that
-    there will never be one.
-13. Marketplace listing, when the author chooses to create the account.
+1. **dict / hash map** — the biggest hole: no real program can be written
+   without key-value storage.
+2. **set**, then **list slicing** — small, they follow dict.
+3. **json and regex modules** — every program that reads data needs them.
+4. **f-string, default arguments** — small, they make programs shorter.
+5. **speed** — floats and modules in the assembly backend, then the
+   interpreter.
+6. **tooling** — debugger, formatter, package registry.
 
 ## How "done" is judged
 

@@ -13,7 +13,7 @@ print the same text in both.
 
 The command line refuses to run a program unless the official VS Code
 extension is installed — that is the product decision, not an accident. Install
-`omlang-0.2.0.vsix`, then the CLI and the editor both work.
+`omlang.vsix`, then the CLI and the editor both work.
 
 ```bash
 pip install ./compiler          # gives you an `omlang` command anywhere
