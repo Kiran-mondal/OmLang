@@ -37,6 +37,8 @@ class Emitter:
         self.counter = 0        # unique labels
         self.strings = []       # (label, text) for the .data section
         self.lists = []         # (label, values) for the .data section
+        self.records = []       # (label, [(key, tag, value)]) for .data
+        self.shapes = {}        # variable name -> its field names, in order
 
     def label(self, prefix="L"):
         self.counter += 1
@@ -96,6 +98,29 @@ class Emitter:
             self.lists.append((label, self.list_elements(node)))
             self.emit(f"lea {label}(%rip), %rax")
             self.emit("mov $2, %r10")            # the tag for a list
+            return
+
+        if kind == "Dict":
+            # a record is its fields in a row: 16 bytes each, tag then value,
+            # in the order they were written. Reading a field is a fixed offset.
+            label, shape = self.record_literal(node)
+            self.emit(f"lea {label}(%rip), %rax")
+            self.emit("mov $3, %r10")            # the tag for a record
+            return
+
+        if kind == "Member":
+            # r.field -> a fixed offset, because the field order is known here
+            obj = node["object"]
+            shape = self.shapes.get(obj.get("name")) if obj.get("type") == "Var" else None
+            if shape is None or node["name"] not in shape:
+                raise AsmError("that field is not in this record", node)
+            index = shape.index(node["name"])
+            self.expression(obj)
+            if index:
+                # move to the field first, then read it
+                self.emit(f"add ${16 * index}, %rax")
+            self.emit("mov (%rax), %r10")        # the field's tag
+            self.emit("mov 8(%rax), %rax")       # the field's value
             return
 
         if kind == "Index":
@@ -187,6 +212,32 @@ class Emitter:
 
         raise AsmError(f"this backend does not handle {kind} yet", node)
 
+    def record_literal(self, node):
+        """Write a record literal into .data. Answers (label, field names)."""
+        label = self.label("rec")
+        shape = []
+        fields = []
+        for pair in node.get("pairs", []):
+            key = pair["key"]
+            value = pair["value"]
+            kind = value.get("type")
+            if kind == "Number":
+                fields.append((key, 0, int(value["value"])))
+            elif kind == "String":
+                text = str(value["value"])
+                text_label = self.label("str")
+                self.strings.append((text_label, text))
+                fields.append((key, 1, text_label))
+            elif kind == "List":
+                inner = self.label("list")
+                self.lists.append((inner, self.list_elements(value)))
+                fields.append((key, 2, inner))
+            else:
+                raise AsmError("this backend does not handle that in a record yet", value)
+            shape.append(key)
+        self.records.append((label, fields))
+        return label, shape
+
     def list_elements(self, node):
         """The tagged elements of a list literal: (tag, value) pairs."""
         out = []
@@ -243,9 +294,9 @@ class Emitter:
                 self.emit("call print_text")
                 self.mark(done)
                 return
-            if expr.get("type") == "Index":
-                # the element carries its own tag, so a list may mix numbers
-                # and text and each is printed the way it should be
+            if expr.get("type") in ("Index", "Member"):
+                # an element and a field both carry a tag, so a list or a
+                # record may mix numbers and text and each prints correctly
                 as_text = self.label("text")
                 done = self.label("said")
                 self.expression(expr)
@@ -270,6 +321,14 @@ class Emitter:
             name = target["name"] if isinstance(target, dict) else node.get("name")
             # the parser calls an assignment's right side "value"
             right = node.get("expr") or node["value"]
+            if right.get("type") == "Dict":
+                label, shape = self.record_literal(right)
+                self.shapes[name] = shape
+                self.emit(f"movq $3, -{self.tag_at(name)}(%rbp)")
+                self.emit(f"lea {label}(%rip), %rax")
+                self.emit(f"mov %rax, -{self.value_at(name)}(%rbp)")
+                return
+
             if right.get("type") == "List":
                 label = self.label("list")
                 self.lists.append((label, self.list_elements(right)))
@@ -399,6 +458,14 @@ def program(ast):
         for label, elements in emitter.lists:
             emitter.lines.append(f"{label}: .quad {len(elements)}")
             for tag, value in elements:
+                emitter.lines.append(f"    .quad {tag}")
+                emitter.lines.append(f"    .quad {value}")
+
+    if emitter.records:
+        emitter.lines.append(".data")
+        for label, fields in emitter.records:
+            emitter.lines.append(f"{label}:")
+            for _key, tag, value in fields:
                 emitter.lines.append(f"    .quad {tag}")
                 emitter.lines.append(f"    .quad {value}")
 

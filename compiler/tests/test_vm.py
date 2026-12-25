@@ -1623,6 +1623,23 @@ class TestAssemblyBackend(unittest.TestCase):
         self.assertIn(".quad 2", text)
         self.assertIn(".quad 1", text)
 
+    def test_a_record_becomes_data(self):
+        text = self._assembly('r = record { a: 1, b: "x" }\nsay r.a')
+        self.assertIn(".rec", text)
+        self.assertIn("movq $3", text)        # the record tag, on the name
+
+    def test_a_field_is_a_fixed_offset(self):
+        text = self._assembly('r = record { a: 1, b: 2 }\nsay r.b')
+        self.assertIn("add $16, %rax", text)  # the second field
+
+    def test_a_field_carries_a_tag(self):
+        text = self._assembly('r = record { a: 1, b: "x" }\nsay r.b')
+        self.assertIn("print_text", text)
+
+    def test_an_unknown_field_is_refused(self):
+        with self.assertRaises(Exception):
+            self._assembly('r = record { a: 1 }\nsay r.zzz')
+
     def test_an_unsupported_construct_says_so(self):
         with self.assertRaises(Exception):
             self._assembly('craft f x {\n  give x\n}\nsay 1')
