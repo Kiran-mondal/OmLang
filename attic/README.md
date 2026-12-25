@@ -5,7 +5,7 @@ than deleted, so nothing is lost if one turns out to be wanted.
 
 | What | Why it is here |
 | --- | --- |
-| `downloads/*.vsix` | twelve old builds. The download page links only the current one (`public/downloads/omlang-0.10.3.vsix`); the version list links to GitHub releases, not to these files |
+| `downloads/*.vsix` | twelve old builds. The download page links only the current one (`public/downloads/omlang-0.10.4.vsix`); the version list links to GitHub releases, not to these files |
 | `api/init-db-route.js` | the table setup route. Nothing calls it now: the save route creates the table itself when it is missing |
 
 One file did not come here: `docs/images/visual-mode.png` was deleted instead.
