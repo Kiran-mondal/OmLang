@@ -196,7 +196,7 @@ export default function DownloadPage() {
           href="/llms.txt"
           className="mt-3 inline-flex items-center gap-2 rounded-lg border border-[#30363d] px-4 py-2 font-mono text-sm text-[#d9f99d] transition-colors hover:border-[#6ee7b7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6ee7b7]"
         >
-          omolang.quarry.dpdns.org/llms.txt
+          omlang.quarry.dpdns.org/llms.txt
         </a>
         <p className="mt-3 text-sm text-[#8b949e]">
           It is a plain text file written for machines to read, and for you to check — nothing
