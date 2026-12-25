@@ -1,0 +1,37 @@
+// Counting words without a dictionary: two lists, one for the word and one
+// for its count.
+
+bring "words"
+
+text = "the cat sat on the mat the cat was fat and the mat was flat"
+pieces = words.split(text, " ")
+
+seen = []
+counts = []
+
+i = 0
+loop i < len(pieces) {
+  word = pieces[i]
+  at = nothing
+  j = 0
+  loop j < len(seen) {
+    when seen[j] == word {
+      at = j
+    }
+    j = j + 1
+  }
+  when at == nothing {
+    seen = append(seen, word)
+    counts = append(counts, 1)
+  } otherwise {
+    counts[at] = counts[at] + 1
+  }
+  i = i + 1
+}
+
+say "different words: " + len(seen)
+i = 0
+loop i < len(seen) {
+  say seen[i] + " -> " + counts[i]
+  i = i + 1
+}

@@ -13,7 +13,7 @@ repeat row among [10, 20, 30] {
 x = 5
 when x > 10 {
   say "big"
-} otherwise when x > 3 {
+} elsewhen x > 3 {
   say "medium"
 } otherwise {
   say "small"

@@ -34,7 +34,7 @@ craft tokenize(text) {
     ch = text[i]
     when ch == " " {
       i = i + 1
-    } otherwise when isDigit(ch) {
+    } elsewhen isDigit(ch) {
       number = ""
       loop i < len(text) both isDigit(text[i]) {
         number = number + text[i]
@@ -82,7 +82,7 @@ craft parseProduct(tokens, pos) {
     when op == "*" {
       pos[0] = pos[0] + 1
       value = value * parseAtom(tokens, pos)
-    } otherwise when op == "/" {
+    } elsewhen op == "/" {
       pos[0] = pos[0] + 1
       value = value / parseAtom(tokens, pos)
     } otherwise {
@@ -100,7 +100,7 @@ craft parseSum(tokens, pos) {
     when op == "+" {
       pos[0] = pos[0] + 1
       value = value + parseProduct(tokens, pos)
-    } otherwise when op == "-" {
+    } elsewhen op == "-" {
       pos[0] = pos[0] + 1
       value = value - parseProduct(tokens, pos)
     } otherwise {

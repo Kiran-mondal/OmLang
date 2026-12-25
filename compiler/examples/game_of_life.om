@@ -37,7 +37,7 @@ craft step(board) {
         when n == 2 either n == 3 {
           next[r][c] = 1
         }
-      } otherwise when n == 3 {
+      } elsewhen n == 3 {
         next[r][c] = 1
       }
     }

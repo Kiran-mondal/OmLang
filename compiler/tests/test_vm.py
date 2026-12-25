@@ -1635,5 +1635,19 @@ class TestAssemblyBackend(unittest.TestCase):
             self._assembly('bring "reckon"\nsay 1')
 
 
+class TestExamples(unittest.TestCase):
+    """Every program in compiler/examples runs, so no example can rot."""
+
+    def test_every_example_runs(self):
+        from pathlib import Path
+        root = Path(__file__).resolve().parents[2]
+        folder = root / "compiler" / "examples"
+        names = sorted(p.name for p in folder.glob("*.om"))
+        self.assertGreaterEqual(len(names), 19)
+        for name in names:
+            with self.subTest(example=name):
+                run_source((folder / name).read_text(encoding="utf-8"))
+
+
 if __name__ == "__main__":
     unittest.main()
