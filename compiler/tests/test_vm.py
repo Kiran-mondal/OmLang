@@ -1640,9 +1640,28 @@ class TestAssemblyBackend(unittest.TestCase):
         with self.assertRaises(Exception):
             self._assembly('r = record { a: 1 }\nsay r.zzz')
 
+    def test_a_function_becomes_a_label(self):
+        text = self._assembly('craft double n {\n  give n * 2\n}\nsay double(5)')
+        self.assertIn("fn_double:", text)
+        self.assertIn("call fn_double", text)
+
+    def test_a_return_leaves(self):
+        text = self._assembly('craft f x {\n  give x\n}\nsay f(1)')
+        self.assertIn("leave", text)
+        self.assertIn("ret", text)
+
+    def test_two_arguments_go_in_two_registers(self):
+        text = self._assembly('craft add2 a, b {\n  give a + b\n}\nsay add2(1, 2)')
+        self.assertIn("mov %rdi,", text)
+        self.assertIn("mov %rsi,", text)
+
+    def test_an_unknown_function_is_refused(self):
+        with self.assertRaises(Exception):
+            self._assembly('say nosuch(1)')
+
     def test_an_unsupported_construct_says_so(self):
         with self.assertRaises(Exception):
-            self._assembly('craft f x {\n  give x\n}\nsay 1')
+            self._assembly('use "reckon"\nsay 1')
 
 
 if __name__ == "__main__":

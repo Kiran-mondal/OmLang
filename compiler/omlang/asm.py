@@ -39,6 +39,7 @@ class Emitter:
         self.lists = []         # (label, values) for the .data section
         self.records = []       # (label, [(key, tag, value)]) for .data
         self.shapes = {}        # variable name -> its field names, in order
+        self.functions = {}     # name -> how many parameters it takes
 
     def label(self, prefix="L"):
         self.counter += 1
@@ -138,14 +139,30 @@ class Emitter:
 
         if kind == "Call":
             callee = node.get("callee", {})
+            args = node.get("args", [])
             if callee.get("type") == "Var" and callee.get("name") == "len":
-                args = node.get("args", [])
                 if len(args) != 1:
                     raise AsmError("len takes one value", node)
                 self.expression(args[0])
                 self.emit("mov (%rax), %rax")    # the length word
                 return
-            raise AsmError("this backend does not handle that function yet", node)
+
+            if callee.get("type") != "Var":
+                raise AsmError("this backend calls by name only", node)
+            name = callee["name"]
+            if name not in self.functions:
+                raise AsmError(f"no function called '{name}'", node)
+            if len(args) > 4:
+                raise AsmError("a call takes four arguments at most", node)
+
+            # evaluate right to left, so the first argument ends up in %rdi
+            for arg in reversed(args):
+                self.expression(arg)
+                self.push("%rax")
+            for register in ("%rdi", "%rsi", "%rdx", "%rcx")[:len(args)]:
+                self.pop(register)
+            self.emit(f"call fn_{name}")
+            return
 
         if kind == "String":
             # a string in expression position is a pointer, tagged as text
@@ -359,6 +376,16 @@ class Emitter:
             self.emit(f"mov %rax, -{8 * (offset + 1)}(%rbp)")
             return
 
+        if kind == "FuncDecl":
+            self.functions[node["name"]] = len(node.get("params", []))
+            return
+
+        if kind == "Return":
+            self.expression(node["value"])
+            self.emit("leave")
+            self.emit("ret")
+            return
+
         if kind == "If":
             done = self.label("endif")
             for branch in node["branches"]:
@@ -452,6 +479,25 @@ def program(ast):
     emitter.emit("syscall")
     emitter.emit("leave")
     emitter.emit("ret")
+
+    # the functions, after the main body has run its course
+    for node in body:
+        if node.get("type") != "FuncDecl":
+            continue
+        emitter.lines.append("")
+        emitter.lines.append(f"fn_{node['name']}:")
+        emitter.emit("push %rbp")
+        emitter.emit("mov %rsp, %rbp")
+        emitter.emit(f"sub ${8 * 64}, %rsp")
+        for index, param in enumerate(node.get("params", [])):
+            register = ("%rdi", "%rsi", "%rdx", "%rcx")[index]
+            emitter.emit(f"mov {register}, -{emitter.value_at(param)}(%rbp)")
+            emitter.emit(f"movq $0, -{emitter.tag_at(param)}(%rbp)")
+        for inner in node.get("body", []):
+            emitter.statement(inner)
+        emitter.emit("xor %rax, %rax")          # a function that falls off the end
+        emitter.emit("leave")
+        emitter.emit("ret")
 
     if emitter.lists:
         emitter.lines.append(".data")
