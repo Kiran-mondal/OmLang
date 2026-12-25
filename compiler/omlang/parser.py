@@ -143,7 +143,7 @@ class _Parser:
 
     def for_stmt(self):
         tok = self.advance()
-        name = self.expect("IDENT", None, "Expected a variable name after 'for'")["value"]
+        name = self.expect("IDENT", None, "Expected a variable name after 'each'")["value"]
 
         # for item in list { ... }
         if self.is_keyword("among"):
@@ -159,7 +159,7 @@ class _Parser:
 
     def func_decl(self):
         tok = self.advance()
-        name = self.expect("IDENT", None, "Expected a function name after 'func'")["value"]
+        name = self.expect("IDENT", None, "Expected a function name after 'craft'")["value"]
         # `func add a, b { ... }` is the paren-free form; `func add(a, b)` still works.
         if self.is_punct("("):
             params = self.parenthesised_params()
@@ -226,12 +226,12 @@ class _Parser:
 
     def use_stmt(self):
         tok = self.advance()  # 'use'
-        path = self.expect("STRING", None, "Expected a module name in quotes after 'use'")["value"]
+        path = self.expect("STRING", None, "Expected a module name in quotes after 'bring'")["value"]
         return {"type": "Use", "path": path, "token": tok}
 
     def from_import(self):
         tok = self.advance()  # 'from'
-        path = self.expect("STRING", None, "Expected a module name in quotes after 'from'")["value"]
+        path = self.expect("STRING", None, "Expected a module name in quotes after 'take'")["value"]
         self.expect("KEYWORD", "pick", "Expected 'pick' after the module name")
         names = [self.expect("IDENT", None, "Expected a name to import")["value"]]
         while self.eat("PUNCT", ","):
@@ -240,7 +240,7 @@ class _Parser:
 
     def matrix_decl(self):
         tok = self.advance()
-        name = self.expect("IDENT", None, "Expected a name after 'matrix'")["value"]
+        name = self.expect("IDENT", None, "Expected a name after 'grid'")["value"]
         self.expect("OP", "=", "Expected '=' after the matrix name")
         return {"type": "MatrixDecl", "name": name, "value": self.expression(), "token": tok}
 
@@ -451,7 +451,7 @@ class _Parser:
     def lambda_expr(self):
         """An unnamed function used as a value: func (n) { return n * 2 }."""
         tok = self.advance()  # 'func'
-        self.expect("PUNCT", "(", "Expected '(' after 'func'")
+        self.expect("PUNCT", "(", "Expected '(' after 'craft'")
         params = []
         if not self.is_punct(")"):
             while True:
@@ -468,7 +468,7 @@ class _Parser:
                 "'data' is a reserved word and cannot be used as a variable name",
                 tok, "Syntax",
             )
-        self.expect("PUNCT", "{", "Expected '{' after 'data'")
+        self.expect("PUNCT", "{", "Expected '{' after 'record'")
         pairs = []
         self.skip_newlines()
         if not self.is_punct("}"):
