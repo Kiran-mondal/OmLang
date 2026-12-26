@@ -22,6 +22,33 @@ def is_matrix(value):
     return isinstance(value, Matrix)
 
 
+class OmSet:
+    """An ordered set of unique values: set([1, 2, 2]) -> { 1, 2 }.
+
+    Order is the order the values were first seen, so printing is the same
+    in both engines.
+    """
+
+    __slots__ = ("items",)
+
+    def __init__(self, items=()):
+        unique = []
+        for item in items:
+            if item not in unique:
+                unique.append(item)
+        self.items = unique
+
+    def __len__(self):
+        return len(self.items)
+
+    def __contains__(self, item):
+        return item in self.items
+
+
+def is_set(value):
+    return isinstance(value, OmSet)
+
+
 class BuiltinRef:
     """A function value. `fn` is set for module functions, looked up for globals."""
 

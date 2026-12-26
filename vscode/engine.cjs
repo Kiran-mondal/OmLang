@@ -62,10 +62,19 @@ function sameShape(a, b) {
   const [br, bc] = shape(b);
   return ar === br && ac === bc;
 }
-var MATRIX_MARK, BUILTIN, isMatrix;
+var MATRIX_MARK, OmSet, BUILTIN, isMatrix;
 var init_Values = __esm({
   "lib/omlang/Values.js"() {
     MATRIX_MARK = "__omlangMatrix__";
+    OmSet = class {
+      constructor(items = []) {
+        const unique = [];
+        for (const item of items) {
+          if (!unique.includes(item)) unique.push(item);
+        }
+        this.items = unique;
+      }
+    };
     BUILTIN = /* @__PURE__ */ Symbol("builtin");
     isMatrix = (value) => Array.isArray(value) && value[MATRIX_MARK] === true;
   }
@@ -1902,11 +1911,13 @@ var std = {
     if (typeof value === "number") return "number";
     if (typeof value === "string") return "string";
     if (Array.isArray(value)) return "list";
+    if (value instanceof OmSet) return "set";
     if (typeof value === "function") return "function";
     return "record";
   },
   len: (item) => {
     if (item === void 0 || item === null) return 0;
+    if (item instanceof OmSet) return item.items.length;
     if (typeof item === "object" && !Array.isArray(item)) return Object.keys(item).length;
     let count = 0;
     while (item[count] !== void 0) count++;
@@ -1925,10 +1936,41 @@ var std = {
     return Object.values(item);
   },
   has: (item, key) => {
+    if (item instanceof OmSet) return item.items.includes(key);
     if (!item || typeof item !== "object" || Array.isArray(item)) {
-      throw new OmlangError("has() needs a map, got " + kindOf(item), null, "Runtime");
+      throw new OmlangError("has() needs a map or a set, got " + kindOf(item), null, "Runtime");
     }
     return Object.prototype.hasOwnProperty.call(item, String(key));
+  },
+  set: (items) => {
+    if (!Array.isArray(items)) {
+      throw new OmlangError("set() needs a list, got " + kindOf(items), null, "Runtime");
+    }
+    return new OmSet(items);
+  },
+  add: (value, item) => {
+    if (!(value instanceof OmSet)) {
+      throw new OmlangError("add() needs a set, got " + kindOf(value), null, "Runtime");
+    }
+    return new OmSet([...value.items, item]);
+  },
+  union: (first, second) => {
+    if (!(first instanceof OmSet) || !(second instanceof OmSet)) {
+      throw new OmlangError("union() needs two sets", null, "Runtime");
+    }
+    return new OmSet([...first.items, ...second.items]);
+  },
+  intersect: (first, second) => {
+    if (!(first instanceof OmSet) || !(second instanceof OmSet)) {
+      throw new OmlangError("intersect() needs two sets", null, "Runtime");
+    }
+    return new OmSet(first.items.filter((item) => second.items.includes(item)));
+  },
+  minus: (first, second) => {
+    if (!(first instanceof OmSet) || !(second instanceof OmSet)) {
+      throw new OmlangError("minus() needs two sets", null, "Runtime");
+    }
+    return new OmSet(first.items.filter((item) => !second.items.includes(item)));
   },
   get: (item, key, fallback) => {
     if (!item || typeof item !== "object" || Array.isArray(item)) {
@@ -2687,6 +2729,7 @@ var FunctionValue = class {
 var typeName = (value) => {
   if (value === null || value === void 0) return "nothing";
   if (Array.isArray(value)) return isMatrix(value) ? "matrix" : "list";
+  if (value instanceof OmSet) return "set";
   if (typeof value === "object") return value[BUILTIN] ? "builtin function" : "data";
   if (value instanceof FunctionValue) return "function";
   return typeof value;
@@ -2720,6 +2763,10 @@ function formatValue(value, depth = 0) {
   if (Array.isArray(value)) {
     if (isMatrix(value) && depth === 0) return formatMatrix(value);
     return `[${value.map((item) => formatValue(item, depth + 1)).join(", ")}]`;
+  }
+  if (value instanceof OmSet) {
+    if (!value.items.length) return "{}";
+    return `{ ${value.items.map((item) => formatValue(item, depth + 1)).join(", ")} }`;
   }
   if (typeof value === "object") {
     const entries = Object.keys(value).map((key) => {
@@ -2904,7 +2951,9 @@ var Interpreter = class {
       }
       case "ForIn": {
         let source = this.evalExpr(node.list, env);
-        if (source && typeof source === "object" && !Array.isArray(source)) {
+        if (source instanceof OmSet) {
+          source = source.items;
+        } else if (source && typeof source === "object" && !Array.isArray(source)) {
           source = Object.keys(source);
         }
         if (!Array.isArray(source) && typeof source !== "string") {

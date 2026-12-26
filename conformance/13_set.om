@@ -1,0 +1,15 @@
+// A set: unique values, kept in the order they were first seen.
+
+s = set([1, 2, 2, 3])
+say s
+say len(s)
+say has(s, 2)
+say has(s, 9)
+say add(s, 4)
+say union(s, set([3, 4, 5]))
+say intersect(s, set([2, 3, 9]))
+say minus(s, set([1]))
+say type(s)
+each x among s {
+  say x
+}

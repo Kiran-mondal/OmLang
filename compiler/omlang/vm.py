@@ -6,7 +6,7 @@ import sys
 
 from .errors import OmLangError
 from .builtins import BUILTINS, CALLBACK_BUILTINS, ALL_BUILTIN_NAMES
-from .values import Matrix, is_matrix, BuiltinRef
+from .values import Matrix, is_matrix, BuiltinRef, OmSet
 
 MAX_STEPS = 1_000_000
 # 200 frames is too few for ordinary recursion, and far too few for an
@@ -120,6 +120,8 @@ def type_name(value):
         return "list"
     if isinstance(value, dict):
         return "data"
+    if isinstance(value, OmSet):
+        return "set"
     if isinstance(value, OmFunction):
         return "function"
     if isinstance(value, BuiltinRef):
@@ -150,6 +152,10 @@ def format_value(value, depth=0):
         return "[" + ", ".join(format_value(item, depth + 1) for item in value) + "]"
     if isinstance(value, list):
         return "[" + ", ".join(format_value(item, depth + 1) for item in value) + "]"
+    if isinstance(value, OmSet):
+        if not value.items:
+            return "{}"
+        return "{ " + ", ".join(format_value(item, depth + 1) for item in value.items) + " }"
     if isinstance(value, dict):
         if not value:
             return "{}"
@@ -412,7 +418,7 @@ class VM:
             value = stack.pop()
             if isinstance(value, (list, str)):
                 stack.append(len(value))
-            elif isinstance(value, dict):
+            elif isinstance(value, (dict, OmSet)):
                 stack.append(len(value))
             else:
                 raise OmLangError(f"Cannot take the length of {type_name(value)}", token, "Runtime")
@@ -424,6 +430,8 @@ class VM:
             value = stack.pop()
             if isinstance(value, dict):
                 stack.append(list(value.keys()))
+            elif isinstance(value, OmSet):
+                stack.append(list(value.items))
             else:
                 stack.append(value)
             return False

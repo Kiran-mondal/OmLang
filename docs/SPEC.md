@@ -55,6 +55,7 @@ implementations disagree with it, the implementations are wrong.
 | list | `[1, 2, 3]` | shared on assignment; `copy(x)` makes an independent one |
 | matrix | `grid M = [1, 2 | 3, 4]` | rows separated by `|` |
 | record | `record { name: "Om" }` | keys are names, values any value |
+| set | `set([1, 2, 2])` → `{ 1, 2 }` | unique values in first-seen order: `len(s)`, `has(s, x)`, `add(s, x)`, `union(a, b)`, `intersect(a, b)`, `minus(a, b)`, and `each x among s` walks the values |
 | map | `{ "a": 1, "b": 2 }` | the same value as a record: `d["a"]`, `len(d)`, `keys(d)`, `values(d)`, `has(d, "a")`, `get(d, "a", 0)` with a fallback, and `each k among d` walks its keys |
 | function | `craft ... { }` | a value; can be passed and returned. An unnamed one is `craft (x) { give x * 2 }` or the short `craft x { give x * 2 }` |
 

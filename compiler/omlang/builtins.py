@@ -4,7 +4,7 @@ from .errors import OmLangError
 import math
 import time
 
-from .values import Matrix
+from .values import Matrix, OmSet
 from . import scene as _scene
 
 
@@ -13,7 +13,7 @@ def _len(item):
         return len(item)
     if isinstance(item, list):
         return len(item)
-    if isinstance(item, dict):
+    if isinstance(item, (dict, OmSet)):
         return len(item)
     return 0
 
@@ -343,10 +343,47 @@ def values(value):
 
 
 def has(value, key):
-    """Whether a map holds this key."""
+    """Whether a map holds this key, or a set this value."""
     if isinstance(value, dict):
         return str(key) in value
-    raise OmLangError(f"has() needs a map, got {_type(value)}", None, "Runtime")
+    if isinstance(value, OmSet):
+        return key in value
+    raise OmLangError(f"has() needs a map or a set, got {_type(value)}", None, "Runtime")
+
+
+def set_(items):
+    """A set from a list: set([1, 2, 2]) -> { 1, 2 }."""
+    if not isinstance(items, list):
+        raise OmLangError(f"set() needs a list, got {_type(items)}", None, "Runtime")
+    return OmSet(items)
+
+
+def add(value, item):
+    """A set with one more value in it."""
+    if not isinstance(value, OmSet):
+        raise OmLangError(f"add() needs a set, got {_type(value)}", None, "Runtime")
+    return OmSet(value.items + [item])
+
+
+def union(first, second):
+    """Every value in either set."""
+    if not isinstance(first, OmSet) or not isinstance(second, OmSet):
+        raise OmLangError("union() needs two sets", None, "Runtime")
+    return OmSet(first.items + second.items)
+
+
+def intersect(first, second):
+    """The values both sets hold."""
+    if not isinstance(first, OmSet) or not isinstance(second, OmSet):
+        raise OmLangError("intersect() needs two sets", None, "Runtime")
+    return OmSet([item for item in first.items if item in second])
+
+
+def minus(first, second):
+    """The values of the first set that the second does not hold."""
+    if not isinstance(first, OmSet) or not isinstance(second, OmSet):
+        raise OmLangError("minus() needs two sets", None, "Runtime")
+    return OmSet([item for item in first.items if item not in second])
 
 
 def get(value, key, fallback=None):
@@ -370,6 +407,8 @@ def _type(value):
         return "list"
     if isinstance(value, dict):
         return "record"
+    if isinstance(value, OmSet):
+        return "set"
     return "function"
 
 
@@ -437,6 +476,11 @@ BUILTINS = {
     "values": values,
     "has": has,
     "get": get,
+    "set": set_,
+    "add": add,
+    "union": union,
+    "intersect": intersect,
+    "minus": minus,
     "xor": _xor,
     "nand": _nand,
     "nor": _nor,

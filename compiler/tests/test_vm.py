@@ -158,6 +158,27 @@ class TestData(unittest.TestCase):
     def test_reduce_takes_a_start_value(self):
         self.assertEqual(run('say reduce(craft a, b { give a + b }, [1, 2, 3], 10)'), "16")
 
+    def test_set_keeps_each_value_once(self):
+        self.assertEqual(run('say set([1, 2, 2, 3])'), "{ 1, 2, 3 }")
+
+    def test_set_len_and_has(self):
+        self.assertEqual(run('s = set([1, 2, 2])\nsay len(s)\nsay has(s, 2)\nsay has(s, 9)'),
+                         "2\nyes\nno")
+
+    def test_add_union_intersect_minus(self):
+        code = ('s = set([1, 2, 3])\n'
+                'say add(s, 4)\n'
+                'say union(s, set([3, 4]))\n'
+                'say intersect(s, set([2, 3, 9]))\n'
+                'say minus(s, set([1]))')
+        self.assertEqual(run(code), "{ 1, 2, 3, 4 }\n{ 1, 2, 3, 4 }\n{ 2, 3 }\n{ 2, 3 }")
+
+    def test_type_of_a_set(self):
+        self.assertEqual(run('say type(set([1]))'), "set")
+
+    def test_each_walks_a_set(self):
+        self.assertEqual(run('each x among set([3, 1, 3]) { say x }'), "3\n1")
+
     def test_matrix_grid(self):
         self.assertEqual(run('grid M = [1, 2 | 3, 4]\nsay M'), "1  2\n3  4")
 
