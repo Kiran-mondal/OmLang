@@ -64,6 +64,10 @@ const MODULES = [
   ['tally', 'statistics — mean, median, mode, variance, stddev'],
   ['heritage', 'nineteen texts, twelve periods, fifteen contributions'],
   ['wire', 'http and https, with a ten second timeout and a size cap'],
+  ['json', 'json.parse and json.stringify'],
+  ['regex', 'test, find, replace and split with a pattern'],
+  ['date', 'today, parts, make, text, add, between, weekday — all UTC'],
+  ['scene', 'composing a picture — background, frame, divider, title, caption, legend'],
 ];
 
 const EXAMPLES = [
@@ -150,9 +154,9 @@ export default function Docs() {
 
       <h2 className="mt-10 text-xl font-bold text-[#e6edf3]">Modules</h2>
       <p className="mt-3 text-[#8b949e]">
-        Fifteen modules come with the language, so a program needs no package to draw a
-        chart, work with matrices or read the periodic table. A module is loaded the first
-        time a program asks for it, and never before.
+        Nineteen modules come with the language, so a program needs no package to draw a
+        chart, work with matrices, read the periodic table or parse json. A module is loaded
+        the first time a program asks for it, and never before.
       </p>
       <div className="mt-3 overflow-x-auto">
         <table className="w-full border-collapse text-sm">
