@@ -135,6 +135,29 @@ class TestData(unittest.TestCase):
     def test_map_prints_like_a_record(self):
         self.assertEqual(run('say { "a": 1 }'), "{ a: 1 }")
 
+    def test_get_with_a_fallback(self):
+        code = 'd = { "a": 1 }\nsay get(d, "a", 0)\nsay get(d, "z", -1)'
+        self.assertEqual(run(code), "1\n-1")
+
+    def test_batch_popfront(self):
+        self.assertEqual(run('bring "batch"\nsay batch.popFront([1, 2, 3])'), "[2, 3]")
+
+    def test_batch_fill(self):
+        self.assertEqual(run('bring "batch"\nsay batch.fill(0, 4)'), "[0, 0, 0, 0]")
+
+    def test_each_with_the_index(self):
+        self.assertEqual(run('each i, name among ["a", "b"] { say i + " " + name }'),
+                         "0 a\n1 b")
+
+    def test_a_short_lambda_has_no_brackets(self):
+        self.assertEqual(run('say map(craft x { give x * 2 }, [1, 2])'), "[2, 4]")
+
+    def test_a_lambda_with_brackets_still_works(self):
+        self.assertEqual(run('say map(craft (x) { give x * 2 }, [1, 2])'), "[2, 4]")
+
+    def test_reduce_takes_a_start_value(self):
+        self.assertEqual(run('say reduce(craft a, b { give a + b }, [1, 2, 3], 10)'), "16")
+
     def test_matrix_grid(self):
         self.assertEqual(run('grid M = [1, 2 | 3, 4]\nsay M'), "1  2\n3  4")
 

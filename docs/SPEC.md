@@ -33,7 +33,7 @@ implementations disagree with it, the implementations are wrong.
   | `when` / `elsewhen` / `otherwise` | condition, else if, else |
   | `loop` | loop while a condition holds |
   | `repeat` | counting loop |
-  | `each` | loop over a list |
+  | `each` | loop over a list; `each i, x among list` also gives the index |
   | `craft` / `give` | define a function / return |
   | `halt` / `skip` | leave the loop / next turn |
   | `fling` / `guard` / `oops` | raise, catch, handle an error |
@@ -55,8 +55,8 @@ implementations disagree with it, the implementations are wrong.
 | list | `[1, 2, 3]` | shared on assignment; `copy(x)` makes an independent one |
 | matrix | `grid M = [1, 2 | 3, 4]` | rows separated by `|` |
 | record | `record { name: "Om" }` | keys are names, values any value |
-| map | `{ "a": 1, "b": 2 }` | the same value as a record: `d["a"]`, `len(d)`, `keys(d)`, `values(d)`, `has(d, "a")`, and `each k among d` walks its keys |
-| function | `craft ... { }` | a value; can be passed and returned |
+| map | `{ "a": 1, "b": 2 }` | the same value as a record: `d["a"]`, `len(d)`, `keys(d)`, `values(d)`, `has(d, "a")`, `get(d, "a", 0)` with a fallback, and `each k among d` walks its keys |
+| function | `craft ... { }` | a value; can be passed and returned. An unnamed one is `craft (x) { give x * 2 }` or the short `craft x { give x * 2 }` |
 
 **Equality.** Numbers compare by value (`1 == 1.0` is `yes`). Strings compare by
 content. Lists, matrices, records and maps compare by identity, so `[1, 2] == [1, 2]`
@@ -191,7 +191,7 @@ Modules:
 | `reckon` | `pi e sqrt abs floor ceil round sin cos tan log exp pow min max percent` |
 | `chance` | `random int choice shuffle` |
 | `words` | `upper lower trim split join replace contains startsWith endsWith chars` |
-| `batch` | `len push pop sort reverse sum range index contains` |
+| `batch` | `len push pop popFront sort reverse sum range index contains fill` |
 | `mural` | `bar line scatter` — a chart with axes, ticks and labels |
 | `wander` | `forward back turn right pen_up pen_down color go line_to position heading` |
 | `palette` | `mix lighten darken hex parts` — shades of a colour |

@@ -93,6 +93,8 @@ class _Checker:
                 self.arities[-1][node["name"]] = len(node["params"])
             elif kind in ("For", "ForIn"):
                 scope.add(node["name"])
+                if node.get("index"):
+                    scope.add(node["index"])
                 self.collect(node["body"], scope)
             elif kind == "MatrixDecl":
                 scope.add(node["name"])

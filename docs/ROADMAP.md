@@ -24,37 +24,50 @@ Version 0.10.4.
 | 11 | **Its own keywords** — no other language's keyword is accepted: `both`, `either`, `invert`, `till`, `among`, `pick` | `compiler/omlang/lexer.py`, `lib/omlang/Lexer.js` |
 | 12 | **An assembly backend** — x86-64, numbers, text, lists, records, functions, recursion | `compiler/omlang/asm.py` |
 | 13 | Packages: `omlang install`, `packages`, `remove`; and `omlang check` | `compiler/omlang/packages.py`, `cli.py` |
-| 14 | 270 compiler tests, 168 engine tests, 10 conformance programs | `compiler/tests/`, `lib/omlang/__tests__/` |
+| 14 | **A map written with braces** — `{ "a": 1 }`, `d["a"]`, `len(d)`, `keys(d)`, `values(d)`, `has(d, k)`, `each k among d` | `parser.py`, `vm.py`, `lib/omlang/` |
+| 15 | 276 compiler tests, 169 engine tests, 11 conformance programs | `compiler/tests/`, `lib/omlang/__tests__/` |
+
+### Next — five small pieces that make a program shorter
+
+A breadth-first search is 34 lines today and 15 with the map. These five
+would bring it to about 8, the size of the Python version.
+
+| # | What | Why it matters | Size |
+| --- | --- | --- | --- |
+| N1 | `batch.popFront(q)` — a queue | drops the `head` index from every loop that walks a list | small |
+| N2 | `batch.fill(value, n)` — a list of n copies | drops the init loop (`dist = []` … `append`) | small |
+| N3 | `get(d, key, default)` — read a map with a fallback | drops `when has(d, k) { d[k] } otherwise { -1 }` | small |
+| N4 | `each i, x among list` — the index with the item | drops the `i = 0 … i = i + 1` counter | medium |
+| N5 | a short function form for `map`, `filter`, `reduce` | a callback is `craft (x) { give x * 2 }` — long to write | medium |
 
 ### Not done
 
 | # | What | Why it matters | Size |
 | --- | --- | --- | --- |
-| A | **dict / hash map** | no key-value type: `{ "a": 1 }` is a syntax error | medium |
-| B | **set** | no set type | small |
-| C | **list slicing** — `l[0:2]` | a syntax error today | small |
-| D | **json, regex, date modules** | `bring "json"` says Unknown module | medium |
-| E | **f-string, default arguments** | neither exists | small |
-| F | **The speed of the interpreter** — 4th of 4 against Python, Perl and JavaScript | measured by `tools/bench-compare.py` | large |
-| G | **Floats and modules in the assembly backend** | the fast path covers only part of the language | large |
-| H | An integer type, or exact large integers | money and big factorials are wrong today | large, and it costs speed |
-| I | **Debugger, formatter, package registry** | no tool for any of them | medium |
-| J | A language server for editors other than VS Code | Neovim, JetBrains, Sublime get nothing today | large |
-| K | Step-through mode in the IDE | the single best teaching feature | medium |
-| L | Marketplace listing | needs the author's Microsoft account | blocked on the author |
+| A | **set** | no set type | small |
+| B | **list slicing** — `l[0:2]` | a syntax error today | small |
+| C | **json, regex, date modules** | `bring "json"` says Unknown module | medium |
+| D | **f-string, default arguments** | neither exists | small |
+| E | **The speed of the interpreter** — 4th of 4 against Python, Perl and JavaScript | measured by `tools/bench-compare.py` | large |
+| F | **Floats and modules in the assembly backend** | the fast path covers only part of the language | large |
+| G | An integer type, or exact large integers | money and big factorials are wrong today | large, and it costs speed |
+| H | **Debugger, formatter, package registry** | no tool for any of them | medium |
+| I | A language server for editors other than VS Code | Neovim, JetBrains, Sublime get nothing today | large |
+| J | Step-through mode in the IDE | the single best teaching feature | medium |
+| K | Marketplace listing | needs the author's Microsoft account | blocked on the author |
 
 `docs/LIMITATIONS.md` is the full list of what is known to be missing.
 
 ## The order
 
-1. **dict / hash map** — the biggest hole: no real program can be written
-   without key-value storage.
-2. **set**, then **list slicing** — small, they follow dict.
-3. **json and regex modules** — every program that reads data needs them.
-4. **f-string, default arguments** — small, they make programs shorter.
-5. **speed** — floats and modules in the assembly backend, then the
+1. **N1–N3** — the three library functions: small, both engines, a test each.
+2. **N4, N5** — the two parser forms.
+3. **set**, then **list slicing**.
+4. **json and regex modules**.
+5. **f-string, default arguments**.
+6. **speed** — floats and modules in the assembly backend, then the
    interpreter.
-6. **tooling** — debugger, formatter, package registry.
+7. **tooling** — debugger, formatter, package registry.
 
 ## How "done" is judged
 

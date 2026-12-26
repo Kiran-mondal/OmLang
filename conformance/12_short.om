@@ -1,0 +1,20 @@
+// The five short forms: a queue without a head index, a filled list, a map
+// read with a fallback, each with its index, and a lambda without brackets.
+
+bring "batch"
+
+queue = [1, 2, 3]
+say batch.popFront(queue)
+say batch.fill(-1, 4)
+
+d = { "a": 1, "b": 2 }
+say get(d, "a", 0)
+say get(d, "z", -1)
+
+each i, name among ["a", "b"] {
+  say i + " " + name
+}
+
+say map(craft x { give x * 2 }, [1, 2, 3])
+say filter(craft x { give x > 1 }, [1, 2, 3])
+say reduce(craft a, b { give a + b }, [1, 2, 3], 0)

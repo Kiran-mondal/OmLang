@@ -349,6 +349,13 @@ def has(value, key):
     raise OmLangError(f"has() needs a map, got {_type(value)}", None, "Runtime")
 
 
+def get(value, key, fallback=None):
+    """A map's value for this key, or the fallback when the key is not there."""
+    if isinstance(value, dict):
+        return value.get(str(key), fallback)
+    raise OmLangError(f"get() needs a map, got {_type(value)}", None, "Runtime")
+
+
 def _type(value):
     """The kind of a value, in the language's own words."""
     if value is None:
@@ -429,6 +436,7 @@ BUILTINS = {
     "keys": keys,
     "values": values,
     "has": has,
+    "get": get,
     "xor": _xor,
     "nand": _nand,
     "nor": _nor,

@@ -134,6 +134,8 @@ LIST = {
     "range": _fn("list.range", _range),
     "index": _fn("list.index", lambda items, value: items.index(value) if isinstance(items, list) and value in items else -1),
     "contains": _fn("list.contains", lambda items, value: value in items if isinstance(items, list) else False),
+    "popFront": _fn("list.popFront", lambda items: list(items)[1:] if isinstance(items, list) and items else []),
+    "fill": _fn("list.fill", lambda value, count: [value] * int(count) if isinstance(count, (int, float)) and count > 0 else []),
 }
 
 

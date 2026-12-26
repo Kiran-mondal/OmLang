@@ -180,6 +180,9 @@ class _Compiler:
             self.emit("LOAD", index, node)
             self.emit("INDEX", None, node)
             self.emit("STORE", node["name"], node)
+            if node.get("index"):
+                self.emit("LOAD", index, node)
+                self.emit("STORE", node["index"], node)
             self.loops.append({"breaks": [], "continues": []})
             for stmt in node["body"]:
                 self.statement(stmt)

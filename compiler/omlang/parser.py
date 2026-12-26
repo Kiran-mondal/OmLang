@@ -145,11 +145,23 @@ class _Parser:
         tok = self.advance()
         name = self.expect("IDENT", None, "Expected a variable name after 'each'")["value"]
 
+        # `each i, item among list` gives the index with the item
+        index_name = None
+        if self.is_punct(","):
+            self.advance()
+            index_name = name
+            name = self.expect("IDENT", None, "Expected a variable name after ','")["value"]
+
         # for item in list { ... }
         if self.is_keyword("among"):
             self.advance()
             source = self.expression()
-            return {"type": "ForIn", "name": name, "list": source, "body": self.block(), "token": tok}
+            node = {"type": "ForIn", "name": name, "list": source, "body": self.block(), "token": tok}
+            if index_name is not None:
+                node["index"] = index_name
+            return node
+        if index_name is not None:
+            raise OmLangError("each i, x needs 'among' and a list", tok, "Syntax")
 
         self.expect("OP", "=", "Expected '=' or 'among' after the loop variable")
         start = self.expression()
@@ -451,16 +463,26 @@ class _Parser:
         return {"type": "List", "items": rows[0], "token": tok}
 
     def lambda_expr(self):
-        """An unnamed function used as a value: func (n) { return n * 2 }."""
-        tok = self.advance()  # 'func'
-        self.expect("PUNCT", "(", "Expected '(' after 'craft'")
+        """An unnamed function used as a value: craft (n) { give n * 2 }.
+
+        The short form `craft n { give n * 2 }` takes the same paren-free
+        parameters a named function does.
+        """
+        tok = self.advance()  # 'craft'
         params = []
-        if not self.is_punct(")"):
+        if self.is_punct("("):
+            self.advance()
+            if not self.is_punct(")"):
+                while True:
+                    params.append(self.expect("IDENT", None, "Expected a parameter name")["value"])
+                    if not self.eat("PUNCT", ","):
+                        break
+            self.expect("PUNCT", ")", "Expected ')' after the parameters")
+        elif not self.is_punct("{"):
             while True:
                 params.append(self.expect("IDENT", None, "Expected a parameter name")["value"])
                 if not self.eat("PUNCT", ","):
                     break
-        self.expect("PUNCT", ")", "Expected ')' after the parameters")
         return {"type": "FuncExpr", "params": params, "body": self.block(), "token": tok}
 
     def map_literal(self):

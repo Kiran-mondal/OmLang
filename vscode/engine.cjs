@@ -1443,12 +1443,23 @@ var Parser = class {
   }
   parseFor() {
     const token = this.next();
-    const nameToken = this.expect("IDENT", void 0, "Expected a variable name after 'each'");
+    let nameToken = this.expect("IDENT", void 0, "Expected a variable name after 'each'");
+    let indexName;
+    if (this.isPunct(",")) {
+      this.next();
+      indexName = nameToken.value;
+      nameToken = this.expect("IDENT", void 0, "Expected a variable name after ','");
+    }
     if (this.isKeyword("among")) {
       this.next();
       const list = this.parseExpression();
       const body2 = this.parseBlock();
-      return { type: "ForIn", name: nameToken.value, list, body: body2, token };
+      const node = { type: "ForIn", name: nameToken.value, list, body: body2, token };
+      if (indexName !== void 0) node.index = indexName;
+      return node;
+    }
+    if (indexName !== void 0) {
+      throw new OmlangError("each i, x needs 'among' and a list", token, "Syntax");
     }
     this.expect("OP", "=", "Expected '=' or 'among' after the loop variable");
     const from = this.parseExpression();
@@ -1456,6 +1467,19 @@ var Parser = class {
     const to = this.parseExpression();
     const body = this.parseBlock();
     return { type: "For", name: nameToken.value, from, to, body, token };
+  }
+  parseLambda() {
+    const token = this.next();
+    let params;
+    if (this.isPunct("(")) {
+      params = this.parenthesisedParams();
+    } else if (this.isPunct("{")) {
+      params = [];
+    } else {
+      params = this.bareParams();
+    }
+    const body = this.parseBlock();
+    return { type: "FuncExpr", params, body, token };
   }
   parseFunc() {
     const token = this.next();
@@ -1724,6 +1748,9 @@ var Parser = class {
       if (token.value === "record") {
         return this.parseDict();
       }
+      if (token.value === "craft") {
+        return this.parseLambda();
+      }
     }
     if (this.isPunct("(")) {
       this.next();
@@ -1902,6 +1929,12 @@ var std = {
       throw new OmlangError("has() needs a map, got " + kindOf(item), null, "Runtime");
     }
     return Object.prototype.hasOwnProperty.call(item, String(key));
+  },
+  get: (item, key, fallback) => {
+    if (!item || typeof item !== "object" || Array.isArray(item)) {
+      throw new OmlangError("get() needs a map, got " + kindOf(item), null, "Runtime");
+    }
+    return Object.prototype.hasOwnProperty.call(item, String(key)) ? item[String(key)] : fallback === void 0 ? null : fallback;
   },
   upper: (str) => {
     if (typeof str !== "string") return str;
@@ -2161,7 +2194,18 @@ var std = {
     return value;
   },
   now: () => Date.now(),
-  sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+  sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  // map, filter and reduce take a function, so the interpreter runs them
+  // itself (callFunction -> callbackBuiltin); these names make them resolve.
+  map: () => {
+    throw new OmlangError("map() needs a function and a list", null, "Runtime");
+  },
+  filter: () => {
+    throw new OmlangError("filter() needs a function and a list", null, "Runtime");
+  },
+  reduce: () => {
+    throw new OmlangError("reduce() needs a function and a list", null, "Runtime");
+  }
 };
 
 // lib/omlang/Interpreter.js
@@ -2515,7 +2559,9 @@ var LIST = {
   }),
   range: fn9("list.range", range),
   index: fn9("list.index", (items, value) => Array.isArray(items) ? items.indexOf(value) : -1),
-  contains: fn9("list.contains", (items, value) => Array.isArray(items) ? items.includes(value) : false)
+  contains: fn9("list.contains", (items, value) => Array.isArray(items) ? items.includes(value) : false),
+  popFront: fn9("list.popFront", (items) => Array.isArray(items) && items.length ? items.slice(1) : []),
+  fill: fn9("list.fill", (value, count) => typeof count === "number" && count > 0 ? Array(Math.floor(count)).fill(value) : [])
 };
 var clamp01 = (value) => value < 0 ? 0 : value > 1 ? 1 : value;
 var hexParts = (text) => {
@@ -2870,9 +2916,14 @@ var Interpreter = class {
         }
         this.loopDepth = (this.loopDepth || 0) + 1;
         try {
+          let position2 = 0;
           for (const item of source) {
             this.tick(node.token);
             if (!env.assign(node.name, item)) env.define(node.name, item);
+            if (node.index !== void 0) {
+              if (!env.assign(node.index, position2)) env.define(node.index, position2);
+            }
+            position2 += 1;
             try {
               this.execBlock(node.body, env);
             } catch (signal) {
@@ -2973,6 +3024,8 @@ var Interpreter = class {
         }
         throw new OmlangError(`Undefined variable '${node.name}'`, node.token, "Runtime");
       }
+      case "FuncExpr":
+        return new FunctionValue("<lambda>", node.params, node.body, env);
       case "List":
         return node.items.map((item) => this.evalExpr(item, env));
       case "Matrix":
@@ -3047,8 +3100,24 @@ var Interpreter = class {
         throw new OmlangError(`Unknown expression '${node.type}'`, node.token, "Runtime");
     }
   }
+  callbackBuiltin(name, args, token) {
+    const fn10 = args[0];
+    const list = args[1];
+    if (!fn10 || !Array.isArray(list)) {
+      throw new OmlangError(`${name}() needs a function and a list`, token, "Runtime");
+    }
+    const call = (value, item) => this.callFunction(fn10, value, token);
+    if (name === "map") return list.map((item) => call([item], item));
+    if (name === "filter") return list.filter((item) => isTruthy(call([item], item)));
+    let accumulator = args.length > 2 ? args[2] : null;
+    for (const item of list) accumulator = call([accumulator, item], item);
+    return accumulator;
+  }
   callFunction(callee, args, token) {
     if (callee && callee[BUILTIN]) {
+      if (callee.name === "map" || callee.name === "filter" || callee.name === "reduce") {
+        return this.callbackBuiltin(callee.name, args, token);
+      }
       return callee.fn(...args);
     }
     if (callee instanceof FunctionValue) {
@@ -3286,6 +3355,7 @@ var Checker = class {
         case "For":
         case "ForIn":
           scope.add(node.name);
+          if (node.index !== void 0) scope.add(node.index);
           this.collect(node.body, scope);
           break;
         case "MatrixDecl":
