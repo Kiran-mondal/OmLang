@@ -193,6 +193,8 @@ Modules:
 | `chance` | `random int choice shuffle` |
 | `words` | `upper lower trim split join replace contains startsWith endsWith chars` |
 | `batch` | `len push pop popFront sort reverse sum range index contains fill` |
+| `json` | `parse stringify` — `json.parse("{\"a\": 1}")` gives a map |
+| `regex` | `test find replace split` — a pattern is a string, in the regex syntax of the engine |
 | `mural` | `bar line scatter` — a chart with axes, ticks and labels |
 | `wander` | `forward back turn right pen_up pen_down color go line_to position heading` |
 | `palette` | `mix lighten darken hex parts` — shades of a colour |

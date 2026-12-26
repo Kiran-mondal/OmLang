@@ -1,0 +1,20 @@
+// The json and regex modules.
+
+bring "json"
+
+data = json.parse("{\"name\": \"Om\", \"age\": 3, \"tags\": [\"a\", \"b\"]}")
+say data["name"]
+say data["age"]
+say data["tags"][1]
+say len(data)
+say json.stringify(data)
+say json.stringify([1, 2, 3])
+say json.parse("[1, 2, 3]")
+
+bring "regex"
+
+say regex.test("hello world", "wor")
+say regex.test("hello world", "xyz")
+say regex.find("a1b22c333", "[0-9]+")
+say regex.replace("a1b22", "[0-9]+", "#")
+say regex.split("a, b,c", ",\\s*")

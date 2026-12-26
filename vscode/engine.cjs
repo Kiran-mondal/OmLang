@@ -2658,6 +2658,16 @@ var LAZY = {
   lattice: () => LATTICE,
   glyph: () => GLYPH
 };
+var JSON_MODULE = {
+  parse: fn9("json.parse", (text) => typeof text === "string" ? JSON.parse(text) : null),
+  stringify: fn9("json.stringify", (value) => JSON.stringify(value))
+};
+var REGEX = {
+  test: fn9("regex.test", (text, pattern) => typeof text === "string" ? new RegExp(pattern).test(text) : false),
+  find: fn9("regex.find", (text, pattern) => typeof text === "string" ? text.match(new RegExp(pattern, "g")) || [] : []),
+  replace: fn9("regex.replace", (text, pattern, next) => typeof text === "string" ? text.replace(new RegExp(pattern, "g"), next) : text),
+  split: fn9("regex.split", (text, pattern) => typeof text === "string" ? text.split(new RegExp(pattern)) : [text])
+};
 var MODULES = {
   // OmLang's own names, none of them borrowed from another language.
   reckon: MATH,
@@ -2667,7 +2677,9 @@ var MODULES = {
   mural: CHART,
   wander: TURTLE,
   palette: PALETTE,
-  atlas: ATLAS
+  atlas: ATLAS,
+  json: JSON_MODULE,
+  regex: REGEX
 };
 for (const [name, build] of Object.entries(LAZY)) {
   let made = null;

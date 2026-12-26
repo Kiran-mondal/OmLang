@@ -196,6 +196,27 @@ class TestData(unittest.TestCase):
             run('say [1, 2, 3][-1:]')
         self.assertIn("negative", str(caught.exception))
 
+    def test_json_parse(self):
+        code = 'bring "json"\nd = json.parse("[1, 2, 3]")\nsay d[1]\nsay len(d)'
+        self.assertEqual(run(code), "2\n3")
+
+    def test_json_parse_a_map(self):
+        code = 'bring "json"\nd = json.parse("{\\"a\\": 1}")\nsay d["a"]'
+        self.assertEqual(run(code), "1")
+
+    def test_json_stringify(self):
+        self.assertEqual(run('bring "json"\nsay json.stringify({"a": 1, "b": [2, 3]})'),
+                         '{"a":1,"b":[2,3]}')
+
+    def test_regex_test(self):
+        code = 'bring "regex"\nsay regex.test("hello world", "wor")\nsay regex.test("hello", "xyz")'
+        self.assertEqual(run(code), "yes\nno")
+
+    def test_regex_find_replace_split(self):
+        code = ('bring "regex"\nsay regex.find("a1b22c333", "[0-9]+")\n'
+                'say regex.replace("a1b22", "[0-9]+", "#")\nsay regex.split("a, b,c", ",\\\\s*")')
+        self.assertEqual(run(code), '["1", "22", "333"]\na#b#\n["a", "b", "c"]')
+
     def test_matrix_grid(self):
         self.assertEqual(run('grid M = [1, 2 | 3, 4]\nsay M'), "1  2\n3  4")
 

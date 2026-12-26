@@ -7,8 +7,10 @@ Every module is a plain dict of values, so `math.sqrt` is member access on data
 and nothing in the language had to change to support it.
 """
 
+import json as _json
 import math as _math
 import random as _random
+import re as _re
 
 from .values import Matrix, BuiltinRef
 from .charts import CHART
@@ -236,6 +238,35 @@ class _Modules(dict):
         except KeyError:
             return default
 
+# -- json ---------------------------------------------------------------
+def _json_plain(value):
+    """OmLang value -> something json can write.
+
+    A whole number is written without ".0", the way JSON.stringify does it in
+    the browser engine, so both engines print the same text.
+    """
+    if isinstance(value, dict):
+        return {str(key): _json_plain(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json_plain(item) for item in value]
+    if isinstance(value, float) and value.is_integer() and abs(value) < 1e21:
+        return int(value)
+    return value
+
+
+JSON = {
+    "parse": _fn("json.parse", lambda text: _json.loads(text) if isinstance(text, str) else None),
+    "stringify": _fn("json.stringify", lambda value: _json.dumps(_json_plain(value), ensure_ascii=False, separators=(",", ":"))),
+}
+
+# -- regex ---------------------------------------------------------------
+REGEX = {
+    "test": _fn("regex.test", lambda text, pattern: bool(_re.search(pattern, text)) if isinstance(text, str) else False),
+    "find": _fn("regex.find", lambda text, pattern: _re.findall(pattern, text) if isinstance(text, str) else []),
+    "replace": _fn("regex.replace", lambda text, pattern, new: _re.sub(pattern, new, text) if isinstance(text, str) else text),
+    "split": _fn("regex.split", lambda text, pattern: _re.split(pattern, text) if isinstance(text, str) else [text]),
+}
+
 MODULES = _Modules({
     # Names of OmLang's own. Python's standard library already owns "math",
     # "random", "string" and "list", so none of them are borrowed here.
@@ -249,4 +280,6 @@ MODULES = _Modules({
     "wander": TURTLE,
     "palette": PALETTE,
     "atlas": ATLAS,
+    "json": JSON,
+    "regex": REGEX,
 })
