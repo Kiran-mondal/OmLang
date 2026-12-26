@@ -207,6 +207,7 @@ Modules:
 | `wire` | `get` — http and https only, a ten second timeout, a one megabyte cap, refused in the browser |
 | `lattice` | matrices: `multiply bias scale mapCells` — the product, a bias row, a scale, a function per cell |
 | `glyph` | shapes: `polygon star arc wedge ring arrow grid`, built from line and circle |
+| `scene` | composing a picture: `background frame divider title caption legend`, built from line, circle and text |
 
 Every module name is a word no other language's standard library owns. The older names
 `chitra` and `lekha` are gone, not aliased.

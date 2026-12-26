@@ -212,6 +212,7 @@ _LAZY = {
     "wire": (".wire", "WIRE"),
     "lattice": (".lattice", "LATTICE"),
     "glyph": (".glyph", "GLYPH"),
+    "scene": (".stage", "SCENE"),
 }
 
 

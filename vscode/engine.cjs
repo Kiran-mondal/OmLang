@@ -2,10 +2,10 @@ var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
-var __esm = (fn10, res, err) => function __init() {
+var __esm = (fn11, res, err) => function __init() {
   if (err) throw err[0];
   try {
-    return fn10 && (res = (0, fn10[__getOwnPropNames(fn10)[0]])(fn10 = 0)), res;
+    return fn11 && (res = (0, fn11[__getOwnPropNames(fn11)[0]])(fn11 = 0)), res;
   } catch (e) {
     throw err = [e], e;
   }
@@ -1098,6 +1098,66 @@ var init_glyph = __esm({
             circle(left + c * (cell + gap), top + r * (cell + gap), cell / 6);
           }
         }
+        return null;
+      })
+    };
+  }
+});
+
+// lib/omlang/stage.js
+var fn7, canvas, ink2, SCENE;
+var init_stage = __esm({
+  "lib/omlang/stage.js"() {
+    init_Values();
+    init_Scene();
+    fn7 = (name, call) => ({ [BUILTIN]: true, name, fn: call });
+    canvas = () => {
+      const scene = currentScene();
+      return [scene.width, scene.height];
+    };
+    ink2 = (colour) => {
+      if (typeof colour === "string" && colour) pushOp("color", [colour]);
+    };
+    SCENE = {
+      background: fn7("scene.background", (colour) => {
+        const scene = resetScene();
+        scene.ops.push({ op: "clear", args: [typeof colour === "string" ? colour : null] });
+        return null;
+      }),
+      frame: fn7("scene.frame", (x, y, w, h, colour) => {
+        ink2(colour);
+        pushOp("line", [x, y, x + w, y]);
+        pushOp("line", [x + w, y, x + w, y + h]);
+        pushOp("line", [x + w, y + h, x, y + h]);
+        pushOp("line", [x, y + h, x, y]);
+        return null;
+      }),
+      divider: fn7("scene.divider", (y, colour) => {
+        const [width] = canvas();
+        ink2(colour);
+        pushOp("line", [0, y, width, y]);
+        return null;
+      }),
+      title: fn7("scene.title", (words, colour) => {
+        const [width] = canvas();
+        ink2(colour);
+        pushOp("text", [String(words), width / 2, 28, "center", 20]);
+        return null;
+      }),
+      caption: fn7("scene.caption", (words, colour) => {
+        const [width, height] = canvas();
+        ink2(colour);
+        pushOp("text", [String(words), width / 2, height - 12, "center", 12]);
+        return null;
+      }),
+      legend: fn7("scene.legend", (names, inks) => {
+        if (!Array.isArray(names)) return null;
+        names.forEach((name, index) => {
+          const colour = Array.isArray(inks) && index < inks.length ? inks[index] : null;
+          ink2(colour);
+          pushOp("circle", [16 + index * 96, 18, 5]);
+          pushOp("text", [String(name), 26 + index * 96, 22, "left", 12]);
+        });
         return null;
       })
     };
@@ -2346,6 +2406,7 @@ init_heritage();
 init_wire();
 init_lattice();
 init_glyph();
+init_stage();
 
 // lib/omlang/Charts.js
 init_Values();
@@ -2356,7 +2417,7 @@ var MARGIN_LEFT = 44;
 var MARGIN_BOTTOM = 30;
 var MARGIN_TOP = 18;
 var MARGIN_RIGHT = 16;
-var fn7 = (name, call) => ({ [BUILTIN]: true, name, fn: call });
+var fn8 = (name, call) => ({ [BUILTIN]: true, name, fn: call });
 var round2 = (value) => Math.round(value * 100) / 100;
 var numbers = (values) => Array.isArray(values) ? values.filter((v) => typeof v === "number" && Number.isFinite(v)) : [];
 function plotBox(scene) {
@@ -2396,7 +2457,7 @@ function ticks(lo, hi, target = 4) {
   return out;
 }
 var trim = (value) => Number.isInteger(value) ? String(value) : String(value);
-function frame(values, ink2) {
+function frame(values, ink3) {
   const scene = currentScene();
   const [left, top, width, height] = plotBox(scene);
   const lo = values.length ? Math.min(...values) : 0;
@@ -2410,13 +2471,13 @@ function frame(values, ink2) {
     pushOp("line", [left - 4, y, left, y]);
     pushOp("text", [trim(tick), left - 8, y - 7, "right"]);
   }
-  pushOp("color", [ink2]);
+  pushOp("color", [ink3]);
   return { left, top, width, height, lo, hi };
 }
-function bar(values, ink2 = DEFAULT_INK) {
+function bar(values, ink3 = DEFAULT_INK) {
   const data = numbers(values);
   if (!data.length) return null;
-  const { left, top, width, height, lo, hi } = frame(data, ink2);
+  const { left, top, width, height, lo, hi } = frame(data, ink3);
   const slot = width / data.length;
   const barWidth = Math.max(1, slot * 0.7);
   const baseline = top + height;
@@ -2427,10 +2488,10 @@ function bar(values, ink2 = DEFAULT_INK) {
   });
   return null;
 }
-function line2(values, ink2 = DEFAULT_INK) {
+function line2(values, ink3 = DEFAULT_INK) {
   const data = numbers(values);
   if (data.length < 2) return null;
-  const { left, top, width, height, lo, hi } = frame(data, ink2);
+  const { left, top, width, height, lo, hi } = frame(data, ink3);
   const step = width / (data.length - 1);
   const points = data.map((value, index) => [
     left + step * index,
@@ -2443,14 +2504,14 @@ function line2(values, ink2 = DEFAULT_INK) {
   }
   return null;
 }
-function scatter(xs, ys, ink2 = DEFAULT_INK, radius = 4) {
+function scatter(xs, ys, ink3 = DEFAULT_INK, radius = 4) {
   let dataX = numbers(xs);
   let dataY = numbers(ys);
   const count = Math.min(dataX.length, dataY.length);
   if (!count) return null;
   dataX = dataX.slice(0, count);
   dataY = dataY.slice(0, count);
-  const { left, top, width, height, lo, hi } = frame(dataY, ink2);
+  const { left, top, width, height, lo, hi } = frame(dataY, ink3);
   const lowX = Math.min(...dataX);
   let highX = Math.max(...dataX);
   if (lowX === highX) highX = lowX + 1;
@@ -2462,9 +2523,9 @@ function scatter(xs, ys, ink2 = DEFAULT_INK, radius = 4) {
   return null;
 }
 var CHART = {
-  bar: fn7("chart.bar", bar),
-  line: fn7("chart.line", line2),
-  scatter: fn7("chart.scatter", scatter)
+  bar: fn8("chart.bar", bar),
+  line: fn8("chart.line", line2),
+  scatter: fn8("chart.scatter", scatter)
 };
 
 // lib/omlang/Turtle.js
@@ -2480,7 +2541,7 @@ var state = {
   pen: true,
   ink: DEFAULT_INK2
 };
-var fn8 = (name, call) => ({ [BUILTIN]: true, name, fn: call });
+var fn9 = (name, call) => ({ [BUILTIN]: true, name, fn: call });
 var round22 = (value) => Math.round(value * 100) / 100;
 var isNum = (value) => typeof value === "number" && Number.isFinite(value);
 function home() {
@@ -2566,21 +2627,21 @@ function heading() {
   return state.heading;
 }
 var TURTLE = {
-  forward: fn8("turtle.forward", forward),
-  back: fn8("turtle.back", back),
-  turn: fn8("turtle.turn", turn),
-  right: fn8("turtle.right", right),
-  pen_up: fn8("turtle.pen_up", penUp),
-  pen_down: fn8("turtle.pen_down", penDown),
-  color: fn8("turtle.color", color),
-  go: fn8("turtle.go", go),
-  line_to: fn8("turtle.line_to", lineTo),
-  position: fn8("turtle.position", position),
-  heading: fn8("turtle.heading", heading)
+  forward: fn9("turtle.forward", forward),
+  back: fn9("turtle.back", back),
+  turn: fn9("turtle.turn", turn),
+  right: fn9("turtle.right", right),
+  pen_up: fn9("turtle.pen_up", penUp),
+  pen_down: fn9("turtle.pen_down", penDown),
+  color: fn9("turtle.color", color),
+  go: fn9("turtle.go", go),
+  line_to: fn9("turtle.line_to", lineTo),
+  position: fn9("turtle.position", position),
+  heading: fn9("turtle.heading", heading)
 };
 
 // lib/omlang/Modules.js
-var fn9 = (name, call) => ({ [BUILTIN]: true, name, fn: call });
+var fn10 = (name, call) => ({ [BUILTIN]: true, name, fn: call });
 var isNum2 = (value) => typeof value === "number" && Number.isFinite(value);
 var roundHalfUp = (value, places = null) => {
   if (places === null || places === void 0) {
@@ -2594,21 +2655,21 @@ var compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 var MATH = {
   pi: Math.PI,
   e: Math.E,
-  sqrt: fn9("math.sqrt", (n) => Math.sqrt(n)),
-  abs: fn9("math.abs", (n) => isNum2(n) ? Math.abs(n) : n),
-  floor: fn9("math.floor", (n) => Math.floor(n)),
-  ceil: fn9("math.ceil", (n) => Math.ceil(n)),
-  round: fn9("math.round", roundHalfUp),
-  percent: fn9("math.percent", percentOf),
-  sin: fn9("math.sin", (n) => Math.sin(n)),
-  cos: fn9("math.cos", (n) => Math.cos(n)),
-  tan: fn9("math.tan", (n) => Math.tan(n)),
-  atan2: fn9("math.atan2", (y, x) => Math.atan2(y, x) * 180 / Math.PI),
-  log: fn9("math.log", (n) => Math.log(n)),
-  exp: fn9("math.exp", (n) => Math.exp(n)),
-  pow: fn9("math.pow", (a, b) => a ** b),
-  min: fn9("math.min", (...args) => args.length ? Math.min(...args) : 0),
-  max: fn9("math.max", (...args) => args.length ? Math.max(...args) : 0)
+  sqrt: fn10("math.sqrt", (n) => Math.sqrt(n)),
+  abs: fn10("math.abs", (n) => isNum2(n) ? Math.abs(n) : n),
+  floor: fn10("math.floor", (n) => Math.floor(n)),
+  ceil: fn10("math.ceil", (n) => Math.ceil(n)),
+  round: fn10("math.round", roundHalfUp),
+  percent: fn10("math.percent", percentOf),
+  sin: fn10("math.sin", (n) => Math.sin(n)),
+  cos: fn10("math.cos", (n) => Math.cos(n)),
+  tan: fn10("math.tan", (n) => Math.tan(n)),
+  atan2: fn10("math.atan2", (y, x) => Math.atan2(y, x) * 180 / Math.PI),
+  log: fn10("math.log", (n) => Math.log(n)),
+  exp: fn10("math.exp", (n) => Math.exp(n)),
+  pow: fn10("math.pow", (a, b) => a ** b),
+  min: fn10("math.min", (...args) => args.length ? Math.min(...args) : 0),
+  max: fn10("math.max", (...args) => args.length ? Math.max(...args) : 0)
 };
 var seedState = null;
 var nextRandom = () => {
@@ -2620,18 +2681,18 @@ var nextRandom = () => {
   return ((t ^ t >>> 14) >>> 0) / 4294967296;
 };
 var RANDOM = {
-  seed: fn9("random.seed", (value) => {
+  seed: fn10("random.seed", (value) => {
     seedState = Number(value) >>> 0;
     return value;
   }),
-  random: fn9("random.random", () => nextRandom()),
-  int: fn9("random.int", (a, b) => {
+  random: fn10("random.random", () => nextRandom()),
+  int: fn10("random.int", (a, b) => {
     const low = Math.ceil(a);
     const high = Math.floor(b);
     return low + Math.floor(nextRandom() * (high - low + 1));
   }),
-  choice: fn9("random.choice", (items) => Array.isArray(items) && items.length ? items[Math.floor(nextRandom() * items.length)] : null),
-  shuffle: fn9("random.shuffle", (items) => {
+  choice: fn10("random.choice", (items) => Array.isArray(items) && items.length ? items[Math.floor(nextRandom() * items.length)] : null),
+  shuffle: fn10("random.shuffle", (items) => {
     if (!Array.isArray(items)) return items;
     const copy = items.slice();
     for (let i = copy.length - 1; i > 0; i -= 1) {
@@ -2642,16 +2703,16 @@ var RANDOM = {
   })
 };
 var STRING = {
-  upper: fn9("string.upper", (text) => typeof text === "string" ? text.toUpperCase() : text),
-  lower: fn9("string.lower", (text) => typeof text === "string" ? text.toLowerCase() : text),
-  trim: fn9("string.trim", (text) => typeof text === "string" ? text.trim() : text),
-  split: fn9("string.split", (text, sep = " ") => typeof text === "string" ? text.split(sep) : [text]),
-  join: fn9("string.join", (items, sep = "") => Array.isArray(items) ? items.map(String).join(sep) : items),
-  replace: fn9("string.replace", (text, old, next) => typeof text === "string" && old ? text.split(old).join(String(next)) : text),
-  contains: fn9("string.contains", (text, part) => typeof text === "string" ? text.includes(part) : false),
-  startsWith: fn9("string.startsWith", (text, part) => typeof text === "string" ? text.startsWith(part) : false),
-  endsWith: fn9("string.endsWith", (text, part) => typeof text === "string" ? text.endsWith(part) : false),
-  chars: fn9("string.chars", (text) => typeof text === "string" ? [...text] : [])
+  upper: fn10("string.upper", (text) => typeof text === "string" ? text.toUpperCase() : text),
+  lower: fn10("string.lower", (text) => typeof text === "string" ? text.toLowerCase() : text),
+  trim: fn10("string.trim", (text) => typeof text === "string" ? text.trim() : text),
+  split: fn10("string.split", (text, sep = " ") => typeof text === "string" ? text.split(sep) : [text]),
+  join: fn10("string.join", (items, sep = "") => Array.isArray(items) ? items.map(String).join(sep) : items),
+  replace: fn10("string.replace", (text, old, next) => typeof text === "string" && old ? text.split(old).join(String(next)) : text),
+  contains: fn10("string.contains", (text, part) => typeof text === "string" ? text.includes(part) : false),
+  startsWith: fn10("string.startsWith", (text, part) => typeof text === "string" ? text.startsWith(part) : false),
+  endsWith: fn10("string.endsWith", (text, part) => typeof text === "string" ? text.endsWith(part) : false),
+  chars: fn10("string.chars", (text) => typeof text === "string" ? [...text] : [])
 };
 var range = (...args) => {
   let start = 0;
@@ -2675,20 +2736,20 @@ var range = (...args) => {
   return out;
 };
 var LIST = {
-  len: fn9("list.len", (items) => Array.isArray(items) || typeof items === "string" ? items.length : 0),
-  push: fn9("list.push", (items, value) => Array.isArray(items) ? [...items, value] : [value]),
-  pop: fn9("list.pop", (items) => Array.isArray(items) && items.length ? items.slice(0, -1) : items),
-  sort: fn9("list.sort", (items) => Array.isArray(items) ? items.slice().sort(compare) : items),
-  reverse: fn9("list.reverse", (items) => Array.isArray(items) ? items.slice().reverse() : items),
-  sum: fn9("list.sum", (items) => {
+  len: fn10("list.len", (items) => Array.isArray(items) || typeof items === "string" ? items.length : 0),
+  push: fn10("list.push", (items, value) => Array.isArray(items) ? [...items, value] : [value]),
+  pop: fn10("list.pop", (items) => Array.isArray(items) && items.length ? items.slice(0, -1) : items),
+  sort: fn10("list.sort", (items) => Array.isArray(items) ? items.slice().sort(compare) : items),
+  reverse: fn10("list.reverse", (items) => Array.isArray(items) ? items.slice().reverse() : items),
+  sum: fn10("list.sum", (items) => {
     if (!Array.isArray(items)) return 0;
     return items.every(isNum2) ? items.reduce((total, n) => total + n, 0) : 0;
   }),
-  range: fn9("list.range", range),
-  index: fn9("list.index", (items, value) => Array.isArray(items) ? items.indexOf(value) : -1),
-  contains: fn9("list.contains", (items, value) => Array.isArray(items) ? items.includes(value) : false),
-  popFront: fn9("list.popFront", (items) => Array.isArray(items) && items.length ? items.slice(1) : []),
-  fill: fn9("list.fill", (value, count) => typeof count === "number" && count > 0 ? Array(Math.floor(count)).fill(value) : [])
+  range: fn10("list.range", range),
+  index: fn10("list.index", (items, value) => Array.isArray(items) ? items.indexOf(value) : -1),
+  contains: fn10("list.contains", (items, value) => Array.isArray(items) ? items.includes(value) : false),
+  popFront: fn10("list.popFront", (items) => Array.isArray(items) && items.length ? items.slice(1) : []),
+  fill: fn10("list.fill", (value, count) => typeof count === "number" && count > 0 ? Array(Math.floor(count)).fill(value) : [])
 };
 var clamp01 = (value) => value < 0 ? 0 : value > 1 ? 1 : value;
 var hexParts = (text) => {
@@ -2710,21 +2771,21 @@ var mix = (a, b, amount) => {
   return toHex(ar + (br - ar) * t, ag + (bg - ag) * t, ab + (bb - ab) * t);
 };
 var PALETTE = {
-  mix: fn9("palette.mix", mix),
-  lighten: fn9("palette.lighten", (c, amount) => mix(c, "#ffffff", amount)),
-  darken: fn9("palette.darken", (c, amount) => mix(c, "#000000", amount)),
-  hex: fn9("palette.hex", (r, g, b) => toHex(r, g, b)),
-  parts: fn9("palette.parts", (c) => hexParts(c))
+  mix: fn10("palette.mix", mix),
+  lighten: fn10("palette.lighten", (c, amount) => mix(c, "#ffffff", amount)),
+  darken: fn10("palette.darken", (c, amount) => mix(c, "#000000", amount)),
+  hex: fn10("palette.hex", (r, g, b) => toHex(r, g, b)),
+  parts: fn10("palette.parts", (c) => hexParts(c))
 };
 var ATLAS = {
-  distance: fn9("atlas.distance", (x1, y1, x2, y2) => Math.hypot(x2 - x1, y2 - y1)),
-  angle: fn9("atlas.angle", (x1, y1, x2, y2) => Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI),
-  point_on: fn9("atlas.point_on", (x, y, angle, length) => [
+  distance: fn10("atlas.distance", (x1, y1, x2, y2) => Math.hypot(x2 - x1, y2 - y1)),
+  angle: fn10("atlas.angle", (x1, y1, x2, y2) => Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI),
+  point_on: fn10("atlas.point_on", (x, y, angle, length) => [
     x + length * Math.cos(angle * Math.PI / 180),
     y + length * Math.sin(angle * Math.PI / 180)
   ]),
-  midpoint: fn9("atlas.midpoint", (x1, y1, x2, y2) => [(x1 + x2) / 2, (y1 + y2) / 2]),
-  clamp: fn9("atlas.clamp", (n, low, high) => n < low ? low : n > high ? high : n)
+  midpoint: fn10("atlas.midpoint", (x1, y1, x2, y2) => [(x1 + x2) / 2, (y1 + y2) / 2]),
+  clamp: fn10("atlas.clamp", (n, low, high) => n < low ? low : n > high ? high : n)
 };
 var LAZY = {
   atoms: () => ATOMS_MODULE,
@@ -2733,17 +2794,18 @@ var LAZY = {
   heritage: () => HERITAGE,
   wire: () => WIRE,
   lattice: () => LATTICE,
-  glyph: () => GLYPH
+  glyph: () => GLYPH,
+  scene: () => SCENE
 };
 var JSON_MODULE = {
-  parse: fn9("json.parse", (text) => typeof text === "string" ? JSON.parse(text) : null),
-  stringify: fn9("json.stringify", (value) => JSON.stringify(value))
+  parse: fn10("json.parse", (text) => typeof text === "string" ? JSON.parse(text) : null),
+  stringify: fn10("json.stringify", (value) => JSON.stringify(value))
 };
 var REGEX = {
-  test: fn9("regex.test", (text, pattern) => typeof text === "string" ? new RegExp(pattern).test(text) : false),
-  find: fn9("regex.find", (text, pattern) => typeof text === "string" ? text.match(new RegExp(pattern, "g")) || [] : []),
-  replace: fn9("regex.replace", (text, pattern, next) => typeof text === "string" ? text.replace(new RegExp(pattern, "g"), next) : text),
-  split: fn9("regex.split", (text, pattern) => typeof text === "string" ? text.split(new RegExp(pattern)) : [text])
+  test: fn10("regex.test", (text, pattern) => typeof text === "string" ? new RegExp(pattern).test(text) : false),
+  find: fn10("regex.find", (text, pattern) => typeof text === "string" ? text.match(new RegExp(pattern, "g")) || [] : []),
+  replace: fn10("regex.replace", (text, pattern, next) => typeof text === "string" ? text.replace(new RegExp(pattern, "g"), next) : text),
+  split: fn10("regex.split", (text, pattern) => typeof text === "string" ? text.split(new RegExp(pattern)) : [text])
 };
 var DAY_MS = 864e5;
 var WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -2765,13 +2827,13 @@ var dateText = (ms) => {
   return `${p.year}-${pad(p.month)}-${pad(p.day)} ${pad(p.hour)}:${pad(p.minute)}:${pad(p.second)}`;
 };
 var DATE = {
-  today: fn9("date.today", () => dateText(Date.now()).slice(0, 10)),
-  parts: fn9("date.parts", (ms) => dateParts(ms)),
-  make: fn9("date.make", (year, month, day) => Date.UTC(year, month - 1, day)),
-  text: fn9("date.text", (ms) => dateText(ms)),
-  add: fn9("date.add", (ms, days) => ms + days * DAY_MS),
-  between: fn9("date.between", (a, b) => (b - a) / DAY_MS),
-  weekday: fn9("date.weekday", (ms) => dateParts(ms).weekday)
+  today: fn10("date.today", () => dateText(Date.now()).slice(0, 10)),
+  parts: fn10("date.parts", (ms) => dateParts(ms)),
+  make: fn10("date.make", (year, month, day) => Date.UTC(year, month - 1, day)),
+  text: fn10("date.text", (ms) => dateText(ms)),
+  add: fn10("date.add", (ms, days) => ms + days * DAY_MS),
+  between: fn10("date.between", (a, b) => (b - a) / DAY_MS),
+  weekday: fn10("date.weekday", (ms) => dateParts(ms).weekday)
 };
 var MODULES = {
   // OmLang's own names, none of them borrowed from another language.
@@ -3318,12 +3380,12 @@ var Interpreter = class {
     }
   }
   callbackBuiltin(name, args, token) {
-    const fn10 = args[0];
+    const fn11 = args[0];
     const list = args[1];
-    if (!fn10 || !Array.isArray(list)) {
+    if (!fn11 || !Array.isArray(list)) {
       throw new OmlangError(`${name}() needs a function and a list`, token, "Runtime");
     }
-    const call = (value, item) => this.callFunction(fn10, value, token);
+    const call = (value, item) => this.callFunction(fn11, value, token);
     if (name === "map") return list.map((item) => call([item], item));
     if (name === "filter") return list.filter((item) => isTruthy(call([item], item)));
     let accumulator = args.length > 2 ? args[2] : null;
