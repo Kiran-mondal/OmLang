@@ -1,0 +1,28 @@
+// weave: an interpolated string. Defaults: a parameter with a value.
+
+name = "Om"
+age = 3
+say weave "hello {name}"
+say weave "{name} is {age} years old"
+say weave "next year {age + 1}"
+say weave "braces {{}} stay"
+say weave "a list {[1, 2]} and a len {len([1, 2])}"
+
+craft greet who, greeting = "Hello" {
+  give greeting + ", " + who
+}
+say greet("Om")
+say greet("Om", "Hi")
+
+craft add a, b = 10 {
+  give a + b
+}
+say add(1)
+say add(1, 2)
+
+craft pair a, b = a {
+  give b
+}
+say pair(7)
+
+say map(craft x, k = 2 { give x * k }, [1, 2, 3])

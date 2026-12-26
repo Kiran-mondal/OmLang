@@ -174,27 +174,41 @@ class _Parser:
         name = self.expect("IDENT", None, "Expected a function name after 'craft'")["value"]
         # `func add a, b { ... }` is the paren-free form; `func add(a, b)` still works.
         if self.is_punct("("):
-            params = self.parenthesised_params()
+            params, defaults = self.parenthesised_params()
         else:
-            params = self.bare_params()
-        return {"type": "FuncDecl", "name": name, "params": params, "body": self.block(), "token": tok}
+            params, defaults = self.bare_params()
+        return {"type": "FuncDecl", "name": name, "params": params,
+                "defaults": defaults, "body": self.block(), "token": tok}
+
+    def one_param(self):
+        """A parameter name, and the default value when it has one: `n = 0`."""
+        name = self.expect("IDENT", None, "Expected a parameter name")["value"]
+        if self.eat("OP", "="):
+            return name, self.expression()
+        return name, None
 
     def parenthesised_params(self):
         self.expect("PUNCT", "(", "Expected '(' after the function name")
-        params = []
+        params, defaults = [], {}
         if not self.is_punct(")"):
             while True:
-                params.append(self.expect("IDENT", None, "Expected a parameter name")["value"])
+                name, default = self.one_param()
+                if default is not None:
+                    defaults[len(params)] = default
+                params.append(name)
                 if not self.eat("PUNCT", ","):
                     break
         self.expect("PUNCT", ")", "Expected ')' after the parameters")
-        return params
+        return params, defaults
 
     def bare_params(self):
-        params = []
+        params, defaults = [], {}
         if not self.is_punct("{"):
             while True:
-                params.append(self.expect("IDENT", None, "Expected a parameter name")["value"])
+                name, default = self.one_param()
+                if default is not None:
+                    defaults[len(params)] = default
+                params.append(name)
                 if not self.eat("PUNCT", ","):
                     break
             # `func f a b {` is the mistake everyone makes; say what is wrong.
@@ -203,7 +217,7 @@ class _Parser:
                     "Expected ',' between parameter names, or '{' to open the body",
                     self.peek(), "Syntax",
                 )
-        return params
+        return params, defaults
 
     def break_stmt(self):
         tok = self.advance()
@@ -435,6 +449,8 @@ class _Parser:
                 return self.dict_literal()
             if tok["value"] == "craft":
                 return self.lambda_expr()
+            if tok["value"] == "weave":
+                return self.template()
         if self.is_punct("("):
             self.advance()
             inner = self.expression()
@@ -452,6 +468,67 @@ class _Parser:
             )
         shown = "end of line" if tok["type"] == "NEWLINE" else ("end of file" if tok["value"] == "" else tok["value"])
         raise OmLangError(f"Unexpected token '{shown}'", tok, "Syntax")
+
+    def template(self):
+        """An interpolated string: weave "hello {name}, {age + 1} years".
+
+        {{ and }} write a literal brace; everything else in braces is an
+        expression, read with the same parser a program uses.
+        """
+        from .lexer import tokenize
+
+        tok = self.advance()  # weave
+        piece = self.peek()
+        if piece["type"] != "STRING":
+            raise OmLangError("weave needs a string after it", piece, "Syntax")
+        self.advance()
+
+        text = piece["value"]
+        parts = []
+        literal = ""
+        i = 0
+        while i < len(text):
+            ch = text[i]
+            if ch == "{" and text[i:i + 2] == "{{":
+                literal += "{"
+                i += 2
+                continue
+            if ch == "}" and text[i:i + 2] == "}}":
+                literal += "}"
+                i += 2
+                continue
+            if ch == "{":
+                depth = 1
+                j = i + 1
+                while j < len(text) and depth:
+                    if text[j] == "{":
+                        depth += 1
+                    elif text[j] == "}":
+                        depth -= 1
+                    j += 1
+                if depth:
+                    raise OmLangError("A { in the weave string is never closed", piece, "Syntax")
+                source = text[i + 1:j - 1].strip()
+                if not source:
+                    raise OmLangError("A {} in the weave string has no expression", piece, "Syntax")
+                inner = _Parser(tokenize(source))
+                inner.skip_newlines()
+                expr = inner.expression()
+                inner.skip_newlines()
+                if not inner.is_("EOF"):
+                    raise OmLangError("Something is left over in the weave expression",
+                                      piece, "Syntax")
+                if literal:
+                    parts.append({"text": literal})
+                    literal = ""
+                parts.append({"expr": expr})
+                i = j
+                continue
+            literal += ch
+            i += 1
+        if literal:
+            parts.append({"text": literal})
+        return {"type": "Template", "parts": parts, "token": tok}
 
     def list_literal(self):
         tok = self.expect("PUNCT", "[", "Expected '[' to open a list")
@@ -481,21 +558,19 @@ class _Parser:
         parameters a named function does.
         """
         tok = self.advance()  # 'craft'
-        params = []
+        params, defaults = [], {}
         if self.is_punct("("):
-            self.advance()
-            if not self.is_punct(")"):
-                while True:
-                    params.append(self.expect("IDENT", None, "Expected a parameter name")["value"])
-                    if not self.eat("PUNCT", ","):
-                        break
-            self.expect("PUNCT", ")", "Expected ')' after the parameters")
+            params, defaults = self.parenthesised_params()
         elif not self.is_punct("{"):
             while True:
-                params.append(self.expect("IDENT", None, "Expected a parameter name")["value"])
+                name, default = self.one_param()
+                if default is not None:
+                    defaults[len(params)] = default
+                params.append(name)
                 if not self.eat("PUNCT", ","):
                     break
-        return {"type": "FuncExpr", "params": params, "body": self.block(), "token": tok}
+        return {"type": "FuncExpr", "params": params, "defaults": defaults,
+                "body": self.block(), "token": tok}
 
     def map_literal(self):
         """A map written with braces: { "a": 1, "b": 2 }.

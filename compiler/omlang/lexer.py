@@ -9,6 +9,7 @@ KEYWORDS = {
     "craft", "give", "halt", "skip", "fling", "guard", "oops", "record",
     "grid", "bring", "take", "yes", "no", "nothing",
     "both", "either", "invert", "till", "among", "pick",
+    "weave",
 }
 
 TWO_CHAR_OPS = {"==", "!=", "<=", ">=", "&&", "||"}

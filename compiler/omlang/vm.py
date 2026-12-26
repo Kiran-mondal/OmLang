@@ -17,6 +17,7 @@ MAX_CALL_DEPTH = 900
 MAX_OUTPUT_LINES = 5000
 
 _MISSING = object()
+_NO_ARG = object()   # a parameter the caller left out (defaults only)
 _CALLED = object()   # sentinel: a frame was pushed, the value arrives later
 
 
@@ -414,6 +415,16 @@ class VM:
             stack.append(self._compare(op, left, right, token))
             return False
 
+        if op == "IS_MISSING":
+            # true when the caller left this parameter out (defaults only)
+            stack.append(stack.pop() is _NO_ARG)
+            return False
+
+        if op == "TO_TEXT":
+            # weave: a value written the way say would print it
+            stack.append(format_value(stack.pop(), 0))
+            return False
+
         if op == "LEN":
             value = stack.pop()
             if isinstance(value, (list, str)):
@@ -802,7 +813,13 @@ class VM:
                 )
             env = Env(callee.closure)
             for index, param in enumerate(callee.code.params):
-                env.define(param, args[index] if index < len(args) else None)
+                if index < len(args):
+                    env.define(param, args[index])
+                elif index in callee.code.defaults:
+                    # the function body fills it from the default
+                    env.define(param, _NO_ARG)
+                else:
+                    env.define(param, None)
             self.frames.append(Frame(callee.code, env))
             return _CALLED
 

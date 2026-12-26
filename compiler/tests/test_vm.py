@@ -217,6 +217,43 @@ class TestData(unittest.TestCase):
                 'say regex.replace("a1b22", "[0-9]+", "#")\nsay regex.split("a, b,c", ",\\\\s*")')
         self.assertEqual(run(code), '["1", "22", "333"]\na#b#\n["a", "b", "c"]')
 
+    def test_weave_writes_a_value_into_text(self):
+        self.assertEqual(run('name = "Om"\nsay weave "hello {name}"'), "hello Om")
+
+    def test_weave_takes_an_expression(self):
+        self.assertEqual(run('say weave "1 + 2 = {1 + 2}"'), "1 + 2 = 3")
+
+    def test_weave_literal_braces(self):
+        self.assertEqual(run('say weave "a {{b}} c"'), "a {b} c")
+
+    def test_weave_with_no_holes(self):
+        self.assertEqual(run('say weave "plain"'), "plain")
+
+    def test_weave_prints_a_list_like_say(self):
+        self.assertEqual(run('say weave "l = {[1, 2]}"'), "l = [1, 2]")
+
+    def test_default_argument(self):
+        code = 'craft greet name, greeting = "Hello" {\n  give greeting + ", " + name\n}\nsay greet("Om")'
+        self.assertEqual(run(code), "Hello, Om")
+
+    def test_default_argument_overridden(self):
+        code = 'craft greet name, greeting = "Hello" {\n  give greeting + ", " + name\n}\nsay greet("Om", "Hi")'
+        self.assertEqual(run(code), "Hi, Om")
+
+    def test_two_defaults_called_with_none(self):
+        code = 'craft g a = 1, b = 2 {\n  give a + b\n}\nsay g()\nsay g(10)'
+        self.assertEqual(run(code), "3\n12")
+
+    def test_a_default_can_use_an_earlier_parameter(self):
+        code = 'craft h a, b = a {\n  give b\n}\nsay h(5)'
+        self.assertEqual(run(code), "5")
+
+    def test_too_many_arguments_is_still_an_error(self):
+        code = 'craft f a {\n  give a\n}\nsay f(1, 2)'
+        with self.assertRaises(OmLangError) as caught:
+            run(code)
+        self.assertIn("takes 1 argument", str(caught.exception))
+
     def test_matrix_grid(self):
         self.assertEqual(run('grid M = [1, 2 | 3, 4]\nsay M'), "1  2\n3  4")
 

@@ -4,11 +4,12 @@
 class Code:
     """One compiled function (or the top-level program)."""
 
-    __slots__ = ("name", "params", "instrs", "consts", "children", "lines")
+    __slots__ = ("name", "params", "defaults", "instrs", "consts", "children", "lines")
 
     def __init__(self, name="<main>", params=None):
         self.name = name
         self.params = params or []
+        self.defaults = ()    # indexes of the parameters that have a default
         self.instrs = []      # list of [op, arg]
         self.consts = []      # literal values, referenced by CONST
         self.children = []    # nested Code objects, referenced by MAKE_FUNC

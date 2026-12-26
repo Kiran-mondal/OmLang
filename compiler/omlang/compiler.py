@@ -201,7 +201,8 @@ class _Compiler:
             return
 
         if kind == "FuncDecl":
-            child = self.compile_function(node["name"], node["params"], node["body"], node)
+            child = self.compile_function(node["name"], node["params"], node["body"], node,
+                                          node.get("defaults"))
             self.emit("MAKE_FUNC", self.scope.add_child(child), node)
             # DEFINE, not STORE: an inner function must not overwrite an outer
             # one with the same name.
@@ -257,11 +258,21 @@ class _Compiler:
 
         raise OmLangError(f"Cannot compile statement '{kind}'", node.get("token"), "Compiler")
 
-    def compile_function(self, name, params, body, node):
+    def compile_function(self, name, params, body, node, defaults=None):
         """Compile a function body into its own Code object."""
         child = Code(name, params)
+        child.defaults = tuple(sorted(defaults or ()))
         outer = self.scope
         self.scope = child
+        # A parameter with a default starts as the missing sentinel; the
+        # prelude gives it its default when the caller left it out.
+        for index in child.defaults:
+            self.emit("LOAD", params[index], node)
+            self.emit("IS_MISSING", None, node)
+            skip = self.emit("JUMP_IF_FALSE", None, node)
+            self.expression((defaults or node.get("defaults") or {})[index])
+            self.emit("STORE", params[index], node)
+            self.patch_to_here(skip)
         for stmt in body:
             self.statement(stmt)
         self.emit("CONST", child.const(None), node)   # implicit null return
@@ -290,8 +301,25 @@ class _Compiler:
             return
 
         if kind == "FuncExpr":
-            child = self.compile_function("<lambda>", node["params"], node["body"], node)
+            child = self.compile_function("<lambda>", node["params"], node["body"], node,
+                                          node.get("defaults"))
             self.emit("MAKE_FUNC", self.scope.add_child(child), node)
+            return
+
+        if kind == "Template":
+            # weave "a {x} b" -> "a " + to_text(x) + " b"
+            first = True
+            for part in node["parts"]:
+                if "text" in part:
+                    self.emit("CONST", self.scope.const(part["text"]), node)
+                else:
+                    self.expression(part["expr"])
+                    self.emit("TO_TEXT", None, node)
+                if not first:
+                    self.emit("ADD", None, node)
+                first = False
+            if first:
+                self.emit("CONST", self.scope.const(""), node)
             return
 
         if kind == "List":

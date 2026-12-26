@@ -63,7 +63,7 @@ class _Checker:
 
     # -- scopes ---------------------------------------------------------
     def arity_of(self, name):
-        """The nearest definition's parameter count, or None."""
+        """(most, fewest) arguments of the nearest definition, or None."""
         for table in reversed(self.arities):
             if name in table:
                 return table[name]
@@ -90,7 +90,9 @@ class _Checker:
                         scope.add(target["name"])
             elif kind == "FuncDecl":
                 scope.add(node["name"])
-                self.arities[-1][node["name"]] = len(node["params"])
+                # (most arguments it takes, fewest it takes)
+                fewest = len(node["params"]) - len(node.get("defaults") or ())
+                self.arities[-1][node["name"]] = (len(node["params"]), fewest)
             elif kind in ("For", "ForIn"):
                 scope.add(node["name"])
                 if node.get("index"):
@@ -212,10 +214,17 @@ class _Checker:
             callee = node["callee"]
             expected = self.arity_of(callee["name"]) if callee["type"] == "Var" else None
             if expected is not None:
-                if len(node["args"]) != expected:
-                    plural = "" if expected == 1 else "s"
+                most, fewest = expected
+                if len(node["args"]) > most or len(node["args"]) < fewest:
+                    if fewest == most:
+                        plural = "" if most == 1 else "s"
+                        raise OmLangError(
+                            f"{callee['name']}() takes {most} argument{plural} "
+                            f"but got {len(node['args'])}",
+                            node["token"], "Check",
+                        )
                     raise OmLangError(
-                        f"{callee['name']}() takes {expected} argument{plural} "
+                        f"{callee['name']}() takes {fewest} to {most} arguments "
                         f"but got {len(node['args'])}",
                         node["token"], "Check",
                     )
@@ -224,6 +233,10 @@ class _Checker:
             self.expression(node["right"])
         elif kind == "Unary":
             self.expression(node["operand"])
+        elif kind == "Template":
+            for part in node["parts"]:
+                if "expr" in part:
+                    self.expression(part["expr"])
         elif kind == "Slice":
             self.expression(node["object"])
             if node["start"] is not None:

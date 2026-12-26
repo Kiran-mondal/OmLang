@@ -1141,7 +1141,8 @@ var KEYWORDS = /* @__PURE__ */ new Set([
   "invert",
   "till",
   "among",
-  "pick"
+  "pick",
+  "weave"
 ]);
 var TWO_CHAR_OPS = /* @__PURE__ */ new Set(["==", "!=", "<=", ">=", "&&", "||"]);
 var ONE_CHAR_OPS = /* @__PURE__ */ new Set(["+", "-", "*", "/", "%", "<", ">", "=", "!"]);
@@ -1298,7 +1299,7 @@ init_Errors();
 function parse(tokens) {
   return new Parser(tokens).parseProgram();
 }
-var Parser = class {
+var Parser = class _Parser {
   constructor(tokens) {
     this.tokens = tokens;
     this.pos = 0;
@@ -1477,44 +1478,114 @@ var Parser = class {
     const body = this.parseBlock();
     return { type: "For", name: nameToken.value, from, to, body, token };
   }
+  parseTemplate() {
+    const token = this.next();
+    const piece = this.peek();
+    if (piece.type !== "STRING") {
+      throw new OmlangError("weave needs a string after it", piece, "Syntax");
+    }
+    this.next();
+    const text = piece.value;
+    const parts = [];
+    let literal = "";
+    let i = 0;
+    while (i < text.length) {
+      const ch = text[i];
+      if (ch === "{" && text.slice(i, i + 2) === "{{") {
+        literal += "{";
+        i += 2;
+        continue;
+      }
+      if (ch === "}" && text.slice(i, i + 2) === "}}") {
+        literal += "}";
+        i += 2;
+        continue;
+      }
+      if (ch === "{") {
+        let depth = 1;
+        let j = i + 1;
+        while (j < text.length && depth > 0) {
+          if (text[j] === "{") depth += 1;
+          else if (text[j] === "}") depth -= 1;
+          j += 1;
+        }
+        if (depth !== 0) {
+          throw new OmlangError("A { in the weave string is never closed", piece, "Syntax");
+        }
+        const source = text.slice(i + 1, j - 1).trim();
+        if (!source) {
+          throw new OmlangError("A {} in the weave string has no expression", piece, "Syntax");
+        }
+        const inner = new _Parser(tokenize(source));
+        inner.skipNewlines();
+        const expr = inner.parseExpression();
+        inner.skipNewlines();
+        if (inner.peek().type !== "EOF") {
+          throw new OmlangError("Something is left over in the weave expression", piece, "Syntax");
+        }
+        if (literal) {
+          parts.push({ text: literal });
+          literal = "";
+        }
+        parts.push({ expr });
+        i = j;
+        continue;
+      }
+      literal += ch;
+      i += 1;
+    }
+    if (literal) parts.push({ text: literal });
+    return { type: "Template", parts, token };
+  }
   parseLambda() {
     const token = this.next();
     let params;
+    let defaults = {};
     if (this.isPunct("(")) {
-      params = this.parenthesisedParams();
+      ({ params, defaults } = this.parenthesisedParams());
     } else if (this.isPunct("{")) {
       params = [];
     } else {
-      params = this.bareParams();
+      ({ params, defaults } = this.bareParams());
     }
     const body = this.parseBlock();
-    return { type: "FuncExpr", params, body, token };
+    return { type: "FuncExpr", params, defaults, body, token };
   }
   parseFunc() {
     const token = this.next();
     const nameToken = this.expect("IDENT", void 0, "Expected a function name after 'craft'");
-    const params = this.isPunct("(") ? this.parenthesisedParams() : this.bareParams();
+    const { params, defaults } = this.isPunct("(") ? this.parenthesisedParams() : this.bareParams();
     const body = this.parseBlock();
-    return { type: "FuncDecl", name: nameToken.value, params, body, token };
+    return { type: "FuncDecl", name: nameToken.value, params, defaults, body, token };
+  }
+  /** A parameter name, and its default value when it has one: `n = 0`. */
+  oneParam() {
+    const param = this.expect("IDENT", void 0, "Expected a parameter name");
+    if (this.eat("OP", "=")) return { name: param.value, default: this.parseExpression() };
+    return { name: param.value, default: null };
   }
   parenthesisedParams() {
     this.expect("PUNCT", "(", "Expected '(' after the function name");
     const params = [];
+    const defaults = {};
     if (!this.isPunct(")")) {
       do {
-        const param = this.expect("IDENT", void 0, "Expected a parameter name");
-        params.push(param.value);
+        const { name, default: value } = this.oneParam();
+        if (value !== null) defaults[params.length] = value;
+        params.push(name);
       } while (this.eat("PUNCT", ","));
     }
     this.expect("PUNCT", ")", "Expected ')' after the parameters");
-    return params;
+    return { params, defaults };
   }
   bareParams() {
     const params = [];
-    if (this.isPunct("{")) return params;
+    const defaults = {};
+    if (this.isPunct("{")) return { params, defaults };
     do {
-      const param = this.expect("IDENT", void 0, "Expected a parameter name");
-      params.push(param.value);
+      const { name, default: value } = this.oneParam();
+      if (value !== null) defaults[params.length] = value;
+      params.push(name);
     } while (this.eat("PUNCT", ","));
     if (!this.isPunct("{")) {
       throw new OmlangError(
@@ -1523,7 +1594,7 @@ var Parser = class {
         "Syntax"
       );
     }
-    return params;
+    return { params, defaults };
   }
   /** Can the next token begin a bare argument list? */
   startsArgument() {
@@ -1767,6 +1838,9 @@ var Parser = class {
       }
       if (token.value === "craft") {
         return this.parseLambda();
+      }
+      if (token.value === "weave") {
+        return this.parseTemplate();
       }
     }
     if (this.isPunct("(")) {
@@ -2739,11 +2813,12 @@ var Environment = class {
   }
 };
 var FunctionValue = class {
-  constructor(name, params, body, closure) {
+  constructor(name, params, body, closure, defaults = {}) {
     this.name = name;
     this.params = params;
     this.body = body;
     this.closure = closure;
+    this.defaults = defaults || {};
   }
 };
 var typeName = (value) => {
@@ -2948,7 +3023,7 @@ var Interpreter = class {
         return;
       }
       case "FuncDecl": {
-        env.define(node.name, new FunctionValue(node.name, node.params, node.body, env));
+        env.define(node.name, new FunctionValue(node.name, node.params, node.body, env, node.defaults));
         return;
       }
       case "Return": {
@@ -3094,7 +3169,15 @@ var Interpreter = class {
         throw new OmlangError(`Undefined variable '${node.name}'`, node.token, "Runtime");
       }
       case "FuncExpr":
-        return new FunctionValue("<lambda>", node.params, node.body, env);
+        return new FunctionValue("<lambda>", node.params, node.body, env, node.defaults);
+      case "Template": {
+        let out = "";
+        for (const part of node.parts) {
+          if (part.text !== void 0) out += part.text;
+          else out += formatValue(this.evalExpr(part.expr, env), 0);
+        }
+        return out;
+      }
       case "List":
         return node.items.map((item) => this.evalExpr(item, env));
       case "Matrix":
@@ -3215,7 +3298,13 @@ var Interpreter = class {
       }
       const local = new Environment(callee.closure);
       callee.params.forEach((param, index) => {
-        local.define(param, index < args.length ? args[index] : null);
+        if (index < args.length) {
+          local.define(param, args[index]);
+        } else if (callee.defaults && callee.defaults[index] !== void 0) {
+          local.define(param, this.evalExpr(callee.defaults[index], local));
+        } else {
+          local.define(param, null);
+        }
       });
       try {
         this.execBlock(callee.body, local);
@@ -3437,7 +3526,7 @@ var Checker = class {
           break;
         case "FuncDecl":
           scope.add(node.name);
-          this.arities[this.arities.length - 1].set(node.name, node.params.length);
+          this.arities[this.arities.length - 1].set(node.name, [node.params.length, node.params.length - Object.keys(node.defaults || {}).length]);
           break;
         case "For":
         case "ForIn":
@@ -3575,9 +3664,11 @@ var Checker = class {
         const callee = node.callee;
         const expected = callee.type === "Var" ? this.arityOf(callee.name) : null;
         if (expected !== null && expected !== void 0) {
-          if (node.args.length !== expected) {
+          const [most, fewest] = expected;
+          if (node.args.length > most || node.args.length < fewest) {
+            const takes = fewest === most ? `${most} argument${most === 1 ? "" : "s"}` : `${fewest} to ${most} arguments`;
             throw new OmlangError(
-              `${callee.name}() takes ${expected} argument${expected === 1 ? "" : "s"} but got ${node.args.length}`,
+              `${callee.name}() takes ${takes} but got ${node.args.length}`,
               node.token,
               "Check"
             );
@@ -3598,6 +3689,11 @@ var Checker = class {
         break;
       case "Member":
         this.expression(node.object);
+        break;
+      case "Template":
+        for (const part of node.parts) {
+          if (part.expr) this.expression(part.expr);
+        }
         break;
       case "List":
         for (const item of node.items) this.expression(item);
