@@ -13,6 +13,9 @@ class _Compiler:
         self.scope = None
         self.temp_counter = 0
         self.loops = []
+        # one entry per function being compiled: its name, its parameters and
+        # where its body starts, so `give f(...)` can jump back to the top
+        self.functions = []
 
     # -- helpers -------------------------------------------------------
     def temp_name(self):
@@ -212,6 +215,8 @@ class _Compiler:
         if kind == "Return":
             if node["value"] is None:
                 self.emit("CONST", self.scope.const(None), node)
+            elif self.tail_call(node):
+                return
             else:
                 self.expression(node["value"])
             self.emit("RET", None, node)
@@ -273,12 +278,47 @@ class _Compiler:
             self.expression((defaults or node.get("defaults") or {})[index])
             self.emit("STORE", params[index], node)
             self.patch_to_here(skip)
-        for stmt in body:
-            self.statement(stmt)
+        start = self.scope.here()
+        self.functions.append({"name": name, "params": params, "start": start})
+        try:
+            for stmt in body:
+                self.statement(stmt)
+        finally:
+            self.functions.pop()
         self.emit("CONST", child.const(None), node)   # implicit null return
         self.emit("RET", None, node)
         self.scope = outer
         return child
+
+    def tail_call(self, node):
+        """A `give f(...)` that calls this very function: jump, do not call.
+
+        It keeps the one frame, so a recursion that is really a loop does not
+        hit the call limit. Only an exact argument count is used, because a
+        shorter call must still run the defaults.
+        """
+        if not self.functions:
+            return False
+        value = node["value"]
+        if value is None or value["type"] != "Call":
+            return False
+        callee = value["callee"]
+        if callee["type"] != "Var" or callee["name"] != self.functions[-1]["name"]:
+            return False
+        params = self.functions[-1]["params"]
+        if len(value["args"]) != len(params) or callee["name"] in params:
+            return False
+        temps = []
+        for arg in value["args"]:
+            self.expression(arg)
+            name = self.temp_name()
+            self.emit("STORE", name, node)
+            temps.append(name)
+        for name, param in zip(temps, params):
+            self.emit("LOAD", name, node)
+            self.emit("STORE", param, node)
+        self.emit("JUMP", self.functions[-1]["start"], node)
+        return True
 
     # -- expressions ---------------------------------------------------
     def expression(self, node):

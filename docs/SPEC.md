@@ -150,7 +150,7 @@ a `try` is a syntax error.
 - A function is a value: it can be stored, passed and returned.
 - Closures capture the scope where they were defined.
 - Recursion is limited by the call-depth cap (section 8).
-- There is no tail-call optimisation.
+- A `give f(...)` that calls the function it is written in is a tail call: it reuses the frame and jumps back to the top, so a recursion that is really a loop does not hit the call-depth cap. Only an exact argument count is treated this way — a shorter call still runs the defaults.
 - Calling with the wrong number of arguments is a check error, reported before
   the program runs.
 

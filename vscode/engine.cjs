@@ -2818,6 +2818,12 @@ var ReturnSignal = class extends Error {
     this.value = value;
   }
 };
+var TailCallSignal = class extends Error {
+  constructor(args) {
+    super("tailcall");
+    this.args = args;
+  }
+};
 var Environment = class {
   constructor(parent = null) {
     this.values = /* @__PURE__ */ new Map();
@@ -2920,6 +2926,7 @@ var Interpreter = class {
     this.options = options;
     this.stdin = Array.isArray(options.stdin) ? options.stdin : [];
     this.stdinAt = 0;
+    this.fnStack = [];
   }
   loadModule(path) {
     const name = moduleName(path);
@@ -3059,6 +3066,14 @@ var Interpreter = class {
         return;
       }
       case "Return": {
+        if (node.value && node.value.type === "Call") {
+          const called = node.value.callee;
+          const current = this.fnStack[this.fnStack.length - 1];
+          if (current && called.type === "Var" && called.name === current.name && node.value.args.length === current.params.length && !current.params.includes(called.name)) {
+            const args = node.value.args.map((arg) => this.evalExpr(arg, env));
+            throw new TailCallSignal(args);
+          }
+        }
         throw new ReturnSignal(node.value ? this.evalExpr(node.value, env) : null);
       }
       case "Throw": {
@@ -3328,22 +3343,34 @@ var Interpreter = class {
         this.depth -= 1;
         throw new OmlangError("Maximum call depth exceeded (possible runaway recursion).", token, "Limit");
       }
-      const local = new Environment(callee.closure);
-      callee.params.forEach((param, index) => {
-        if (index < args.length) {
-          local.define(param, args[index]);
-        } else if (callee.defaults && callee.defaults[index] !== void 0) {
-          local.define(param, this.evalExpr(callee.defaults[index], local));
-        } else {
-          local.define(param, null);
-        }
-      });
       try {
-        this.execBlock(callee.body, local);
-        return null;
-      } catch (error) {
-        if (error instanceof ReturnSignal) return error.value;
-        throw error;
+        let passed = args;
+        for (; ; ) {
+          const local = new Environment(callee.closure);
+          callee.params.forEach((param, index) => {
+            if (index < passed.length) {
+              local.define(param, passed[index]);
+            } else if (callee.defaults && callee.defaults[index] !== void 0) {
+              local.define(param, this.evalExpr(callee.defaults[index], local));
+            } else {
+              local.define(param, null);
+            }
+          });
+          this.fnStack.push(callee);
+          try {
+            this.execBlock(callee.body, local);
+            return null;
+          } catch (error) {
+            if (error instanceof TailCallSignal) {
+              passed = error.args;
+              continue;
+            }
+            if (error instanceof ReturnSignal) return error.value;
+            throw error;
+          } finally {
+            this.fnStack.pop();
+          }
+        }
       } finally {
         this.depth -= 1;
       }

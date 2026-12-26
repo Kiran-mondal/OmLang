@@ -22,7 +22,7 @@ reporting.
   `copy(a)`.
 - **`data` is a reserved word**, so it cannot be a variable name.
 - **No user-defined types**, no classes, no inheritance.
-- **No tail-call optimisation**, so deep recursion is bounded by the call limit.
+- **Deep recursion is bounded by the call limit** — only a `give f(...)` that calls the same function reuses its frame; any other recursion still takes a new one.
 
 ## Limits
 
