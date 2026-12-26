@@ -75,7 +75,7 @@ export default function Editor({ files, activeIndex, setActiveIndex, addNewFile,
         <div className="relative min-h-0 flex-1">
           <pre 
             ref={preRef} //
-            className="absolute inset-0 w-full h-full p-4 font-mono text-[15px] leading-[1.5] pointer-events-none whitespace-pre-wrap break-words overflow-hidden text-[#e6edf3] m-0 sm:whitespace-pre sm:break-normal"
+            className="absolute inset-0 w-full h-full p-4 font-mono text-[15px] leading-[1.5] pointer-events-none whitespace-pre-wrap break-words overflow-hidden text-[#9aa5b1] m-0 sm:whitespace-pre sm:break-normal"
             dangerouslySetInnerHTML={{ __html: highlightCode(safeCode) + '\n' }} //
           />
           <textarea
