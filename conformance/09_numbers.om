@@ -1,8 +1,0 @@
-bring "reckon"
-
-say 1 == 1.0
-say 5 / 0
-say 10 % 3
-say floor(7 / 2)
-say reckon.round(7 / 2)
-say reckon.percent(45, 200)

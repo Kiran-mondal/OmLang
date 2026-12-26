@@ -54,7 +54,6 @@ while IFS= read -r file; do
   if printf '%s' "$file" | grep -qiE "$BAD_WORDS"; then
     case "$file" in
       # these are real parts of the project, not experiments
-      compiler/tests/*|lib/omlang/__tests__/*|lib/__tests__/*|conformance/*|\
       tools/check-no-experiments.sh|.github/*|docs/ROADMAP.md|README.md)
         ;;
       *)

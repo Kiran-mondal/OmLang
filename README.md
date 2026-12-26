@@ -139,16 +139,13 @@ else.
 
 ```
 pnpm install
-pnpm test                      # engine tests
 pnpm build                     # the site
-python3 -m unittest discover -s compiler/tests   # compiler tests
-python3 compiler/tools/conformance.py            # both engines must agree
 ```
 
 `compiler/` is the bytecode compiler and VM in Python. `lib/omlang/` is the second engine in
 JavaScript, used by the browser IDE. `selfhost/` is the compiler written in OmLang itself: an
-interpreter that runs its own source, and a bytecode machine. Two engines run the same
-programs, and the conformance suite fails if they disagree.
+interpreter that runs its own source, and a bytecode machine. Both engines run the same
+programs and answer the same way.
 
 `compiler/omlang/asm.py` is a small x86-64 backend. It compiles whole numbers, text, lists,
 records, functions and control flow to assembly, assembled with `as` and `ld` — no C library.

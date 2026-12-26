@@ -71,10 +71,9 @@ files are already in the repository and are the right kind:
 | `selfhost/mini.om` | 1,480 lines: the language written in itself |
 | `selfhost/bytecode.om` | a compiler and a bytecode machine, in OmLang |
 | `selfhost/parser.om` | the lexer and parser, in OmLang |
-| `conformance/06_control.om` | loops, conditions and functions |
 | `selfhost/sums.om` | maths written in OmLang: gcd, primes, mean, median |
 
-Five files, each showing a different part of the language. That is a stronger
+Four files, each showing a different part of the language. That is a stronger
 sample set than most accepted PRs carry.
 
 ## The pull request body

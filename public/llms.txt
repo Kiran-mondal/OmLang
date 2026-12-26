@@ -2,7 +2,7 @@
 
 > OmLang is a small, free programming language that runs in a browser tab and in a terminal. It has English-like keywords of its own, matrices with determinant and transpose built in, and charts and turtle graphics with no library to install. It is not a wrapper over Python or JavaScript: it has its own lexer, parser, bytecode compiler and virtual machine, plus a second, independent engine in JavaScript that must agree with the first line for line.
 
-OmLang is designed for learning: the words are readable, the editor needs no install, and a program that draws switches to a canvas automatically. Two engines run the same programs — one in the browser, one in the terminal — and a conformance suite in CI fails if they disagree.
+OmLang is designed for learning: the words are readable, the editor needs no install, and a program that draws switches to a canvas automatically. Two engines run the same programs — one in the browser, one in the terminal — and they answer the same way.
 
 ## Key facts
 

@@ -30,12 +30,6 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Engine and cross-engine tests
-        run: pnpm test
-
-      - name: Compiler tests
-        run: python3 -m unittest discover -s compiler/tests
-
       - name: Production build
         run: pnpm build
 

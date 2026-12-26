@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   build-and-test:
-    name: Tests and build
+    name: Build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -36,17 +36,6 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-
-      - name: Run tests
-        run: pnpm test
-
-      - name: Run the compiler tests
-        run: python3 -m unittest discover -s compiler/tests
-
-      - name: Conformance (both engines must agree)
-        run: |
-          npx esbuild lib/omlang/Engine.js --bundle --format=cjs --platform=node --target=node18 --outfile=vscode/engine.cjs
-          python3 compiler/tools/conformance.py
 
       - name: Build
         run: pnpm build

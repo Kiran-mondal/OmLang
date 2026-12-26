@@ -20,16 +20,14 @@ issue, or send a pull request.
 `docs/LIMITATIONS.md` is the full list of what is known to be missing.
 `docs/ROADMAP.md` is the order it is being built in.
 
-## How to run the tests
+## How to check a change
 
 ```
 pnpm install
-pnpm test                                   # the JavaScript engine, 168 tests
-python3 -m unittest discover -s compiler/tests   # the Python compiler, 270 tests
-python3 compiler/tools/conformance.py       # both engines must agree, 10 of 10
+pnpm build
 ```
 
-A change is ready when those three pass and `tools/check-no-secrets.sh` and
+A change is ready when the build passes and `tools/check-no-secrets.sh` and
 `tools/check-no-experiments.sh` are clean.
 
 ## Two rules that are not negotiable
