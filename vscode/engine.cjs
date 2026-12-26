@@ -91,7 +91,9 @@ function currentScene() {
 }
 function pushOp(op, args) {
   const scene = currentScene();
-  if (scene.ops.length >= 1e4) return;
+  if (scene.ops.length >= 1e4) {
+    throw new OmlangError("The drawing already has 10000 shapes; the picture stops there", null, "Limit");
+  }
   scene.ops.push({ op, args });
 }
 function resetScene() {
@@ -101,6 +103,7 @@ function resetScene() {
 var DEFAULT_WIDTH, DEFAULT_HEIGHT, active;
 var init_Scene = __esm({
   "lib/omlang/Scene.js"() {
+    init_Errors();
     DEFAULT_WIDTH = 480;
     DEFAULT_HEIGHT = 320;
     active = null;

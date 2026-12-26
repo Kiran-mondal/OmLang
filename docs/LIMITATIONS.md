@@ -31,10 +31,10 @@ reporting.
 | Statements executed | 1,000,000 | `Maximum execution limit exceeded` |
 | Call depth | 200 | `Maximum call depth exceeded` |
 | Printed lines | 5,000 | `Output limit of 5000 lines reached` |
-| Drawing operations | 10,000 | Extra shapes are dropped **silently** |
+| Drawing operations | 10,000 | `The drawing already has 10000 shapes; the picture stops there` |
 
-The drawing cap is the one that surprises people: past about 9,986 bars or
-dots, the rest simply do not appear, with no error.
+The drawing cap stops the run with an error: past about 9,986 bars or dots,
+the program ends instead of the rest of the picture quietly disappearing.
 
 ## The two engines differ in speed, not in answers
 

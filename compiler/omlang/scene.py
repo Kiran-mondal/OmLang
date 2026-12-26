@@ -6,6 +6,8 @@ ignored entirely.
 
 from xml.sax.saxutils import escape
 
+from .errors import OmLangError
+
 DEFAULT_WIDTH = 480
 DEFAULT_HEIGHT = 320
 DEFAULT_INK = "#58a6ff"
@@ -38,7 +40,11 @@ def reset_scene():
 def push_op(op, args):
     scene = current_scene()
     if len(scene["ops"]) >= MAX_OPS:
-        return
+        # it used to drop the rest silently, which looked like a broken picture
+        raise OmLangError(
+            f"The drawing already has {MAX_OPS} shapes; the picture stops there",
+            None, "Limit",
+        )
     scene["ops"].append({"op": op, "args": args})
 
 
