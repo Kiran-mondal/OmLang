@@ -474,6 +474,13 @@ class VM:
             stack.append(self._index(container, index, token))
             return False
 
+        if op == "SLICE":
+            end = stack.pop()
+            start = stack.pop()
+            container = stack.pop()
+            stack.append(self._slice(container, start, end, token))
+            return False
+
         if op == "SET_INDEX":
             value = stack.pop()
             index = stack.pop()
@@ -705,6 +712,22 @@ class VM:
         if isinstance(container, dict):
             return container.get(str(index))
         raise OmLangError(f"Cannot read an index from {type_name(container)}", token, "Runtime")
+
+    def _slice(self, container, start, end, token):
+        """l[1:3] — the items from start up to, not including, end."""
+        if not isinstance(container, (list, str)):
+            raise OmLangError(f"Cannot slice {type_name(container)}", token, "Runtime")
+        length = len(container)
+        begin = 0 if start is None else self._as_index(start, token)
+        finish = length if end is None else self._as_index(end, token)
+        if begin < 0 or finish < 0:
+            raise OmLangError("Slice bounds cannot be negative", token, "Runtime")
+        begin = min(begin, length)
+        finish = min(finish, length)
+        if finish < begin:
+            finish = begin
+        piece = container[begin:finish]
+        return piece if isinstance(container, str) else list(piece)
 
     def _set_index(self, container, index, value, token):
         if isinstance(container, list):

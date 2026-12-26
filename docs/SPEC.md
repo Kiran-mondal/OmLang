@@ -52,7 +52,7 @@ implementations disagree with it, the implementations are wrong.
 | string | `"text"` | immutable, except `s[i] = "x"` on a named variable |
 | boolean | `yes`, `no` | |
 | nothing | `nothing` | |
-| list | `[1, 2, 3]` | shared on assignment; `copy(x)` makes an independent one |
+| list | `[1, 2, 3]` | shared on assignment; `copy(x)` makes an independent one; `l[1:3]` is a slice (start to end, end excluded, out-of-range bounds clamp) |
 | matrix | `grid M = [1, 2 | 3, 4]` | rows separated by `|` |
 | record | `record { name: "Om" }` | keys are names, values any value |
 | set | `set([1, 2, 2])` → `{ 1, 2 }` | unique values in first-seen order: `len(s)`, `has(s, x)`, `add(s, x)`, `union(a, b)`, `intersect(a, b)`, `minus(a, b)`, and `each x among s` walks the values |

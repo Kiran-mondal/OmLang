@@ -356,6 +356,19 @@ class _Compiler:
             self.emit("INDEX", None, node)
             return
 
+        if kind == "Slice":
+            self.expression(node["object"])
+            if node["start"] is None:
+                self.emit("CONST", self.scope.const(0), node)
+            else:
+                self.expression(node["start"])
+            if node["end"] is None:
+                self.emit("CONST", self.scope.const(None), node)
+            else:
+                self.expression(node["end"])
+            self.emit("SLICE", None, node)
+            return
+
         if kind == "Member":
             self.expression(node["object"])
             self.emit("GET_MEMBER", node["name"], node)

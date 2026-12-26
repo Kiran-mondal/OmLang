@@ -224,6 +224,12 @@ class _Checker:
             self.expression(node["right"])
         elif kind == "Unary":
             self.expression(node["operand"])
+        elif kind == "Slice":
+            self.expression(node["object"])
+            if node["start"] is not None:
+                self.expression(node["start"])
+            if node["end"] is not None:
+                self.expression(node["end"])
         elif kind == "Index":
             self.expression(node["object"])
             self.expression(node["index"])

@@ -1691,9 +1691,17 @@ var Parser = class {
       }
       if (this.isPunct("[")) {
         const token = this.next();
-        const index = this.parseExpression();
+        let start = null;
+        if (!this.isPunct(":")) start = this.parseExpression();
+        if (this.eat("PUNCT", ":")) {
+          let end = null;
+          if (!this.isPunct("]")) end = this.parseExpression();
+          this.expect("PUNCT", "]", "Expected ']' after the slice");
+          expr = { type: "Slice", object: expr, start, end, token };
+          continue;
+        }
         this.expect("PUNCT", "]", "Expected ']' after the index");
-        expr = { type: "Index", object: expr, index, token };
+        expr = { type: "Index", object: expr, index: start, token };
         continue;
       }
       if (this.isPunct(".")) {
@@ -3096,6 +3104,24 @@ var Interpreter = class {
       }
       case "Binary":
         return this.evalBinary(node, env);
+      case "Slice": {
+        const container = this.evalExpr(node.object, env);
+        if (!Array.isArray(container) && typeof container !== "string") {
+          throw new OmlangError(`Cannot slice ${typeName(container)}`, node.token, "Runtime");
+        }
+        const length = container.length;
+        const begin = node.start === null ? 0 : this.evalExpr(node.start, env);
+        const finish = node.end === null ? length : this.evalExpr(node.end, env);
+        if (typeof begin !== "number" || !Number.isInteger(begin) || typeof finish !== "number" || !Number.isInteger(finish)) {
+          throw new OmlangError("Slice bounds must be whole numbers", node.token, "Runtime");
+        }
+        if (begin < 0 || finish < 0) {
+          throw new OmlangError("Slice bounds cannot be negative", node.token, "Runtime");
+        }
+        const from = Math.min(begin, length);
+        const to = Math.max(from, Math.min(finish, length));
+        return typeof container === "string" ? container.slice(from, to) : container.slice(from, to);
+      }
       case "Index": {
         const container = this.evalExpr(node.object, env);
         const index = this.evalExpr(node.index, env);

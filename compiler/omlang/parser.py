@@ -355,7 +355,19 @@ class _Parser:
                 continue
             if self.is_punct("["):
                 tok = self.advance()
-                index = self.expression()
+                # a slice: l[1:3], l[:2], l[1:]
+                start = None
+                if not self.is_punct(":"):
+                    start = self.expression()
+                if self.eat("PUNCT", ":"):
+                    end = None
+                    if not self.is_punct("]"):
+                        end = self.expression()
+                    self.expect("PUNCT", "]", "Expected ']' after the slice")
+                    expr = {"type": "Slice", "object": expr, "start": start,
+                            "end": end, "token": tok}
+                    continue
+                index = start
                 self.expect("PUNCT", "]", "Expected ']' after the index")
                 expr = {"type": "Index", "object": expr, "index": index, "token": tok}
                 continue

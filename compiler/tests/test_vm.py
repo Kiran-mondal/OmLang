@@ -179,6 +179,23 @@ class TestData(unittest.TestCase):
     def test_each_walks_a_set(self):
         self.assertEqual(run('each x among set([3, 1, 3]) { say x }'), "3\n1")
 
+    def test_list_slice(self):
+        self.assertEqual(run('l = [10, 20, 30, 40, 50]\nsay l[1:3]'), "[20, 30]")
+
+    def test_slice_from_the_start_and_to_the_end(self):
+        self.assertEqual(run('l = [10, 20, 30]\nsay l[:2]\nsay l[2:]'), "[10, 20]\n[30]")
+
+    def test_slice_clamps_out_of_range_bounds(self):
+        self.assertEqual(run('l = [1, 2, 3]\nsay l[0:99]\nsay l[3:1]'), "[1, 2, 3]\n[]")
+
+    def test_string_slice(self):
+        self.assertEqual(run('say "abcdef"[1:4]'), "bcd")
+
+    def test_a_negative_slice_bound_is_refused(self):
+        with self.assertRaises(OmLangError) as caught:
+            run('say [1, 2, 3][-1:]')
+        self.assertIn("negative", str(caught.exception))
+
     def test_matrix_grid(self):
         self.assertEqual(run('grid M = [1, 2 | 3, 4]\nsay M'), "1  2\n3  4")
 
