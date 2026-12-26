@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from 'react';
 import Header from '../components/Header';
 import Editor from '../components/Editor';
 import Terminal from '../components/Terminal';
-import Canvas from '../components/Canvas';
 import { highlightCode } from '../lib/highlight';
 
 export default function Home() {
@@ -18,9 +17,6 @@ export default function Home() {
   const [stdinLines, setStdinLines] = useState([]);
   const [pendingPrompt, setPendingPrompt] = useState(null);
   const [inputValue, setInputValue] = useState('');
-  const [scene, setScene] = useState(null);
-  // After a run that drew something, the picture takes the editor's place.
-  const [showVisual, setShowVisual] = useState(false);
   // The editor paints first; the compiler arrives in its own chunk a moment later.
   const [engineReady, setEngineReady] = useState(false);
   const engineRef = useRef(null);
@@ -126,9 +122,6 @@ export default function Home() {
   const runSource = (code, lines, loader) => {
     const { runOmLang } = engineRef.current;
     const executionData = runOmLang(code, { loadModule: loader, stdin: lines });
-    const drew = executionData.scene && executionData.scene.ops.length ? executionData.scene : null;
-    setScene(drew);
-    setShowVisual(Boolean(drew));
 
     if (executionData.needsInput) {
       setIsError(false);
@@ -197,58 +190,17 @@ export default function Home() {
       <h1 className="sr-only">OmLang — write and run an OmLang program in your browser</h1>
       <Header handleSave={handleSave} isSaving={isSaving} handleRun={handleRun} />
       
-      {showVisual && scene ? (
-        <section className="flex min-h-0 flex-1 flex-col overflow-hidden" aria-label="Visual output">
-          <div className="flex items-center justify-between border-b border-[#30363d] px-4 py-2">
-            <div className="flex items-center gap-2">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-[#e6edf3]">
-                Visual Output
-              </h2>
-              <span className="text-xs text-[#8b949e]">
-                {scene.width} x {scene.height}
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={() => setShowVisual(false)}
-              className="flex h-11 items-center gap-2 rounded-lg border border-[#30363d] px-4 text-sm text-[#c9d1d9] transition-colors hover:border-[#58a6ff] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#58a6ff]"
-            >
-              <span aria-hidden="true">&#8592;</span> Back to code
-            </button>
-          </div>
-          <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden p-4">
-            <Canvas scene={scene} expanded />
-          </div>
-        </section>
-      ) : (
-        <>
-          <div className="flex min-h-[55vh] flex-1 overflow-hidden sm:min-h-0">
-            <Editor
-              files={files}
-              activeIndex={activeIndex}
-              setActiveIndex={setActiveIndex}
-              addNewFile={addNewFile}
-              renameFile={renameFile}
-              updateCode={updateCode}
-              highlightCode={highlightCode}
-            />
-          </div>
-
-          {scene && (
-            <button
-              type="button"
-              onClick={() => setShowVisual(true)}
-              className="group relative w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#58a6ff]"
-              aria-label="Show the visual output full size"
-            >
-              <Canvas scene={scene} />
-              <span className="absolute right-3 top-3 rounded bg-[#161b22]/90 px-2 py-1 text-xs text-[#c9d1d9] opacity-0 transition-opacity group-hover:opacity-100">
-                Full size
-              </span>
-            </button>
-          )}
-        </>
-      )}
+      <div className="flex min-h-[55vh] flex-1 overflow-hidden sm:min-h-0">
+        <Editor
+          files={files}
+          activeIndex={activeIndex}
+          setActiveIndex={setActiveIndex}
+          addNewFile={addNewFile}
+          renameFile={renameFile}
+          updateCode={updateCode}
+          highlightCode={highlightCode}
+        />
+      </div>
 
       <Terminal
         fileName={activeFile?.name || 'main.om'}
