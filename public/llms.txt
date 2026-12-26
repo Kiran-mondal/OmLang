@@ -8,7 +8,7 @@ OmLang is designed for learning: the words are readable, the editor needs no ins
 
 - Free and open source. No account, no subscription, no paid tier.
 - Two implementations: a bytecode compiler and VM in Python, and a tree-walking engine in JavaScript.
-- Every keyword is OmLang's own and none is shared with another language: `say` `ask` `when` `elsewhen` `otherwise` `loop` `repeat` `each` `till` `among` `craft` `give` `halt` `skip` `fling` `guard` `oops` `record` `grid` `bring` `take` `pick` `yes` `no` `nothing` `both` `either` `invert` `weave`. No other language's keyword is accepted, so a program cannot be read two ways.
+- Every keyword is OmLang's own and none is shared with another language: `say` `ask` `when` `elsewhen` `otherwise` `loop` `repeat` `each` `till` `among` `craft` `give` `halt` `skip` `fling` `guard` `oops` `record` `grid` `bring` `take` `pick` `yes` `no` `nothing` `both` `either` `invert`. No other language's keyword is accepted, so a program cannot be read two ways.
 - Numbers are doubles only; there is no integer type.
 - A program is limited to one million execution steps per run.
 - `read` and `write` exist in the terminal compiler only; a browser cannot open files.
