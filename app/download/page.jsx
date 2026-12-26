@@ -117,69 +117,6 @@ export default function DownloadPage() {
         </p>
       </section>
 
-      <section className="mt-10 rounded-xl border border-[#30363d] bg-[#0d1117] p-6">
-        <h2 className="text-xl font-semibold text-[#e6edf3]">Two pictures OmLang drew</h2>
-        <p className="mt-2 text-[#8b949e]">
-          Neither is a screenshot and neither was made in another program. Both are short
-          OmLang programs, turned into SVG by{' '}
-          <span className="font-mono text-[#d9f99d]">omlang render</span> while this site is
-          built. One is the simplest thing a chart does; the other is the same drawing
-          built-ins asked for something bigger.
-        </p>
-
-        <div className="mt-6 grid gap-6 sm:grid-cols-2">
-          <figure className="flex flex-col">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/omlang-simple.svg"
-              alt="A bar chart with six amber bars, drawn by an OmLang program"
-              width={520}
-              height={300}
-              className="w-full rounded-lg border border-[#30363d]"
-            />
-            <figcaption className="mt-3 flex-1 text-sm text-[#8b949e]">
-              <span className="font-semibold text-[#e6edf3]">The simple one.</span> Six bars
-              from a list of numbers.
-            </figcaption>
-            <a
-              href="https://github.com/Kiran-mondal/OmLang/blob/main/tools/omlang/simple.om"
-              target="_blank"
-              rel="noreferrer"
-              className="mt-2 inline-flex w-fit items-center gap-1 rounded text-sm text-[#d9f99d] underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6ee7b7]"
-            >
-              the program that draws it →
-            </a>
-          </figure>
-
-          <figure className="flex flex-col">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/omlang-scene.svg"
-              alt="A night lake: moon, stars, mountains, a sailboat and its reflection, drawn by an OmLang program"
-              width={520}
-              height={520}
-              className="w-full rounded-lg border border-[#30363d]"
-            />
-            <figcaption className="mt-3 flex-1 text-sm text-[#8b949e]">
-              <span className="font-semibold text-[#e6edf3]">The complex one.</span> A night
-              lake: bands for the sky, a scatter of stars, a ridge drawn a column at a time, a
-              sail built row by row, and the moon&apos;s reflection in the water.
-            </figcaption>
-            <a
-              href="https://github.com/Kiran-mondal/OmLang/blob/main/tools/omlang/scene.om"
-              target="_blank"
-              rel="noreferrer"
-              className="mt-2 inline-flex w-fit items-center gap-1 rounded text-sm text-[#d9f99d] underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6ee7b7]"
-            >
-              the program that draws it →
-            </a>
-          </figure>
-        </div>
-
-        <p className="mt-4 text-sm text-[#8b949e]">
-          Both rebuild with <span className="font-mono text-[#d9f99d]">bash tools/render-assets.sh</span>.
-        </p>
-      </section>
 
       
 

@@ -12,16 +12,11 @@ set -uo pipefail
 
 cd "$(dirname "$0")/.."
 
-# Pictures that belong to the product: the logo, the favicon, the two
-# drawings the site renders at build time, the screenshots in the docs.
+# Pictures that belong to the product: the logo, the favicon and the
+# screenshots in the docs.
 ALLOWED_PICTURES=(
   "app/icon.svg"
   "public/og.png"
-  "public/omlang-simple.svg"
-  "public/omlang-scene.svg"
-  "public/omlang-atoms.svg"
-  "public/omlang-glyph.svg"
-  "public/omlang-periodic.svg"
   "vscode/icon.png"
   "docs/images/ide.png"
   "docs/images/visual-mode.png"

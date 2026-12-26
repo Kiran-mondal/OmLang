@@ -1,8 +1,0 @@
-// The simple picture: a bar chart, drawn by the language itself.
-// tools/render-assets.sh turns it into public/omlang-simple.svg.
-bring "mural"
-
-size(520, 300)
-
-counts = [12, 9, 14, 6, 11, 8]
-mural.bar(counts, "#ffc46b")

@@ -16,13 +16,6 @@ export default function sitemap() {
       lastModified: HOME,
       changeFrequency: 'weekly',
       priority: 1.0,
-      // The pictures a search engine can show in results. Both are drawn by
-      // OmLang itself, so they are evidence of what the page claims.
-      images: [
-        `${BASE_URL}/omlang-atoms.svg`,
-        `${BASE_URL}/omlang-glyph.svg`,
-        `${BASE_URL}/omlang-periodic.svg`,
-      ],
     },
     {
       url: `${BASE_URL}/download`,
