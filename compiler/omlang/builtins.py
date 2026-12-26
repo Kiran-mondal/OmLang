@@ -13,6 +13,8 @@ def _len(item):
         return len(item)
     if isinstance(item, list):
         return len(item)
+    if isinstance(item, dict):
+        return len(item)
     return 0
 
 
@@ -326,6 +328,27 @@ def _elapsed(start):
     return (time.time() * 1000 - start) / 1000
 
 
+def keys(value):
+    """The keys of a map, in the order they were added."""
+    if isinstance(value, dict):
+        return list(value.keys())
+    raise OmLangError(f"keys() needs a map, got {_type(value)}", None, "Runtime")
+
+
+def values(value):
+    """The values of a map, in the order they were added."""
+    if isinstance(value, dict):
+        return list(value.values())
+    raise OmLangError(f"values() needs a map, got {_type(value)}", None, "Runtime")
+
+
+def has(value, key):
+    """Whether a map holds this key."""
+    if isinstance(value, dict):
+        return str(key) in value
+    raise OmLangError(f"has() needs a map, got {_type(value)}", None, "Runtime")
+
+
 def _type(value):
     """The kind of a value, in the language's own words."""
     if value is None:
@@ -403,6 +426,9 @@ def _shr(a, b):
 
 BUILTINS = {
     "len": _len,
+    "keys": keys,
+    "values": values,
+    "has": has,
     "xor": _xor,
     "nand": _nand,
     "nor": _nor,

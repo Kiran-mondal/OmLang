@@ -412,8 +412,20 @@ class VM:
             value = stack.pop()
             if isinstance(value, (list, str)):
                 stack.append(len(value))
+            elif isinstance(value, dict):
+                stack.append(len(value))
             else:
                 raise OmLangError(f"Cannot take the length of {type_name(value)}", token, "Runtime")
+            return False
+
+        if op == "KEYS":
+            # what an each loop walks: a map gives its keys, a list and a
+            # string are already what they walk
+            value = stack.pop()
+            if isinstance(value, dict):
+                stack.append(list(value.keys()))
+            else:
+                stack.append(value)
             return False
 
         if op == "TO_MATRIX":

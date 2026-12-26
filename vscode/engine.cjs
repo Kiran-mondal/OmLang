@@ -1734,6 +1734,9 @@ var Parser = class {
     if (this.isPunct("[")) {
       return this.parseList();
     }
+    if (this.isPunct("{")) {
+      return this.parseMap();
+    }
     if (token.type === "KEYWORD") {
       throw new OmlangError(
         `'${token.value}' is a reserved word and cannot be used as a name here`,
@@ -1767,6 +1770,35 @@ var Parser = class {
       return { type: "Matrix", rows, token };
     }
     return { type: "List", items: rows[0], token };
+  }
+  parseMap() {
+    const token = this.peek();
+    this.expect("PUNCT", "{", "Expected '{' to open a map");
+    const pairs = [];
+    this.skipNewlines();
+    if (!this.isPunct("}")) {
+      for (; ; ) {
+        this.skipNewlines();
+        const keyToken = this.peek();
+        if (!["IDENT", "STRING", "KEYWORD", "NUMBER"].includes(keyToken.type)) {
+          throw new OmlangError("Expected a key in the map literal", keyToken, "Syntax");
+        }
+        this.next();
+        this.expect("PUNCT", ":", "Expected ':' after the key");
+        const value = this.parseExpression();
+        pairs.push({ key: String(keyToken.value), value });
+        this.skipNewlines();
+        if (this.eat("PUNCT", ",")) {
+          this.skipNewlines();
+          if (this.isPunct("}")) break;
+          continue;
+        }
+        break;
+      }
+    }
+    this.skipNewlines();
+    this.expect("PUNCT", "}", "Expected '}' to close the map literal");
+    return { type: "Dict", pairs, token };
   }
   parseDict() {
     const token = this.next();
@@ -1816,6 +1848,12 @@ init_Scene();
 var markMatrix = (rows) => makeMatrix(rows);
 var clock = () => typeof performance !== "undefined" ? performance.timeOrigin + performance.now() : Date.now();
 var truth = (value) => !(value === null || value === void 0 || value === false || value === 0 || value === "");
+var kindOf = (value) => {
+  if (value === null || value === void 0) return "nothing";
+  if (Array.isArray(value)) return "list";
+  if (typeof value === "object") return "record";
+  return typeof value;
+};
 var std = {
   xor: (a, b) => truth(a) !== truth(b),
   nand: (a, b) => !(truth(a) && truth(b)),
@@ -1842,9 +1880,28 @@ var std = {
   },
   len: (item) => {
     if (item === void 0 || item === null) return 0;
+    if (typeof item === "object" && !Array.isArray(item)) return Object.keys(item).length;
     let count = 0;
     while (item[count] !== void 0) count++;
     return count;
+  },
+  keys: (item) => {
+    if (!item || typeof item !== "object" || Array.isArray(item)) {
+      throw new OmlangError("keys() needs a map, got " + kindOf(item), null, "Runtime");
+    }
+    return Object.keys(item);
+  },
+  values: (item) => {
+    if (!item || typeof item !== "object" || Array.isArray(item)) {
+      throw new OmlangError("values() needs a map, got " + kindOf(item), null, "Runtime");
+    }
+    return Object.values(item);
+  },
+  has: (item, key) => {
+    if (!item || typeof item !== "object" || Array.isArray(item)) {
+      throw new OmlangError("has() needs a map, got " + kindOf(item), null, "Runtime");
+    }
+    return Object.prototype.hasOwnProperty.call(item, String(key));
   },
   upper: (str) => {
     if (typeof str !== "string") return str;
@@ -2800,10 +2857,13 @@ var Interpreter = class {
         return;
       }
       case "ForIn": {
-        const source = this.evalExpr(node.list, env);
+        let source = this.evalExpr(node.list, env);
+        if (source && typeof source === "object" && !Array.isArray(source)) {
+          source = Object.keys(source);
+        }
         if (!Array.isArray(source) && typeof source !== "string") {
           throw new OmlangError(
-            `Cannot loop over ${typeName(source)}; for ... in needs a list or a string`,
+            `Cannot loop over ${typeName(source)}; each needs a list, a string or a map`,
             node.token,
             "Runtime"
           );

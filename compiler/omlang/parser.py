@@ -418,6 +418,8 @@ class _Parser:
             return inner
         if self.is_punct("["):
             return self.list_literal()
+        if self.is_punct("{"):
+            return self.map_literal()
 
         if tok["type"] == "KEYWORD":
             raise OmLangError(
@@ -460,6 +462,36 @@ class _Parser:
                     break
         self.expect("PUNCT", ")", "Expected ')' after the parameters")
         return {"type": "FuncExpr", "params": params, "body": self.block(), "token": tok}
+
+    def map_literal(self):
+        """A map written with braces: { "a": 1, "b": 2 }.
+
+        It is the same value as a record — a key answers its value with
+        d["a"] — so the two literals build one thing.
+        """
+        tok = self.peek()
+        self.expect("PUNCT", "{", "Expected '{' to open a map")
+        pairs = []
+        self.skip_newlines()
+        if not self.is_punct("}"):
+            while True:
+                self.skip_newlines()
+                key_tok = self.peek()
+                if key_tok["type"] not in ("IDENT", "STRING", "KEYWORD", "NUMBER"):
+                    raise OmLangError("Expected a key in the map literal", key_tok, "Syntax")
+                self.advance()
+                self.expect("PUNCT", ":", "Expected ':' after the key")
+                pairs.append({"key": str(key_tok["value"]), "value": self.expression()})
+                self.skip_newlines()
+                if self.eat("PUNCT", ","):
+                    self.skip_newlines()
+                    if self.is_punct("}"):
+                        break
+                    continue
+                break
+        self.skip_newlines()
+        self.expect("PUNCT", "}", "Expected '}' to close the map literal")
+        return {"type": "Dict", "pairs": pairs, "token": tok}
 
     def dict_literal(self):
         tok = self.advance()  # 'data'

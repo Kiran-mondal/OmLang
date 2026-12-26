@@ -50,19 +50,20 @@ implementations disagree with it, the implementations are wrong.
 | --- | --- | --- |
 | number | `42`, `3.5` | a double; prints without `.0` when whole |
 | string | `"text"` | immutable, except `s[i] = "x"` on a named variable |
-| boolean | `true`, `false` | |
-| null | `null` | |
+| boolean | `yes`, `no` | |
+| nothing | `nothing` | |
 | list | `[1, 2, 3]` | shared on assignment; `copy(x)` makes an independent one |
-| matrix | `matrix M = [1, 2 | 3, 4]` | rows separated by `|` |
-| record | `data { name: "Om" }` | keys are names, values any value |
-| function | `func ... { }` | a value; can be passed and returned |
+| matrix | `grid M = [1, 2 | 3, 4]` | rows separated by `|` |
+| record | `record { name: "Om" }` | keys are names, values any value |
+| map | `{ "a": 1, "b": 2 }` | the same value as a record: `d["a"]`, `len(d)`, `keys(d)`, `values(d)`, `has(d, "a")`, and `each k among d` walks its keys |
+| function | `craft ... { }` | a value; can be passed and returned |
 
-**Equality.** Numbers compare by value (`1 == 1.0` is `true`). Strings compare by
-content. Lists, matrices and records compare by identity, so `[1, 2] == [1, 2]`
-is `false`. `null == null` is `true`.
+**Equality.** Numbers compare by value (`1 == 1.0` is `yes`). Strings compare by
+content. Lists, matrices, records and maps compare by identity, so `[1, 2] == [1, 2]`
+is `no`. `nothing == nothing` is `yes`.
 
-**Truthiness.** `false`, `null`, `0` and `""` are false. **Every other value is
-true, including `[]` and an empty record.**
+**Truthiness.** `no`, `nothing`, `0` and `""` are false. **Every other value is
+yes, including `[]` and an empty record.**
 
 **Ordering.** Numbers compare numerically. Strings compare by character code,
 so `"a" < "b"` is `true`. Mixed types are not ordered.

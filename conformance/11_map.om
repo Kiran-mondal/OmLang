@@ -1,0 +1,14 @@
+// A map written with braces: the same value as a record.
+d = { "a": 1, "b": 2 }
+say d["a"]
+say len(d)
+say keys(d)
+say values(d)
+say has(d, "b")
+say has(d, "z")
+d["c"] = 3
+say d
+each k among d {
+  say k + " = " + d[k]
+}
+say type(d)

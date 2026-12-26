@@ -164,6 +164,9 @@ class _Compiler:
             index = self.temp_name()
             self.expression(node["list"])
             self.emit("STORE", source, node)
+            self.emit("LOAD", source, node)
+            self.emit("KEYS", None, node)      # a map walks its keys
+            self.emit("STORE", source, node)
             self.emit("CONST", self.scope.const(0), node)
             self.emit("STORE", index, node)
             top = self.scope.here()

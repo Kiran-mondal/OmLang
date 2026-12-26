@@ -110,6 +110,31 @@ class TestData(unittest.TestCase):
     def test_list_literal(self):
         self.assertEqual(run('x = [1, 2, 3]\nsay x'), "[1, 2, 3]")
 
+    def test_map_literal(self):
+        self.assertEqual(run('d = { "a": 1, "b": 2 }\nsay d["a"]\nsay d["b"]'), "1\n2")
+
+    def test_map_len(self):
+        self.assertEqual(run('d = { "a": 1, "b": 2 }\nsay len(d)'), "2")
+
+    def test_map_set_a_new_key(self):
+        self.assertEqual(run('d = { "a": 1 }\nd["b"] = 2\nsay d["b"]\nsay len(d)'), "2\n2")
+
+    def test_map_keys_and_values(self):
+        self.assertEqual(run('d = { "a": 1, "b": 2 }\nsay keys(d)\nsay values(d)'),
+                         '["a", "b"]\n[1, 2]')
+
+    def test_map_has(self):
+        self.assertEqual(run('d = { "a": 1 }\nsay has(d, "a")\nsay has(d, "z")'), "yes\nno")
+
+    def test_each_walks_a_map_keys(self):
+        self.assertEqual(run('d = { "a": 1, "b": 2 }\neach k among d { say k }'), "a\nb")
+
+    def test_map_is_a_record(self):
+        self.assertEqual(run('say type({ "a": 1 })'), "record")
+
+    def test_map_prints_like_a_record(self):
+        self.assertEqual(run('say { "a": 1 }'), "{ a: 1 }")
+
     def test_matrix_grid(self):
         self.assertEqual(run('grid M = [1, 2 | 3, 4]\nsay M'), "1  2\n3  4")
 
