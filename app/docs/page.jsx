@@ -45,6 +45,7 @@ const KEYWORDS = [
   ['till', 'the last number of a counting loop'],
   ['among', 'the list an each loop walks'],
   ['pick', 'the names a take statement brings in'],
+  ['weave', 'an interpolated string — weave "hi {name}"'],
 ];
 
 const MODULES = [
