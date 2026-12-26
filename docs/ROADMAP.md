@@ -23,16 +23,18 @@ Version 0.10.4.
 | 11 | **Its own keywords** — no other language's keyword is accepted: `both`, `either`, `invert`, `till`, `among`, `pick` | `compiler/omlang/lexer.py`, `lib/omlang/Lexer.js` |
 | 12 | **An assembly backend** — x86-64, numbers, text, lists, records, functions, recursion | `compiler/omlang/asm.py` |
 | 13 | Packages: `omlang install`, `packages`, `remove`; and `omlang check` | `compiler/omlang/packages.py`, `cli.py` |
+| 14 | **A map** written with braces — `{ "a": 1 }`, `len`, `keys`, `values`, `has`, `get`, and `each` over a map | `compiler/omlang/vm.py`, `lib/omlang/` |
+| 15 | **A set** — `set([1, 2, 2])`, `add`, `union`, `intersect`, `minus` | `compiler/omlang/values.py`, `builtins.py` |
+| 16 | **List slicing** — `l[1:3]`, `l[:2]`, `l[3:]`, on lists and strings | `compiler/omlang/vm.py` |
+| 17 | **json, regex and date modules** | `compiler/omlang/modules.py`, `lib/omlang/Modules.js` |
+| 18 | **`weave`** — an interpolated string — and default parameter values | both parsers |
+| 19 | **Tail calls** — a `give f(...)` that calls the same function reuses its frame | `compiler.py`, `Interpreter.js` |
+| 20 | The drawing cap stops the run with an error instead of dropping shapes silently | `scene.py`, `Scene.js` |
 
 ### Not done
 
 | # | What | Why it matters | Size |
 | --- | --- | --- | --- |
-| A | **dict / hash map** | no key-value type: `{ "a": 1 }` is a syntax error | medium |
-| B | **set** | no set type | small |
-| C | **list slicing** — `l[0:2]` | a syntax error today | small |
-| D | **json, regex, date modules** | `bring "json"` says Unknown module | medium |
-| E | **f-string, default arguments** | neither exists | small |
 | F | **The speed of the interpreter** — 4th of 4 against Python, Perl and JavaScript | measured by `tools/bench-compare.py` | large |
 | G | **Floats and modules in the assembly backend** | the fast path covers only part of the language | large |
 | H | An integer type, or exact large integers | money and big factorials are wrong today | large, and it costs speed |
@@ -45,14 +47,9 @@ Version 0.10.4.
 
 ## The order
 
-1. **dict / hash map** — the biggest hole: no real program can be written
-   without key-value storage.
-2. **set**, then **list slicing** — small, they follow dict.
-3. **json and regex modules** — every program that reads data needs them.
-4. **f-string, default arguments** — small, they make programs shorter.
-5. **speed** — floats and modules in the assembly backend, then the
+1. **speed** — floats and modules in the assembly backend, then the
    interpreter.
-6. **tooling** — debugger, formatter, package registry.
+2. **tooling** — debugger, formatter, package registry.
 
 ## How "done" is judged
 

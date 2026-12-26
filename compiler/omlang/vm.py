@@ -13,7 +13,7 @@ MAX_STEPS = 1_000_000
 # interpreter running an interpreter. Python itself allows about 1000
 # before its own stack gives out, so this follows it rather than
 # stopping honest programs early.
-MAX_CALL_DEPTH = 900
+MAX_CALL_DEPTH = 500   # the same number the browser engine can reach
 MAX_OUTPUT_LINES = 5000
 
 _MISSING = object()
@@ -807,7 +807,8 @@ class VM:
                 raise OmLangError(str(err), token, "Runtime")
 
         if isinstance(callee, OmFunction):
-            if len(self.frames) >= MAX_CALL_DEPTH:
+            # > not >=: the browser engine allows exactly MAX_CALL_DEPTH calls
+            if len(self.frames) > MAX_CALL_DEPTH:
                 raise OmLangError(
                     "Maximum call depth exceeded (possible runaway recursion).", token, "Limit"
                 )

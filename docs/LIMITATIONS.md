@@ -17,10 +17,9 @@ reporting.
 
 ## Language
 
-- **No `break` or `continue`.** Restructure the loop, or use a flag.
 - **Lists are shared.** `b = a` does not copy; `b[0] = 9` changes `a` too. Use
   `copy(a)`.
-- **`data` is a reserved word**, so it cannot be a variable name.
+- **`record` is a reserved word**, so it cannot be a variable name.
 - **No user-defined types**, no classes, no inheritance.
 - **Deep recursion is bounded by the call limit** — only a `give f(...)` that calls the same function reuses its frame; any other recursion still takes a new one.
 
@@ -29,7 +28,7 @@ reporting.
 | Limit | Value | What you see |
 | --- | --- | --- |
 | Statements executed | 1,000,000 | `Maximum execution limit exceeded` |
-| Call depth | 200 | `Maximum call depth exceeded` |
+| Call depth | 500 | `Maximum call depth exceeded` |
 | Printed lines | 5,000 | `Output limit of 5000 lines reached` |
 | Drawing operations | 10,000 | `The drawing already has 10000 shapes; the picture stops there` |
 
@@ -38,9 +37,9 @@ the program ends instead of the rest of the picture quietly disappearing.
 
 ## The two engines differ in speed, not in answers
 
-Both engines produce the same output for the same program — that is tested —
-but the Python compiler is roughly 100× slower. A program that finishes
-instantly in the IDE can take a second in the terminal.
+Both engines produce the same output for the same program, but the Python
+compiler is roughly 100× slower. A program that finishes instantly in the IDE
+can take a second in the terminal.
 
 ## Drawing
 

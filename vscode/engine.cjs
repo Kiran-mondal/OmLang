@@ -2810,7 +2810,7 @@ function moduleName(path) {
 
 // lib/omlang/Interpreter.js
 var MAX_STEPS = 1e6;
-var MAX_CALL_DEPTH = 200;
+var MAX_CALL_DEPTH = 500;
 var MAX_OUTPUT_LINES = 5e3;
 var ReturnSignal = class extends Error {
   constructor(value) {
