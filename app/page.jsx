@@ -140,7 +140,12 @@ export default function Home() {
     setPendingPrompt(null);
     if (executionData.success) {
       setIsError(false);
-      setOutput(`Compiling main.om...\n\n${executionData.result}`);
+      // A program that only defines a function prints nothing, and the
+      // terminal looked dead. Say that it ran, and how to see something.
+      const printed = executionData.result
+        ? executionData.result
+        : '(the program ran and printed nothing — use say to print a value)';
+      setOutput(`Compiling main.om...\n\n${printed}`);
     } else {
       setIsError(true);
       setOutput(`Compiling main.om...\n\n${executionData.error}`);
