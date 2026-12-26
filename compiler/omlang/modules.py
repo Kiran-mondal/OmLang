@@ -9,6 +9,7 @@ and nothing in the language had to change to support it.
 
 import json as _json
 import math as _math
+from datetime import datetime as _datetime, timezone as _timezone
 import random as _random
 import re as _re
 
@@ -267,6 +268,43 @@ REGEX = {
     "split": _fn("regex.split", lambda text, pattern: _re.split(pattern, text) if isinstance(text, str) else [text]),
 }
 
+# -- date ---------------------------------------------------------------
+# Everything here is UTC, so the two engines answer the same on any machine.
+_DAY_MS = 86400000.0
+
+
+def _date_parts(ms):
+    moment = _datetime.fromtimestamp(ms / 1000.0, _timezone.utc)
+    return {
+        "year": moment.year,
+        "month": moment.month,
+        "day": moment.day,
+        "hour": moment.hour,
+        "minute": moment.minute,
+        "second": moment.second,
+        "weekday": moment.strftime("%A"),
+    }
+
+
+def _date_make(year, month, day):
+    moment = _datetime(int(year), int(month), int(day), tzinfo=_timezone.utc)
+    return moment.timestamp() * 1000.0
+
+
+def _date_text(ms):
+    return _datetime.fromtimestamp(ms / 1000.0, _timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+
+
+DATE = {
+    "today": _fn("date.today", lambda: _datetime.now(_timezone.utc).strftime("%Y-%m-%d")),
+    "parts": _fn("date.parts", _date_parts),
+    "make": _fn("date.make", _date_make),
+    "text": _fn("date.text", _date_text),
+    "add": _fn("date.add", lambda ms, days: ms + days * _DAY_MS),
+    "between": _fn("date.between", lambda a, b: (b - a) / _DAY_MS),
+    "weekday": _fn("date.weekday", lambda ms: _date_parts(ms)["weekday"]),
+}
+
 MODULES = _Modules({
     # Names of OmLang's own. Python's standard library already owns "math",
     # "random", "string" and "list", so none of them are borrowed here.
@@ -282,4 +320,5 @@ MODULES = _Modules({
     "atlas": ATLAS,
     "json": JSON,
     "regex": REGEX,
+    "date": DATE,
 })

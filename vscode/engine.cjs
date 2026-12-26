@@ -2742,6 +2742,34 @@ var REGEX = {
   replace: fn9("regex.replace", (text, pattern, next) => typeof text === "string" ? text.replace(new RegExp(pattern, "g"), next) : text),
   split: fn9("regex.split", (text, pattern) => typeof text === "string" ? text.split(new RegExp(pattern)) : [text])
 };
+var DAY_MS = 864e5;
+var WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+var pad = (n) => String(n).padStart(2, "0");
+var dateParts = (ms) => {
+  const m = new Date(ms);
+  return {
+    year: m.getUTCFullYear(),
+    month: m.getUTCMonth() + 1,
+    day: m.getUTCDate(),
+    hour: m.getUTCHours(),
+    minute: m.getUTCMinutes(),
+    second: m.getUTCSeconds(),
+    weekday: WEEKDAYS[m.getUTCDay()]
+  };
+};
+var dateText = (ms) => {
+  const p = dateParts(ms);
+  return `${p.year}-${pad(p.month)}-${pad(p.day)} ${pad(p.hour)}:${pad(p.minute)}:${pad(p.second)}`;
+};
+var DATE = {
+  today: fn9("date.today", () => dateText(Date.now()).slice(0, 10)),
+  parts: fn9("date.parts", (ms) => dateParts(ms)),
+  make: fn9("date.make", (year, month, day) => Date.UTC(year, month - 1, day)),
+  text: fn9("date.text", (ms) => dateText(ms)),
+  add: fn9("date.add", (ms, days) => ms + days * DAY_MS),
+  between: fn9("date.between", (a, b) => (b - a) / DAY_MS),
+  weekday: fn9("date.weekday", (ms) => dateParts(ms).weekday)
+};
 var MODULES = {
   // OmLang's own names, none of them borrowed from another language.
   reckon: MATH,
@@ -2753,7 +2781,8 @@ var MODULES = {
   palette: PALETTE,
   atlas: ATLAS,
   json: JSON_MODULE,
-  regex: REGEX
+  regex: REGEX,
+  date: DATE
 };
 for (const [name, build] of Object.entries(LAZY)) {
   let made = null;
