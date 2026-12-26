@@ -1,7 +1,7 @@
 export const metadata = {
   title: 'Projects',
   description:
-    'Things built by the same author as OmLang: Password Guard, Pachisi and the rest.',
+    'Things built by the same author as OmLang: Password Guard, Pachisi and the rest - small web apps and games written along the way, all free to try out.',
   alternates: { canonical: '/projects' },
   openGraph: {
     type: 'website',

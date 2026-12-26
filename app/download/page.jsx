@@ -3,7 +3,7 @@ import Link from 'next/link';
 export const metadata = {
   title: 'Download',
   description:
-    'Download the OmLang editor extension, or install the compiler with one command. Free, no account, no subscription.',
+    'Download the OmLang editor extension, or install the compiler with one command. Free, no account, no subscription - every published version in one place.',
   alternates: { canonical: '/download' },
   openGraph: {
     type: 'website',

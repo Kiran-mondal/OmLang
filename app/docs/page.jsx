@@ -3,7 +3,7 @@ import Link from 'next/link';
 export const metadata = {
   title: 'OmLang documentation — keywords, modules and examples',
   description:
-    'The OmLang language in one page: every keyword and what it means, the fifteen modules that come with it, and programs you can run as they are. Free and open source.',
+    'The OmLang language in one page: every keyword and what it means, the modules that come with it, and programs you can run as they are. Free and open source.',
   alternates: { canonical: '/docs' },
   openGraph: {
     type: 'article',

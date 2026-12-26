@@ -11,7 +11,7 @@ export const metadata = {
     template: '%s | OmLang',
   },
   description:
-    'OmLang runs in a browser tab and in a terminal. Matrices with determinant and transpose, charts and turtle graphics with no library to install, and its own keywords. Free, open source, nothing to sign up for.',
+    'OmLang runs in a browser tab and in a terminal: matrices, charts and turtle graphics with no library to install, its own keywords, free and open source.',
   applicationName: 'OmLang',
   keywords: [
     'OmLang', 'programming language', 'learn to code', 'matrix language',
