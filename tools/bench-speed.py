@@ -36,6 +36,20 @@ def python_baseline(n):
     return time.perf_counter() - start
 
 
+def python_sort_baseline(n):
+    """The Python side of sort-5k: build the same list and sort it."""
+    start = time.perf_counter()
+    items = sorted([(i * 7919) % n for i in range(n)])
+    return time.perf_counter() - start
+
+
+def baseline_for(name, n):
+    # sort-5k has no loop count — its baseline builds and sorts the list
+    if name == "sort-5k":
+        return python_sort_baseline(5000)
+    return python_baseline(n)
+
+
 def main():
     rows = []
     for name, source, n in WORKLOADS:
@@ -51,7 +65,7 @@ def main():
                 break
             best = took if best is None else min(best, took)
         else:
-            base = python_baseline(n)
+            base = baseline_for(name, n)
             ratio = best / base if base else 0
             rows.append((name, f"{best:.3f} s", f"{ratio:.0f}x python", base))
 
