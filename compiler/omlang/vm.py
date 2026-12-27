@@ -229,18 +229,22 @@ class VM:
 
     # -- core loop -----------------------------------------------------
     def _execute_until(self, target_depth):
-        while len(self.frames) > target_depth:
-            frame = self.frames[-1]
-            if frame.ip >= len(frame.code.instrs):
-                self.frames.pop()
+        frames = self.frames
+        while len(frames) > target_depth:
+            frame = frames[-1]
+            instrs = frame.code.instrs
+            if frame.ip >= len(instrs):
+                frames.pop()
                 continue
 
-            op, arg = frame.code.instrs[frame.ip]
+            op, arg = instrs[frame.ip]
             frame.ip += 1
 
-            # Fast path: the seven opcodes that carry most loops. Each one is
+            # Fast path: the nine opcodes that carry most loops. Each one is
             # a dict or list operation, so skipping the dispatch chain in
             # _step for them is worth more than any other single change.
+            # ADD and SUB are here for the two floats case only — a string,
+            # a matrix or a mixed pair goes to _arithmetic as before.
             stack = frame.stack
             handled = True
             if op == "LOAD":
@@ -270,6 +274,24 @@ class VM:
                 right = stack.pop()
                 left = stack.pop()
                 stack.append(left > right)
+            elif op == "ADD":
+                right = stack.pop()
+                left = stack.pop()
+                if type(left) is float and type(right) is float:
+                    stack.append(left + right)
+                else:
+                    stack.append(left)
+                    stack.append(right)
+                    handled = False
+            elif op == "SUB":
+                right = stack.pop()
+                left = stack.pop()
+                if type(left) is float and type(right) is float:
+                    stack.append(left - right)
+                else:
+                    stack.append(left)
+                    stack.append(right)
+                    handled = False
             else:
                 handled = False
 
