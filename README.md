@@ -71,6 +71,7 @@ deliberate: the extension is the official way to use the language.
 | `omlang packages` | what is installed |
 | `omlang remove name` | take a package out |
 | `omlang repl` | type statements and see them run |
+| `omlang lsp` | language server over stdio for other editors |
 
 ## The language in one table
 

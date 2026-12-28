@@ -85,6 +85,7 @@ def main(argv=None):
     asm_cmd.add_argument("-o", "--out", help="write the assembly here instead of stdout")
 
     sub.add_parser("repl", help="type statements and see them run straight away")
+    sub.add_parser("lsp", help="run the language server for editors other than VS Code")
     sub.add_parser("version", help="print the version")
 
     # packages: one .om file in a folder, no registry and no network
@@ -98,6 +99,12 @@ def main(argv=None):
 
     if args.command == "repl":
         return repl()
+
+    if args.command == "lsp":
+        # the language server only reads and checks; it never runs a program,
+        # so the editor-extension gate does not apply to it
+        from .lsp import serve
+        return serve()
 
     if args.command in ("install", "packages", "remove"):
         from . import packages

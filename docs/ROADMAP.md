@@ -30,6 +30,7 @@ Version 0.10.4.
 | 18 | **`weave`** — an interpolated string — and default parameter values | both parsers |
 | 19 | **Tail calls** — a `give f(...)` that calls the same function reuses its frame | `compiler.py`, `Interpreter.js` |
 | 20 | The drawing cap stops the run with an error instead of dropping shapes silently | `scene.py`, `Scene.js` |
+| 21 | **A language server** — `omlang lsp` over stdio: diagnostics, completion, hover, go-to-definition, document symbols | `compiler/omlang/lsp.py` |
 
 ### Not done
 
@@ -39,7 +40,6 @@ Version 0.10.4.
 | G | **Floats and modules in the assembly backend** | the fast path covers only part of the language | large |
 | H | An integer type, or exact large integers | money and big factorials are wrong today | large, and it costs speed |
 | I | **Debugger, formatter, package registry** | no tool for any of them | medium |
-| J | A language server for editors other than VS Code | Neovim, JetBrains, Sublime get nothing today | large |
 | K | Step-through mode in the IDE | the single best teaching feature | medium |
 | L | Marketplace listing | needs the author's Microsoft account | blocked on the author |
 

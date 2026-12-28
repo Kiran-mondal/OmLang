@@ -50,10 +50,11 @@ can take a second in the terminal.
 
 ## The editor
 
-- **No autocomplete, hover, go-to-definition or inline errors.** Those need a
-  language server, which does not exist yet.
-- **Syntax highlighting only covers `.om` files** opened in VS Code with the
-  extension installed.
+- **Other editors get diagnostics, completion, hover, go-to-definition and
+  the function list** through `omlang lsp` (a language server over stdio),
+  but no syntax highlighting — that still needs the VS Code extension.
+- **The language server does not know module contents** — a name from a
+  module is offered only if it is written in the file.
 
 ## Installing
 
