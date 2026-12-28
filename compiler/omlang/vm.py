@@ -360,6 +360,16 @@ class VM:
                         env.vars[name] = value + amount
                     else:
                         handled = False
+                elif op == "ADD_TO":
+                    # the folded x = x + y, same idea
+                    name, other = arg
+                    env = frame.env
+                    left = env.vars.get(name, _MISSING)
+                    right = env.vars.get(other, _MISSING)
+                    if type(left) is float and type(right) is float:
+                        env.vars[name] = left + right
+                    else:
+                        handled = False
                 else:
                     handled = False
 
@@ -493,6 +503,32 @@ class VM:
 
         if op == "NOT":
             stack.append(not truthy(stack.pop()))
+            return False
+
+        if op == "ADD_TO":
+            # the folded x = x + y, the long way round: LOAD x, LOAD y, ADD, STORE x
+            name, other = arg
+            left = frame.env.get(name)
+            if left is _MISSING:
+                if name in ALL_BUILTIN_NAMES:
+                    left = _BUILTIN_REFS.get(name)
+                    if left is None:
+                        left = BuiltinRef(name)
+                        _BUILTIN_REFS[name] = left
+                else:
+                    raise OmLangError(f"Undefined variable '{name}'", token, "Runtime")
+            right = frame.env.get(other)
+            if right is _MISSING:
+                if other in ALL_BUILTIN_NAMES:
+                    right = _BUILTIN_REFS.get(other)
+                    if right is None:
+                        right = BuiltinRef(other)
+                        _BUILTIN_REFS[other] = right
+                else:
+                    raise OmLangError(f"Undefined variable '{other}'", token, "Runtime")
+            result = self._arithmetic("ADD", left, right, token)
+            if not frame.env.assign(name, result):
+                frame.env.define(name, result)
             return False
 
         if op == "INC":

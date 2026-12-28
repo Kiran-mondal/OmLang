@@ -14,9 +14,10 @@ JUMP_OPS = ("JUMP", "JUMP_IF_FALSE", "JUMP_IF_TRUE")
 
 
 def peephole(code):
-    """Fold `x = x + <number>` into one INC instruction, in every Code object.
+    """Fold `x = x + ...` into one instruction, in every Code object.
 
         LOAD x; CONST k; ADD; STORE x   ->   INC (x, k)
+        LOAD x; LOAD y; ADD; STORE x    ->   ADD_TO (x, y)
 
     Four instructions and three stack moves become one. Jump targets are
     remapped to the new positions; a match is skipped when a jump lands
@@ -44,6 +45,20 @@ def peephole(code):
             for offset in range(4):
                 remap[i + offset] = len(out)
             out.append(["INC", (instrs[i][1], code.consts[instrs[i + 1][1]])])
+            out_lines.append(lines[i])
+            i += 4
+            continue
+        # the same fold with a name on the right: total = total + i
+        if (i + 3 < n
+                and instrs[i][0] == "LOAD"
+                and instrs[i + 1][0] == "LOAD"
+                and instrs[i + 2][0] == "ADD"
+                and instrs[i + 3][0] == "STORE"
+                and instrs[i][1] == instrs[i + 3][1]
+                and not any(t in (i + 1, i + 2, i + 3) for t in targets)):
+            for offset in range(4):
+                remap[i + offset] = len(out)
+            out.append(["ADD_TO", (instrs[i][1], instrs[i + 1][1])])
             out_lines.append(lines[i])
             i += 4
             continue
