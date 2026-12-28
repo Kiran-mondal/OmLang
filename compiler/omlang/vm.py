@@ -259,7 +259,12 @@ class VM:
                     if self.steps > MAX_STEPS:
                         handled = False
                 elif op == "LOAD":
-                    value = frame.env.get(arg)
+                    # the current frame's env first: a loop variable is almost
+                    # always there, and that saves the call into Env.get
+                    env = frame.env
+                    value = env.vars.get(arg, _MISSING)
+                    if value is _MISSING:
+                        value = env.get(arg)
                     if value is not _MISSING:
                         stack.append(value)
                     else:
@@ -275,8 +280,11 @@ class VM:
                     stack.append(frame.code.consts[arg])
                 elif op == "STORE":
                     value = stack.pop()
-                    if not frame.env.assign(arg, value):
-                        frame.env.define(arg, value)
+                    env = frame.env
+                    if arg in env.vars:
+                        env.vars[arg] = value
+                    elif not env.assign(arg, value):
+                        env.define(arg, value)
                 elif op == "JUMP":
                     frame.ip = arg
                 elif op == "JUMP_IF_FALSE":
