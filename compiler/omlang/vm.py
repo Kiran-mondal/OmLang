@@ -239,6 +239,7 @@ class VM:
                 frames.pop()
                 continue
             stack = frame.stack
+            consts = frame.code.consts
             while frame.ip < count:
                 op, arg = instrs[frame.ip]
                 frame.ip += 1
@@ -277,7 +278,7 @@ class VM:
                             # raises the error with its line and column
                             handled = False
                 elif op == "CONST":
-                    stack.append(frame.code.consts[arg])
+                    stack.append(consts[arg])
                 elif op == "STORE":
                     value = stack.pop()
                     env = frame.env
