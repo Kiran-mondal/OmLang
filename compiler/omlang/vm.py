@@ -253,13 +253,7 @@ class VM:
                 # and the right number of arguments; anything else falls back.
                 stack = frame.stack
                 handled = True
-                if op == "STEP":
-                    # the step counter and the limit check, without the call into
-                    # _step; past the limit the slow path raises with the line
-                    self.steps += 1
-                    if self.steps > MAX_STEPS:
-                        handled = False
-                elif op == "LOAD":
+                if op == "LOAD":
                     # the current frame's env first: a loop variable is almost
                     # always there, and that saves the call into Env.get
                     env = frame.env
@@ -277,6 +271,12 @@ class VM:
                             # undefined, or a builtin not seen yet: the slow path
                             # raises the error with its line and column
                             handled = False
+                elif op == "STEP":
+                    # the step counter and the limit check, without the call into
+                    # _step; past the limit the slow path raises with the line
+                    self.steps += 1
+                    if self.steps > MAX_STEPS:
+                        handled = False
                 elif op == "CONST":
                     stack.append(consts[arg])
                 elif op == "STORE":
@@ -286,8 +286,19 @@ class VM:
                         env.vars[arg] = value
                     elif not env.assign(arg, value):
                         env.define(arg, value)
-                elif op == "JUMP":
-                    frame.ip = arg
+                elif op == "ADD":
+                    right = stack.pop()
+                    left = stack.pop()
+                    if type(left) is float and type(right) is float:
+                        stack.append(left + right)
+                    else:
+                        stack.append(left)
+                        stack.append(right)
+                        handled = False
+                elif op == "LT":
+                    right = stack.pop()
+                    left = stack.pop()
+                    stack.append(left < right)
                 elif op == "JUMP_IF_FALSE":
                     # the common cases without a call: a bool or a float
                     value = stack.pop()
@@ -300,32 +311,8 @@ class VM:
                             frame.ip = arg
                     elif not truthy(value):
                         frame.ip = arg
-                elif op == "LT":
-                    right = stack.pop()
-                    left = stack.pop()
-                    stack.append(left < right)
-                elif op == "GT":
-                    right = stack.pop()
-                    left = stack.pop()
-                    stack.append(left > right)
-                elif op == "ADD":
-                    right = stack.pop()
-                    left = stack.pop()
-                    if type(left) is float and type(right) is float:
-                        stack.append(left + right)
-                    else:
-                        stack.append(left)
-                        stack.append(right)
-                        handled = False
-                elif op == "SUB":
-                    right = stack.pop()
-                    left = stack.pop()
-                    if type(left) is float and type(right) is float:
-                        stack.append(left - right)
-                    else:
-                        stack.append(left)
-                        stack.append(right)
-                        handled = False
+                elif op == "JUMP":
+                    frame.ip = arg
                 elif op == "CALL":
                     # a call to an OmLang function, bound here instead of in _call
                     if arg:
@@ -351,6 +338,19 @@ class VM:
                     frames.pop()
                     if frames:
                         frames[-1].stack.append(value)
+                elif op == "SUB":
+                    right = stack.pop()
+                    left = stack.pop()
+                    if type(left) is float and type(right) is float:
+                        stack.append(left - right)
+                    else:
+                        stack.append(left)
+                        stack.append(right)
+                        handled = False
+                elif op == "GT":
+                    right = stack.pop()
+                    left = stack.pop()
+                    stack.append(left > right)
                 else:
                     handled = False
 
