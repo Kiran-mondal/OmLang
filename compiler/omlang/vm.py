@@ -240,11 +240,13 @@ class VM:
             op, arg = instrs[frame.ip]
             frame.ip += 1
 
-            # Fast path: the ten opcodes that carry most loops. Each one is
-            # a dict or list operation, so skipping the dispatch chain in
+            # Fast path: the twelve opcodes that carry most loops. Each one
+            # is a dict or list operation, so skipping the dispatch chain in
             # _step for them is worth more than any other single change.
             # ADD and SUB are here for the two floats case only — a string,
-            # a matrix or a mixed pair goes to _arithmetic as before.
+            # a matrix or a mixed pair goes to _arithmetic as before. CALL
+            # and RET are here for a plain OmLang function with no defaults
+            # and the right number of arguments; anything else falls back.
             stack = frame.stack
             handled = True
             if op == "STEP":
@@ -298,6 +300,31 @@ class VM:
                     stack.append(left)
                     stack.append(right)
                     handled = False
+            elif op == "CALL":
+                # a call to an OmLang function, bound here instead of in _call
+                if arg:
+                    args = stack[len(stack) - arg:]
+                    del stack[len(stack) - arg:]
+                else:
+                    args = []
+                callee = stack.pop()
+                if (type(callee) is OmFunction and not callee.code.defaults
+                        and len(args) == len(callee.code.params)
+                        and len(frames) <= MAX_CALL_DEPTH):
+                    env = Env(callee.closure)
+                    env.vars = dict(zip(callee.code.params, args))
+                    frames.append(Frame(callee.code, env))
+                else:
+                    # a builtin, a default, a wrong count or too deep: the
+                    # slow path raises the error with its line and column
+                    stack.append(callee)
+                    stack.extend(args)
+                    handled = False
+            elif op == "RET":
+                value = stack.pop() if stack else None
+                frames.pop()
+                if frames:
+                    frames[-1].stack.append(value)
             else:
                 handled = False
 
@@ -379,7 +406,7 @@ class VM:
             args = stack[len(stack) - arg:] if arg else []
             del stack[len(stack) - arg:]
             callee = stack.pop()
-            value = self._call(callee, list(args), token)
+            value = self._call(callee, args, token)
             if value is not _CALLED:
                 stack.append(value)
             return False
@@ -835,21 +862,28 @@ class VM:
                 raise OmLangError(str(err), token, "Runtime")
 
         if isinstance(callee, OmFunction):
+            frames = self.frames
             # > not >=: the browser engine allows exactly MAX_CALL_DEPTH calls
-            if len(self.frames) > MAX_CALL_DEPTH:
+            if len(frames) > MAX_CALL_DEPTH:
                 raise OmLangError(
                     "Maximum call depth exceeded (possible runaway recursion).", token, "Limit"
                 )
+            code = callee.code
             env = Env(callee.closure)
-            for index, param in enumerate(callee.code.params):
-                if index < len(args):
-                    env.define(param, args[index])
-                elif index in callee.code.defaults:
-                    # the function body fills it from the default
-                    env.define(param, _NO_ARG)
-                else:
-                    env.define(param, None)
-            self.frames.append(Frame(callee.code, env))
+            params = code.params
+            if not code.defaults and len(args) == len(params):
+                # the common case: every parameter given, no defaults to check
+                env.vars = dict(zip(params, args))
+            else:
+                for index, param in enumerate(params):
+                    if index < len(args):
+                        env.vars[param] = args[index]
+                    elif index in code.defaults:
+                        # the function body fills it from the default
+                        env.vars[param] = _NO_ARG
+                    else:
+                        env.vars[param] = None
+            frames.append(Frame(code, env))
             return _CALLED
 
         raise OmLangError(f"{type_name(callee)} is not callable", token, "Runtime")
