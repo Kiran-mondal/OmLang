@@ -50,7 +50,38 @@ def baseline_for(name, n):
     return python_baseline(n)
 
 
+def read_report_times(path):
+    """workload -> seconds, read back from a speed report's table."""
+    times = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) < 2 or not cells[1].endswith(" s"):
+            continue
+        try:
+            times[cells[0]] = float(cells[1][:-2])
+        except ValueError:
+            continue
+    return times
+
+
+def previous_report(stamp):
+    """The newest speed report written before this one, or None.
+
+    Only the latest report is compared with — never an older one — so the
+    number always says what the last change did.
+    """
+    if not REPORTS.exists():
+        return None
+    earlier = sorted(path for path in REPORTS.glob("*-speed.md")
+                     if path.name < f"{stamp}-speed.md")
+    return earlier[-1] if earlier else None
+
+
 def main():
+    stamp = time.strftime("%Y-%m-%d-%H%M")
+    prev_path = previous_report(stamp)
+    prev_times = read_report_times(prev_path) if prev_path else {}
+
     rows = []
     for name, source, n in WORKLOADS:
         best = None
@@ -61,22 +92,33 @@ def main():
                 took = time.perf_counter() - start
             except Exception as error:
                 took = None
-                rows.append((name, "error", str(error).split("\n")[0][:60], 0.0))
+                rows.append((name, "error", "-", "-", 0.0))
                 break
             best = took if best is None else min(best, took)
         else:
             base = baseline_for(name, n)
             ratio = best / base if base else 0
-            rows.append((name, f"{best:.3f} s", f"{ratio:.0f}x python", base))
+            before = prev_times.get(name)
+            if before:
+                change = (best - before) / before * 100
+                delta = f"{change:+.0f}%"
+            elif prev_path is None:
+                delta = "-"
+            else:
+                delta = "new"
+            rows.append((name, f"{best:.3f} s", delta, f"{ratio:.0f}x python", base))
 
-    stamp = time.strftime("%Y-%m-%d-%H%M")
     REPORTS.mkdir(parents=True, exist_ok=True)
     out = REPORTS / f"{stamp}-speed.md"
-    lines = [f"# Speed report {stamp}", "",
-             "| workload | omLang | vs python | python baseline |",
-             "| --- | --- | --- | --- |"]
-    for name, took, ratio, base in rows:
-        lines.append(f"| {name} | {took} | {ratio} | {base * 1000:.3f} ms |")
+    if prev_path:
+        compared = f"compared with {prev_path.name} (the previous report)"
+    else:
+        compared = "no earlier report to compare with"
+    lines = [f"# Speed report {stamp}", compared, "",
+             "| workload | omLang | vs previous | vs python | python baseline |",
+             "| --- | --- | --- | --- | --- |"]
+    for name, took, delta, ratio, base in rows:
+        lines.append(f"| {name} | {took} | {delta} | {ratio} | {base * 1000:.3f} ms |")
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
     print(f"\nwritten to {out.relative_to(ROOT)}")
