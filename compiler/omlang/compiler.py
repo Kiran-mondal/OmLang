@@ -5,7 +5,60 @@ from .errors import OmLangError
 
 
 def compile_program(ast):
-    return _Compiler().compile(ast)
+    code = _Compiler().compile(ast)
+    peephole(code)
+    return code
+
+
+JUMP_OPS = ("JUMP", "JUMP_IF_FALSE", "JUMP_IF_TRUE")
+
+
+def peephole(code):
+    """Fold `x = x + <number>` into one INC instruction, in every Code object.
+
+        LOAD x; CONST k; ADD; STORE x   ->   INC (x, k)
+
+    Four instructions and three stack moves become one. Jump targets are
+    remapped to the new positions; a match is skipped when a jump lands
+    inside it, so no branch ever starts in the middle of a folded run.
+    """
+    for child in code.children:
+        peephole(child)
+
+    instrs = code.instrs
+    lines = code.lines
+    n = len(instrs)
+    targets = {arg for op, arg in instrs if op in JUMP_OPS and isinstance(arg, int)}
+
+    out, out_lines = [], []
+    remap = {}
+    i = 0
+    while i < n:
+        if (i + 3 < n
+                and instrs[i][0] == "LOAD"
+                and instrs[i + 1][0] == "CONST"
+                and instrs[i + 2][0] == "ADD"
+                and instrs[i + 3][0] == "STORE"
+                and instrs[i][1] == instrs[i + 3][1]
+                and not any(t in (i + 1, i + 2, i + 3) for t in targets)):
+            for offset in range(4):
+                remap[i + offset] = len(out)
+            out.append(["INC", (instrs[i][1], code.consts[instrs[i + 1][1]])])
+            out_lines.append(lines[i])
+            i += 4
+            continue
+        remap[i] = len(out)
+        out.append(instrs[i])
+        out_lines.append(lines[i])
+        i += 1
+    remap[n] = len(out)
+
+    for entry in out:
+        if entry[0] in JUMP_OPS and isinstance(entry[1], int):
+            entry[1] = remap.get(entry[1], entry[1])
+
+    code.instrs = out
+    code.lines = out_lines
 
 
 class _Compiler:

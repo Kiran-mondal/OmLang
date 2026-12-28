@@ -351,6 +351,15 @@ class VM:
                     right = stack.pop()
                     left = stack.pop()
                     stack.append(left > right)
+                elif op == "INC":
+                    # the folded x = x + <number>: one instruction, no stack
+                    name, amount = arg
+                    env = frame.env
+                    value = env.vars.get(name, _MISSING)
+                    if type(value) is float and type(amount) is float:
+                        env.vars[name] = value + amount
+                    else:
+                        handled = False
                 else:
                     handled = False
 
@@ -484,6 +493,23 @@ class VM:
 
         if op == "NOT":
             stack.append(not truthy(stack.pop()))
+            return False
+
+        if op == "INC":
+            # the folded x = x + <number>, the long way round: LOAD x, ADD, STORE x
+            name, amount = arg
+            value = frame.env.get(name)
+            if value is _MISSING:
+                if name in ALL_BUILTIN_NAMES:
+                    value = _BUILTIN_REFS.get(name)
+                    if value is None:
+                        value = BuiltinRef(name)
+                        _BUILTIN_REFS[name] = value
+                else:
+                    raise OmLangError(f"Undefined variable '{name}'", token, "Runtime")
+            result = self._arithmetic("ADD", value, amount, token)
+            if not frame.env.assign(name, result):
+                frame.env.define(name, result)
             return False
 
         if op in ("ADD", "SUB", "MUL", "DIV", "MOD"):
