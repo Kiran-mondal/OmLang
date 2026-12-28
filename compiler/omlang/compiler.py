@@ -18,6 +18,7 @@ def peephole(code):
 
         LOAD x; CONST k; ADD; STORE x   ->   INC (x, k)
         LOAD x; LOAD y; ADD; STORE x    ->   ADD_TO (x, y)
+        LOAD x; CONST k; LT; JUMP_IF_FALSE t   ->   JUMP_IF_NOT_LT (x, k, t)
 
     Four instructions and three stack moves become one. Jump targets are
     remapped to the new positions; a match is skipped when a jump lands
@@ -62,6 +63,21 @@ def peephole(code):
             out_lines.append(lines[i])
             i += 4
             continue
+        # the loop condition: LOAD x; CONST k; LT; JUMP_IF_FALSE target
+        if (i + 3 < n
+                and instrs[i][0] == "LOAD"
+                and instrs[i + 1][0] == "CONST"
+                and instrs[i + 2][0] == "LT"
+                and instrs[i + 3][0] == "JUMP_IF_FALSE"
+                and isinstance(instrs[i + 3][1], int)
+                and not any(t in (i + 1, i + 2, i + 3) for t in targets)):
+            for offset in range(4):
+                remap[i + offset] = len(out)
+            out.append(["JUMP_IF_NOT_LT",
+                        (instrs[i][1], code.consts[instrs[i + 1][1]], instrs[i + 3][1])])
+            out_lines.append(lines[i])
+            i += 4
+            continue
         remap[i] = len(out)
         out.append(instrs[i])
         out_lines.append(lines[i])
@@ -71,6 +87,9 @@ def peephole(code):
     for entry in out:
         if entry[0] in JUMP_OPS and isinstance(entry[1], int):
             entry[1] = remap.get(entry[1], entry[1])
+        elif entry[0] == "JUMP_IF_NOT_LT":
+            name, limit, target = entry[1]
+            entry[1] = (name, limit, remap.get(target, target))
 
     code.instrs = out
     code.lines = out_lines

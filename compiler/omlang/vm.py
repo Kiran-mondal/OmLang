@@ -370,6 +370,15 @@ class VM:
                         env.vars[name] = left + right
                     else:
                         handled = False
+                elif op == "JUMP_IF_NOT_LT":
+                    # the folded loop condition: x < k, jump away when it fails
+                    name, limit, target = arg
+                    left = frame.env.vars.get(name, _MISSING)
+                    if type(left) is float and type(limit) is float:
+                        if not (left < limit):
+                            frame.ip = target
+                    else:
+                        handled = False
                 else:
                     handled = False
 
@@ -503,6 +512,22 @@ class VM:
 
         if op == "NOT":
             stack.append(not truthy(stack.pop()))
+            return False
+
+        if op == "JUMP_IF_NOT_LT":
+            # the folded `x < k`, the long way round: LOAD x, CONST k, LT, JUMP_IF_FALSE
+            name, limit, target = arg
+            left = frame.env.get(name)
+            if left is _MISSING:
+                if name in ALL_BUILTIN_NAMES:
+                    left = _BUILTIN_REFS.get(name)
+                    if left is None:
+                        left = BuiltinRef(name)
+                        _BUILTIN_REFS[name] = left
+                else:
+                    raise OmLangError(f"Undefined variable '{name}'", token, "Runtime")
+            if not truthy(self._compare("LT", left, limit, token)):
+                frame.ip = target
             return False
 
         if op == "ADD_TO":
