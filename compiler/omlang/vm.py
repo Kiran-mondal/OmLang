@@ -288,7 +288,16 @@ class VM:
                 elif op == "JUMP":
                     frame.ip = arg
                 elif op == "JUMP_IF_FALSE":
-                    if not truthy(stack.pop()):
+                    # the common cases without a call: a bool or a float
+                    value = stack.pop()
+                    if value is True:
+                        pass
+                    elif value is False or value is None:
+                        frame.ip = arg
+                    elif type(value) is float:
+                        if value == 0.0 or value != value:   # zero or NaN
+                            frame.ip = arg
+                    elif not truthy(value):
                         frame.ip = arg
                 elif op == "LT":
                     right = stack.pop()
