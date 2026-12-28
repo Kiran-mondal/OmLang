@@ -19,6 +19,7 @@ MAX_OUTPUT_LINES = 5000
 _MISSING = object()
 _NO_ARG = object()   # a parameter the caller left out (defaults only)
 _CALLED = object()   # sentinel: a frame was pushed, the value arrives later
+_BUILTIN_REFS = {}   # one BuiltinRef per builtin name, not a new one per LOAD
 
 
 class _Aborted(Exception):
@@ -233,115 +234,128 @@ class VM:
         while len(frames) > target_depth:
             frame = frames[-1]
             instrs = frame.code.instrs
-            if frame.ip >= len(instrs):
+            count = len(instrs)
+            if frame.ip >= count:
                 frames.pop()
                 continue
-
-            op, arg = instrs[frame.ip]
-            frame.ip += 1
-
-            # Fast path: the twelve opcodes that carry most loops. Each one
-            # is a dict or list operation, so skipping the dispatch chain in
-            # _step for them is worth more than any other single change.
-            # ADD and SUB are here for the two floats case only — a string,
-            # a matrix or a mixed pair goes to _arithmetic as before. CALL
-            # and RET are here for a plain OmLang function with no defaults
-            # and the right number of arguments; anything else falls back.
             stack = frame.stack
-            handled = True
-            if op == "STEP":
-                # the step counter and the limit check, without the call into
-                # _step; past the limit the slow path raises with the line
-                self.steps += 1
-                if self.steps > MAX_STEPS:
-                    handled = False
-            elif op == "LOAD":
-                value = frame.env.get(arg)
-                if value is not _MISSING:
-                    stack.append(value)
-                else:
-                    # an undefined name needs the slow path, which raises the
-                    # error with its line and column
-                    handled = False
-            elif op == "CONST":
-                stack.append(frame.code.consts[arg])
-            elif op == "STORE":
-                value = stack.pop()
-                if not frame.env.assign(arg, value):
-                    frame.env.define(arg, value)
-            elif op == "JUMP":
-                frame.ip = arg
-            elif op == "JUMP_IF_FALSE":
-                if not truthy(stack.pop()):
-                    frame.ip = arg
-            elif op == "LT":
-                right = stack.pop()
-                left = stack.pop()
-                stack.append(left < right)
-            elif op == "GT":
-                right = stack.pop()
-                left = stack.pop()
-                stack.append(left > right)
-            elif op == "ADD":
-                right = stack.pop()
-                left = stack.pop()
-                if type(left) is float and type(right) is float:
-                    stack.append(left + right)
-                else:
-                    stack.append(left)
-                    stack.append(right)
-                    handled = False
-            elif op == "SUB":
-                right = stack.pop()
-                left = stack.pop()
-                if type(left) is float and type(right) is float:
-                    stack.append(left - right)
-                else:
-                    stack.append(left)
-                    stack.append(right)
-                    handled = False
-            elif op == "CALL":
-                # a call to an OmLang function, bound here instead of in _call
-                if arg:
-                    args = stack[len(stack) - arg:]
-                    del stack[len(stack) - arg:]
-                else:
-                    args = []
-                callee = stack.pop()
-                if (type(callee) is OmFunction and not callee.code.defaults
-                        and len(args) == len(callee.code.params)
-                        and len(frames) <= MAX_CALL_DEPTH):
-                    env = Env(callee.closure)
-                    env.vars = dict(zip(callee.code.params, args))
-                    frames.append(Frame(callee.code, env))
-                else:
-                    # a builtin, a default, a wrong count or too deep: the
-                    # slow path raises the error with its line and column
-                    stack.append(callee)
-                    stack.extend(args)
-                    handled = False
-            elif op == "RET":
-                value = stack.pop() if stack else None
-                frames.pop()
-                if frames:
-                    frames[-1].stack.append(value)
-            else:
-                handled = False
-
-            if not handled:
-                frame.ip -= 1
-                token = frame.code.lines[frame.ip]
+            while frame.ip < count:
+                op, arg = instrs[frame.ip]
                 frame.ip += 1
-                try:
-                    halt = self._step(op, arg, frame, token)
-                except OmLangError as err:
-                    if not self._unwind(err):
-                        raise
-                    continue
-                except _Aborted:
-                    continue
-                if halt:
-                    return
+
+                # Fast path: the twelve opcodes that carry most loops. Each one
+                # is a dict or list operation, so skipping the dispatch chain in
+                # _step for them is worth more than any other single change.
+                # ADD and SUB are here for the two floats case only — a string,
+                # a matrix or a mixed pair goes to _arithmetic as before. CALL
+                # and RET are here for a plain OmLang function with no defaults
+                # and the right number of arguments; anything else falls back.
+                stack = frame.stack
+                handled = True
+                if op == "STEP":
+                    # the step counter and the limit check, without the call into
+                    # _step; past the limit the slow path raises with the line
+                    self.steps += 1
+                    if self.steps > MAX_STEPS:
+                        handled = False
+                elif op == "LOAD":
+                    value = frame.env.get(arg)
+                    if value is not _MISSING:
+                        stack.append(value)
+                    else:
+                        # a builtin is not in any env: one cached reference per name
+                        value = _BUILTIN_REFS.get(arg)
+                        if value is not None:
+                            stack.append(value)
+                        else:
+                            # undefined, or a builtin not seen yet: the slow path
+                            # raises the error with its line and column
+                            handled = False
+                elif op == "CONST":
+                    stack.append(frame.code.consts[arg])
+                elif op == "STORE":
+                    value = stack.pop()
+                    if not frame.env.assign(arg, value):
+                        frame.env.define(arg, value)
+                elif op == "JUMP":
+                    frame.ip = arg
+                elif op == "JUMP_IF_FALSE":
+                    if not truthy(stack.pop()):
+                        frame.ip = arg
+                elif op == "LT":
+                    right = stack.pop()
+                    left = stack.pop()
+                    stack.append(left < right)
+                elif op == "GT":
+                    right = stack.pop()
+                    left = stack.pop()
+                    stack.append(left > right)
+                elif op == "ADD":
+                    right = stack.pop()
+                    left = stack.pop()
+                    if type(left) is float and type(right) is float:
+                        stack.append(left + right)
+                    else:
+                        stack.append(left)
+                        stack.append(right)
+                        handled = False
+                elif op == "SUB":
+                    right = stack.pop()
+                    left = stack.pop()
+                    if type(left) is float and type(right) is float:
+                        stack.append(left - right)
+                    else:
+                        stack.append(left)
+                        stack.append(right)
+                        handled = False
+                elif op == "CALL":
+                    # a call to an OmLang function, bound here instead of in _call
+                    if arg:
+                        args = stack[len(stack) - arg:]
+                        del stack[len(stack) - arg:]
+                    else:
+                        args = []
+                    callee = stack.pop()
+                    if (type(callee) is OmFunction and not callee.code.defaults
+                            and len(args) == len(callee.code.params)
+                            and len(frames) <= MAX_CALL_DEPTH):
+                        env = Env(callee.closure)
+                        env.vars = dict(zip(callee.code.params, args))
+                        frames.append(Frame(callee.code, env))
+                    else:
+                        # a builtin, a default, a wrong count or too deep: the
+                        # slow path raises the error with its line and column
+                        stack.append(callee)
+                        stack.extend(args)
+                        handled = False
+                elif op == "RET":
+                    value = stack.pop() if stack else None
+                    frames.pop()
+                    if frames:
+                        frames[-1].stack.append(value)
+                else:
+                    handled = False
+
+                if not handled:
+                    frame.ip -= 1
+                    token = frame.code.lines[frame.ip]
+                    frame.ip += 1
+                    try:
+                        halt = self._step(op, arg, frame, token)
+                    except OmLangError as err:
+                        if not self._unwind(err):
+                            raise
+                        break
+                    except _Aborted:
+                        break
+                    if halt:
+                        return
+                    if frames[-1] is not frame:
+                        break
+                if frames[-1] is not frame:
+                    break
+            if frames and frames[-1] is frame and frame.ip >= count:
+                frames.pop()
 
     def _unwind(self, err):
         """Give the error to the nearest handler. False when nothing catches it."""
@@ -377,7 +391,10 @@ class VM:
             value = frame.env.get(arg)
             if value is _MISSING:
                 if arg in ALL_BUILTIN_NAMES:
-                    value = BuiltinRef(arg)
+                    value = _BUILTIN_REFS.get(arg)
+                    if value is None:
+                        value = BuiltinRef(arg)
+                        _BUILTIN_REFS[arg] = value
                 else:
                     raise OmLangError(f"Undefined variable '{arg}'", token, "Runtime")
             stack.append(value)
