@@ -240,14 +240,20 @@ class VM:
             op, arg = instrs[frame.ip]
             frame.ip += 1
 
-            # Fast path: the nine opcodes that carry most loops. Each one is
+            # Fast path: the ten opcodes that carry most loops. Each one is
             # a dict or list operation, so skipping the dispatch chain in
             # _step for them is worth more than any other single change.
             # ADD and SUB are here for the two floats case only — a string,
             # a matrix or a mixed pair goes to _arithmetic as before.
             stack = frame.stack
             handled = True
-            if op == "LOAD":
+            if op == "STEP":
+                # the step counter and the limit check, without the call into
+                # _step; past the limit the slow path raises with the line
+                self.steps += 1
+                if self.steps > MAX_STEPS:
+                    handled = False
+            elif op == "LOAD":
                 value = frame.env.get(arg)
                 if value is not _MISSING:
                     stack.append(value)
