@@ -255,11 +255,13 @@ class VM:
                 handled = True
                 if op == "LOAD":
                     # the current frame's env first: a loop variable is almost
-                    # always there, and that saves the call into Env.get
+                    # always there. A name from an enclosing scope walks the
+                    # parent chain here, without the call into Env.get.
                     env = frame.env
                     value = env.vars.get(arg, _MISSING)
-                    if value is _MISSING:
-                        value = env.get(arg)
+                    while value is _MISSING and env.parent is not None:
+                        env = env.parent
+                        value = env.vars.get(arg, _MISSING)
                     if value is not _MISSING:
                         stack.append(value)
                     else:
