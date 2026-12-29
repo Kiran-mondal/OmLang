@@ -213,6 +213,11 @@ Modules:
 | `ratio` | `make add sub mul div value text` — a fraction is a two-item list `[top, bottom]`, kept in lowest terms |
 | `rows` | `parse text column head` — a small CSV reader and writer, one line per row, commas between cells |
 | `trail` | `path reachable` — breadth-first walks on a map of neighbours: a node is a key, its value is the list of the nodes it leads to |
+| `cipher` | `caesar rot13 toBase64 fromBase64` — the old letter ciphers, and base64 for text |
+| `encode` | `url fromUrl hex fromHex` — percent-encoding for a URL, and text as hex bytes |
+| `prime` | `is next factor gcd lcm` — primes and the two common divisors |
+| `vector` | `add sub scale dot cross length normalize` — 2D and 3D vectors as lists |
+| `complex` | `add sub mul abs arg text` — a complex number is `[real, imaginary]` |
 
 Every module name is a word no other language's standard library owns. The older names
 `chitra` and `lekha` are gone, not aliased.

@@ -15,13 +15,15 @@ OmLang is designed for learning: the words are readable, the editor needs no ins
 - A compiler is written in OmLang itself, in `selfhost/`: an interpreter that runs its own source, and a bytecode machine.
 - The `atoms` module also holds 36 molecules and 20 reactions, and can check whether a
   chemical equation balances.
-- Twenty-four modules, each named so no other language's standard library owns the word:
+- Twenty-nine modules, each named so no other language's standard library owns the word:
   `reckon` (numbers, trigonometry), `chance` (random), `words` (text), `batch` (lists),
   `mural` (charts), `wander` (the turtle), `palette` (colour), `atlas` (geometry),
   `glyph` (shapes), `lattice` (matrix maths), `atoms` (the periodic table: 118 elements),
   `quanta` (physics), `tally` (statistics), `heritage` (texts and periods), `wire` (http),
   `json`, `regex`, `date`, `scene` (composing a picture), `bits` (binary and hex),
-  `seal` (a checksum), `ratio` (fractions), `rows` (a CSV reader), `trail` (walks on a graph).
+  `seal` (a checksum), `ratio` (fractions), `rows` (a CSV reader), `trail` (walks on a graph),
+  `cipher` (caesar, rot13, base64), `encode` (url and hex), `prime` (primes and divisors),
+  `vector` (2D and 3D vectors), `complex` (complex numbers).
 - Current version: 0.10.4.
 
 ## Pages

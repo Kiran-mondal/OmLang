@@ -7,6 +7,7 @@ Every module is a plain dict of values, so `math.sqrt` is member access on data
 and nothing in the language had to change to support it.
 """
 
+import base64 as _b64
 import json as _json
 import math as _math
 from datetime import datetime as _datetime, timezone as _timezone
@@ -443,6 +444,152 @@ TRAIL = {
     "reachable": _fn("trail.reachable", _trail_reachable),
 }
 
+# -- cipher --------------------------------------------------------------
+# The old letter ciphers, and base64 for text.
+def _cipher_caesar(text, shift):
+    step = int(shift) % 26
+    out = []
+    for ch in str(text):
+        if "a" <= ch <= "z":
+            out.append(chr((ord(ch) - 97 + step) % 26 + 97))
+        elif "A" <= ch <= "Z":
+            out.append(chr((ord(ch) - 65 + step) % 26 + 65))
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
+CIPHER = {
+    "caesar": _fn("cipher.caesar", _cipher_caesar),
+    "rot13": _fn("cipher.rot13", lambda text: _cipher_caesar(text, 13)),
+    "toBase64": _fn("cipher.toBase64", lambda text: _b64.b64encode(str(text).encode("utf-8")).decode("ascii")),
+    "fromBase64": _fn("cipher.fromBase64", lambda text: _b64.b64decode(str(text)).decode("utf-8", "replace")),
+}
+
+# -- encode --------------------------------------------------------------
+# Percent-encoding for a URL, and text as hex bytes.
+_SAFE_URL = set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_.~")
+
+
+def _encode_url(text):
+    out = []
+    for byte in str(text).encode("utf-8"):
+        ch = chr(byte)
+        out.append(ch if ch in _SAFE_URL else f"%{byte:02X}")
+    return "".join(out)
+
+
+def _encode_from_url(text):
+    raw = bytearray()
+    i = 0
+    while i < len(text):
+        ch = text[i]
+        if ch == "%" and i + 2 < len(text) + 1:
+            try:
+                raw.append(int(text[i + 1:i + 3], 16))
+                i += 3
+                continue
+            except ValueError:
+                pass
+        raw.extend(ch.encode("utf-8"))
+        i += 1
+    return raw.decode("utf-8", "replace")
+
+
+ENCODE = {
+    "url": _fn("encode.url", _encode_url),
+    "fromUrl": _fn("encode.fromUrl", _encode_from_url),
+    "hex": _fn("encode.hex", lambda text: str(text).encode("utf-8").hex()),
+    "fromHex": _fn("encode.fromHex", lambda text: bytes.fromhex(str(text)).decode("utf-8", "replace")),
+}
+
+# -- prime ---------------------------------------------------------------
+def _is_prime(n):
+    if not _is_num(n) or n < 2 or int(n) != n:
+        return False
+    n = int(n)
+    if n % 2 == 0:
+        return n == 2
+    d = 3
+    while d * d <= n:
+        if n % d == 0:
+            return False
+        d += 2
+    return True
+
+
+def _prime_next(n):
+    candidate = int(n) + 1
+    while not _is_prime(candidate):
+        candidate += 1
+    return candidate
+
+
+def _prime_factor(n):
+    n = int(n)
+    factors = []
+    d = 2
+    while d * d <= n:
+        while n % d == 0:
+            factors.append(d)
+            n //= d
+        d += 1 if d == 2 else 2
+    if n > 1:
+        factors.append(n)
+    return factors
+
+
+PRIME = {
+    "is": _fn("prime.is", _is_prime),
+    "next": _fn("prime.next", _prime_next),
+    "factor": _fn("prime.factor", _prime_factor),
+    "gcd": _fn("prime.gcd", lambda a, b: _math.gcd(int(a), int(b))),
+    "lcm": _fn("prime.lcm", lambda a, b: abs(int(a) * int(b)) // _math.gcd(int(a), int(b)) if int(a) and int(b) else 0),
+}
+
+# -- vector --------------------------------------------------------------
+def _vec_op(a, b, sign):
+    return [x + sign * y for x, y in zip(a, b)]
+
+
+def _vec_len(a):
+    return _math.sqrt(sum(x * x for x in a))
+
+
+VECTOR = {
+    "add": _fn("vector.add", lambda a, b: _vec_op(a, b, 1)),
+    "sub": _fn("vector.sub", lambda a, b: _vec_op(a, b, -1)),
+    "scale": _fn("vector.scale", lambda a, k: [x * k for x in a]),
+    "dot": _fn("vector.dot", lambda a, b: sum(x * y for x, y in zip(a, b))),
+    "cross": _fn("vector.cross", lambda a, b: [a[1] * b[2] - a[2] * b[1],
+                                                a[2] * b[0] - a[0] * b[2],
+                                                a[0] * b[1] - a[1] * b[0]]),
+    "length": _fn("vector.length", _vec_len),
+    "normalize": _fn("vector.normalize", lambda a: [x / _vec_len(a) for x in a] if _vec_len(a) else [0.0 for _ in a]),
+}
+
+# -- complex -------------------------------------------------------------
+# A complex number is a two-item list, [real, imaginary].
+def _complex_text(a):
+    def fmt(x):
+        return str(int(x)) if isinstance(x, float) and x.is_integer() else str(x)
+    re, im = a[0], a[1]
+    if im == 0:
+        return fmt(re)
+    if re == 0:
+        return ("-" if im < 0 else "") + fmt(abs(im)) + "i"
+    return fmt(re) + ("+" if im >= 0 else "-") + fmt(abs(im)) + "i"
+
+
+COMPLEX = {
+    "add": _fn("complex.add", lambda a, b: [a[0] + b[0], a[1] + b[1]]),
+    "sub": _fn("complex.sub", lambda a, b: [a[0] - b[0], a[1] - b[1]]),
+    "mul": _fn("complex.mul", lambda a, b: [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]]),
+    "abs": _fn("complex.abs", lambda a: _math.hypot(a[0], a[1])),
+    "arg": _fn("complex.arg", lambda a: _math.atan2(a[1], a[0])),
+    "text": _fn("complex.text", _complex_text),
+}
+
 MODULES = _Modules({
     # Names of OmLang's own. Python's standard library already owns "math",
     # "random", "string" and "list", so none of them are borrowed here.
@@ -464,4 +611,9 @@ MODULES = _Modules({
     "ratio": RATIO,
     "rows": ROWS,
     "trail": TRAIL,
+    "cipher": CIPHER,
+    "encode": ENCODE,
+    "prime": PRIME,
+    "vector": VECTOR,
+    "complex": COMPLEX,
 })

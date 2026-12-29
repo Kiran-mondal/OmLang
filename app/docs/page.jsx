@@ -73,6 +73,11 @@ const MODULES = [
   ['ratio', 'fractions — make, add, sub, mul, div, value, text'],
   ['rows', 'a small CSV reader and writer — parse, text, column, head'],
   ['trail', 'walks on a map of neighbours — path, reachable'],
+  ['cipher', 'caesar, rot13, and base64 for text'],
+  ['encode', 'url and hex encoding — to text, back'],
+  ['prime', 'primes and divisors — is, next, factor, gcd, lcm'],
+  ['vector', '2D and 3D vectors — add, dot, cross, length'],
+  ['complex', 'complex numbers — add, mul, abs, arg, text'],
 ];
 
 const EXAMPLES = [
@@ -159,7 +164,7 @@ export default function Docs() {
 
       <h2 className="mt-10 text-xl font-bold text-[#e6edf3]">Modules</h2>
       <p className="mt-3 text-[#8b949e]">
-        Twenty-four modules come with the language, so a program needs no package to draw a
+        Twenty-nine modules come with the language, so a program needs no package to draw a
         chart, work with matrices, read the periodic table or parse json. A module is loaded
         the first time a program asks for it, and never before.
       </p>

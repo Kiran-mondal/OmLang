@@ -2939,6 +2939,125 @@ var TRAIL = {
     return seen;
   })
 };
+var caesar = (text, shift) => {
+  const step = (Math.trunc(shift) % 26 + 26) % 26;
+  let out = "";
+  for (const ch of String(text)) {
+    const code = ch.charCodeAt(0);
+    if (code >= 97 && code <= 122) out += String.fromCharCode((code - 97 + step) % 26 + 97);
+    else if (code >= 65 && code <= 90) out += String.fromCharCode((code - 65 + step) % 26 + 65);
+    else out += ch;
+  }
+  return out;
+};
+var CIPHER = {
+  caesar: fn10("cipher.caesar", caesar),
+  rot13: fn10("cipher.rot13", (text) => caesar(text, 13)),
+  toBase64: fn10("cipher.toBase64", (text) => {
+    let bin = "";
+    for (const b of new TextEncoder().encode(String(text))) bin += String.fromCharCode(b);
+    return btoa(bin);
+  }),
+  fromBase64: fn10("cipher.fromBase64", (text) => {
+    const bin = atob(String(text));
+    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+  })
+};
+var SAFE_URL = /[A-Za-z0-9_.~-]/;
+var ENCODE = {
+  url: fn10("encode.url", (text) => {
+    let out = "";
+    for (const b of new TextEncoder().encode(String(text))) {
+      const ch = String.fromCharCode(b);
+      out += SAFE_URL.test(ch) ? ch : "%" + b.toString(16).toUpperCase().padStart(2, "0");
+    }
+    return out;
+  }),
+  fromUrl: fn10("encode.fromUrl", (text) => {
+    const s = String(text);
+    const bytes = [];
+    for (let i = 0; i < s.length; i++) {
+      if (s[i] === "%" && i + 2 < s.length && /^[0-9a-fA-F]{2}$/.test(s.slice(i + 1, i + 3))) {
+        bytes.push(parseInt(s.slice(i + 1, i + 3), 16));
+        i += 2;
+      } else {
+        for (const b of new TextEncoder().encode(s[i])) bytes.push(b);
+      }
+    }
+    return new TextDecoder().decode(Uint8Array.from(bytes));
+  }),
+  hex: fn10("encode.hex", (text) => {
+    let out = "";
+    for (const b of new TextEncoder().encode(String(text))) out += b.toString(16).padStart(2, "0");
+    return out;
+  }),
+  fromHex: fn10("encode.fromHex", (text) => {
+    const s = String(text);
+    const bytes = [];
+    for (let i = 0; i + 1 < s.length; i += 2) bytes.push(parseInt(s.slice(i, i + 2), 16));
+    return new TextDecoder().decode(Uint8Array.from(bytes));
+  })
+};
+var isPrime2 = (n) => {
+  if (typeof n !== "number" || n < 2 || !Number.isInteger(n)) return false;
+  if (n % 2 === 0) return n === 2;
+  for (let d = 3; d * d <= n; d += 2) if (n % d === 0) return false;
+  return true;
+};
+var primeNext = (n) => {
+  let c = Math.trunc(n) + 1;
+  while (!isPrime2(c)) c += 1;
+  return c;
+};
+var primeFactor = (n) => {
+  let m = Math.trunc(n);
+  const out = [];
+  for (let d = 2; d * d <= m; d += d === 2 ? 1 : 2) {
+    while (m % d === 0) {
+      out.push(d);
+      m /= d;
+    }
+  }
+  if (m > 1) out.push(m);
+  return out;
+};
+var PRIME = {
+  is: fn10("prime.is", isPrime2),
+  next: fn10("prime.next", primeNext),
+  factor: fn10("prime.factor", primeFactor),
+  gcd: fn10("prime.gcd", (a, b) => gcd2(a, b)),
+  lcm: fn10("prime.lcm", (a, b) => Math.trunc(a) && Math.trunc(b) ? Math.abs(Math.trunc(a) * Math.trunc(b)) / gcd2(a, b) : 0)
+};
+var vecOp = (a, b, sign) => a.map((x, i) => x + sign * b[i]);
+var vecLen = (a) => Math.sqrt(a.reduce((s, x) => s + x * x, 0));
+var VECTOR = {
+  add: fn10("vector.add", (a, b) => vecOp(a, b, 1)),
+  sub: fn10("vector.sub", (a, b) => vecOp(a, b, -1)),
+  scale: fn10("vector.scale", (a, k) => a.map((x) => x * k)),
+  dot: fn10("vector.dot", (a, b) => a.reduce((s, x, i) => s + x * b[i], 0)),
+  cross: fn10("vector.cross", (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]),
+  length: fn10("vector.length", vecLen),
+  normalize: fn10("vector.normalize", (a) => {
+    const l = vecLen(a);
+    return l ? a.map((x) => x / l) : a.map(() => 0);
+  })
+};
+var complexText = (a) => {
+  const fmt = (x) => Number.isInteger(x) ? String(x) : String(x);
+  const [re, im] = a;
+  if (im === 0) return fmt(re);
+  if (re === 0) return (im < 0 ? "-" : "") + fmt(Math.abs(im)) + "i";
+  return fmt(re) + (im >= 0 ? "+" : "-") + fmt(Math.abs(im)) + "i";
+};
+var COMPLEX = {
+  add: fn10("complex.add", (a, b) => [a[0] + b[0], a[1] + b[1]]),
+  sub: fn10("complex.sub", (a, b) => [a[0] - b[0], a[1] - b[1]]),
+  mul: fn10("complex.mul", (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]]),
+  abs: fn10("complex.abs", (a) => Math.hypot(a[0], a[1])),
+  arg: fn10("complex.arg", (a) => Math.atan2(a[1], a[0])),
+  text: fn10("complex.text", complexText)
+};
 var MODULES = {
   // OmLang's own names, none of them borrowed from another language.
   reckon: MATH,
@@ -2956,7 +3075,12 @@ var MODULES = {
   seal: SEAL,
   ratio: RATIO,
   rows: ROWS,
-  trail: TRAIL
+  trail: TRAIL,
+  cipher: CIPHER,
+  encode: ENCODE,
+  prime: PRIME,
+  vector: VECTOR,
+  complex: COMPLEX
 };
 for (const [name, build] of Object.entries(LAZY)) {
   let made = null;
