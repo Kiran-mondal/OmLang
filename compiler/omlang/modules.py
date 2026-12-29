@@ -306,6 +306,143 @@ DATE = {
     "weekday": _fn("date.weekday", lambda ms: _date_parts(ms)["weekday"]),
 }
 
+# -- bits ----------------------------------------------------------------
+# Whole numbers in binary and hex, and the bit moves. Nothing here needs a
+# library: format() and int(text, base) already do the work.
+def _bits_binary(n):
+    return format(int(n), "b") if _is_num(n) else "0"
+
+
+def _bits_hex(n):
+    return format(int(n), "x") if _is_num(n) else "0"
+
+
+def _bits_popcount(n):
+    return bin(abs(int(n))).count("1") if _is_num(n) else 0
+
+
+BITS = {
+    "binary": _fn("bits.binary", _bits_binary),
+    "fromBinary": _fn("bits.fromBinary", lambda text: int(str(text), 2) if isinstance(text, str) else 0),
+    "hex": _fn("bits.hex", _bits_hex),
+    "fromHex": _fn("bits.fromHex", lambda text: int(str(text), 16) if isinstance(text, str) else 0),
+    "popcount": _fn("bits.popcount", _bits_popcount),
+    "shiftLeft": _fn("bits.shiftLeft", lambda n, k: int(n) * 2 ** int(k) if _is_num(n) else 0),
+    "shiftRight": _fn("bits.shiftRight", lambda n, k: _math.floor(int(n) / 2 ** int(k)) if _is_num(n) else 0),
+}
+
+# -- seal ----------------------------------------------------------------
+# A checksum for a piece of text: FNV-1a over the UTF-8 bytes, the same 32-bit
+# answer on both engines.
+def _seal_bytes(text):
+    return str(text).encode("utf-8")
+
+
+def _seal_fnv1a(text):
+    h = 2166136261
+    for byte in _seal_bytes(text):
+        h ^= byte
+        h = (h * 16777619) & 0xFFFFFFFF
+    return h
+
+
+SEAL = {
+    "fnv1a": _fn("seal.fnv1a", _seal_fnv1a),
+    "hex": _fn("seal.hex", lambda text: format(_seal_fnv1a(text), "08x")),
+    "sum": _fn("seal.sum", lambda text: sum(_seal_bytes(text))),
+}
+
+# -- ratio ---------------------------------------------------------------
+# A fraction is a two-item list, [top, bottom], kept in lowest terms.
+def _ratio_make(top, bottom):
+    a, b = int(top), int(bottom)
+    if b == 0:
+        return [a, 0]
+    if b < 0:
+        a, b = -a, -b
+    g = _math.gcd(abs(a), b) or 1
+    return [a // g, b // g]
+
+
+def _ratio_pair(value):
+    return value[0], value[1] if len(value) > 1 else 1
+
+
+RATIO = {
+    "make": _fn("ratio.make", _ratio_make),
+    "add": _fn("ratio.add", lambda a, b: _ratio_make(a[0] * b[1] + b[0] * a[1], a[1] * b[1])),
+    "sub": _fn("ratio.sub", lambda a, b: _ratio_make(a[0] * b[1] - b[0] * a[1], a[1] * b[1])),
+    "mul": _fn("ratio.mul", lambda a, b: _ratio_make(a[0] * b[0], a[1] * b[1])),
+    "div": _fn("ratio.div", lambda a, b: _ratio_make(a[0] * b[1], a[1] * b[0])),
+    "value": _fn("ratio.value", lambda a: a[0] / a[1] if a[1] else float("nan")),
+    "text": _fn("ratio.text", lambda a: str(a[0]) if a[1] == 1 else f"{a[0]}/{a[1]}"),
+}
+
+# -- rows ----------------------------------------------------------------
+# A small CSV reader and writer: one line per row, commas between cells.
+def _rows_parse(text):
+    if not isinstance(text, str):
+        return []
+    rows = []
+    for line in text.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
+        if line == "":
+            continue
+        rows.append(line.split(","))
+    return rows
+
+
+ROWS = {
+    "parse": _fn("rows.parse", _rows_parse),
+    "text": _fn("rows.text", lambda rows: "\n".join(",".join(str(cell) for cell in row) for row in rows)),
+    "column": _fn("rows.column", lambda rows, index: [row[int(index)] for row in rows
+                                                      if len(row) > int(index)]),
+    "head": _fn("rows.head", lambda rows, count: rows[:int(count)]),
+}
+
+# -- trail ---------------------------------------------------------------
+# Walks on a map of neighbours: a node is a key, its value is the list of the
+# nodes it leads to. Breadth first, so the path found is the shortest one.
+def _trail_neighbours(edges, node):
+    if isinstance(edges, dict):
+        found = edges.get(node)
+        if found is None:
+            found = edges.get(str(node))
+        return list(found) if isinstance(found, list) else []
+    return []
+
+
+def _trail_path(edges, start, end):
+    seen = [start]
+    queue = [[start]]
+    while queue:
+        path = queue.pop(0)
+        node = path[-1]
+        if node == end:
+            return path
+        for nxt in _trail_neighbours(edges, node):
+            if nxt not in seen:
+                seen.append(nxt)
+                queue.append(path + [nxt])
+    return []
+
+
+def _trail_reachable(edges, start):
+    seen = [start]
+    queue = [start]
+    while queue:
+        node = queue.pop(0)
+        for nxt in _trail_neighbours(edges, node):
+            if nxt not in seen:
+                seen.append(nxt)
+                queue.append(nxt)
+    return seen
+
+
+TRAIL = {
+    "path": _fn("trail.path", _trail_path),
+    "reachable": _fn("trail.reachable", _trail_reachable),
+}
+
 MODULES = _Modules({
     # Names of OmLang's own. Python's standard library already owns "math",
     # "random", "string" and "list", so none of them are borrowed here.
@@ -322,4 +459,9 @@ MODULES = _Modules({
     "json": JSON,
     "regex": REGEX,
     "date": DATE,
+    "bits": BITS,
+    "seal": SEAL,
+    "ratio": RATIO,
+    "rows": ROWS,
+    "trail": TRAIL,
 })

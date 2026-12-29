@@ -68,6 +68,11 @@ const MODULES = [
   ['regex', 'test, find, replace and split with a pattern'],
   ['date', 'today, parts, make, text, add, between, weekday — all UTC'],
   ['scene', 'composing a picture — background, frame, divider, title, caption, legend'],
+  ['bits', 'binary and hex — to text, back, and the bit moves'],
+  ['seal', 'a checksum for a piece of text — fnv1a, hex, sum'],
+  ['ratio', 'fractions — make, add, sub, mul, div, value, text'],
+  ['rows', 'a small CSV reader and writer — parse, text, column, head'],
+  ['trail', 'walks on a map of neighbours — path, reachable'],
 ];
 
 const EXAMPLES = [
@@ -154,7 +159,7 @@ export default function Docs() {
 
       <h2 className="mt-10 text-xl font-bold text-[#e6edf3]">Modules</h2>
       <p className="mt-3 text-[#8b949e]">
-        Nineteen modules come with the language, so a program needs no package to draw a
+        Twenty-four modules come with the language, so a program needs no package to draw a
         chart, work with matrices, read the periodic table or parse json. A module is loaded
         the first time a program asks for it, and never before.
       </p>

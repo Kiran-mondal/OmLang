@@ -2,13 +2,8 @@ var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
-var __esm = (fn11, res, err) => function __init() {
-  if (err) throw err[0];
-  try {
-    return fn11 && (res = (0, fn11[__getOwnPropNames(fn11)[0]])(fn11 = 0)), res;
-  } catch (e) {
-    throw err = [e], e;
-  }
+var __esm = (fn11, res) => function __init() {
+  return fn11 && (res = (0, fn11[__getOwnPropNames(fn11)[0]])(fn11 = 0)), res;
 };
 var __export = (target, all) => {
   for (var name in all)
@@ -75,7 +70,7 @@ var init_Values = __esm({
         this.items = unique;
       }
     };
-    BUILTIN = /* @__PURE__ */ Symbol("builtin");
+    BUILTIN = Symbol("builtin");
     isMatrix = (value) => Array.isArray(value) && value[MATRIX_MARK] === true;
   }
 });
@@ -2835,6 +2830,115 @@ var DATE = {
   between: fn10("date.between", (a, b) => (b - a) / DAY_MS),
   weekday: fn10("date.weekday", (ms) => dateParts(ms).weekday)
 };
+var BITS = {
+  binary: fn10("bits.binary", (n) => isNum2(n) ? Math.trunc(n).toString(2) : "0"),
+  fromBinary: fn10("bits.fromBinary", (text) => typeof text === "string" ? parseInt(text, 2) : 0),
+  hex: fn10("bits.hex", (n) => isNum2(n) ? Math.trunc(n).toString(16) : "0"),
+  fromHex: fn10("bits.fromHex", (text) => typeof text === "string" ? parseInt(text, 16) : 0),
+  popcount: fn10("bits.popcount", (n) => isNum2(n) ? Math.abs(Math.trunc(n)).toString(2).split("1").length - 1 : 0),
+  shiftLeft: fn10("bits.shiftLeft", (n, k) => isNum2(n) ? Math.trunc(n) * 2 ** Math.trunc(k) : 0),
+  shiftRight: fn10("bits.shiftRight", (n, k) => isNum2(n) ? Math.floor(Math.trunc(n) / 2 ** Math.trunc(k)) : 0)
+};
+var sealBytes = (text) => new TextEncoder().encode(String(text));
+var sealFnv1a = (text) => {
+  let h = 2166136261 >>> 0;
+  for (const byte of sealBytes(text)) {
+    h ^= byte;
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h;
+};
+var SEAL = {
+  fnv1a: fn10("seal.fnv1a", sealFnv1a),
+  hex: fn10("seal.hex", (text) => sealFnv1a(text).toString(16).padStart(8, "0")),
+  sum: fn10("seal.sum", (text) => {
+    let s = 0;
+    for (const b of sealBytes(text)) s += b;
+    return s;
+  })
+};
+var gcd2 = (a, b) => {
+  a = Math.abs(a);
+  b = Math.abs(b);
+  while (b) {
+    [a, b] = [b, a % b];
+  }
+  return a || 1;
+};
+var ratioMake = (top, bottom) => {
+  let a = Math.trunc(top), b = Math.trunc(bottom);
+  if (b === 0) return [a, 0];
+  if (b < 0) {
+    a = -a;
+    b = -b;
+  }
+  const g = gcd2(a, b);
+  return [a / g, b / g];
+};
+var RATIO = {
+  make: fn10("ratio.make", ratioMake),
+  add: fn10("ratio.add", (a, b) => ratioMake(a[0] * b[1] + b[0] * a[1], a[1] * b[1])),
+  sub: fn10("ratio.sub", (a, b) => ratioMake(a[0] * b[1] - b[0] * a[1], a[1] * b[1])),
+  mul: fn10("ratio.mul", (a, b) => ratioMake(a[0] * b[0], a[1] * b[1])),
+  div: fn10("ratio.div", (a, b) => ratioMake(a[0] * b[1], a[1] * b[0])),
+  value: fn10("ratio.value", (a) => a[1] ? a[0] / a[1] : NaN),
+  text: fn10("ratio.text", (a) => a[1] === 1 ? String(a[0]) : `${a[0]}/${a[1]}`)
+};
+var ROWS = {
+  parse: fn10("rows.parse", (text) => {
+    if (typeof text !== "string") return [];
+    const rows = [];
+    for (const line3 of text.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n")) {
+      if (line3 === "") continue;
+      rows.push(line3.split(","));
+    }
+    return rows;
+  }),
+  text: fn10("rows.text", (rows) => rows.map((row) => row.map((cell) => String(cell)).join(",")).join("\n")),
+  column: fn10("rows.column", (rows, index) => {
+    const i = Math.trunc(index);
+    return rows.filter((row) => row.length > i).map((row) => row[i]);
+  }),
+  head: fn10("rows.head", (rows, count) => rows.slice(0, Math.trunc(count)))
+};
+var trailNeighbours = (edges, node) => {
+  if (!edges || typeof edges !== "object") return [];
+  let found = edges[node];
+  if (found === void 0) found = edges[String(node)];
+  return Array.isArray(found) ? found : [];
+};
+var TRAIL = {
+  path: fn10("trail.path", (edges, start, end) => {
+    const seen = [start];
+    const queue = [[start]];
+    while (queue.length) {
+      const path = queue.shift();
+      const node = path[path.length - 1];
+      if (node === end) return path;
+      for (const nxt of trailNeighbours(edges, node)) {
+        if (!seen.includes(nxt)) {
+          seen.push(nxt);
+          queue.push([...path, nxt]);
+        }
+      }
+    }
+    return [];
+  }),
+  reachable: fn10("trail.reachable", (edges, start) => {
+    const seen = [start];
+    const queue = [start];
+    while (queue.length) {
+      const node = queue.shift();
+      for (const nxt of trailNeighbours(edges, node)) {
+        if (!seen.includes(nxt)) {
+          seen.push(nxt);
+          queue.push(nxt);
+        }
+      }
+    }
+    return seen;
+  })
+};
 var MODULES = {
   // OmLang's own names, none of them borrowed from another language.
   reckon: MATH,
@@ -2847,7 +2951,12 @@ var MODULES = {
   atlas: ATLAS,
   json: JSON_MODULE,
   regex: REGEX,
-  date: DATE
+  date: DATE,
+  bits: BITS,
+  seal: SEAL,
+  ratio: RATIO,
+  rows: ROWS,
+  trail: TRAIL
 };
 for (const [name, build] of Object.entries(LAZY)) {
   let made = null;

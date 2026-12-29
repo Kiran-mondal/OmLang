@@ -208,6 +208,11 @@ Modules:
 | `lattice` | matrices: `multiply bias scale mapCells` — the product, a bias row, a scale, a function per cell |
 | `glyph` | shapes: `polygon star arc wedge ring arrow grid`, built from line and circle |
 | `scene` | composing a picture: `background frame divider title caption legend`, built from line, circle and text |
+| `bits` | `binary fromBinary hex fromHex popcount shiftLeft shiftRight` — whole numbers in binary and hex |
+| `seal` | `fnv1a hex sum` — a checksum for a piece of text, FNV-1a over its UTF-8 bytes |
+| `ratio` | `make add sub mul div value text` — a fraction is a two-item list `[top, bottom]`, kept in lowest terms |
+| `rows` | `parse text column head` — a small CSV reader and writer, one line per row, commas between cells |
+| `trail` | `path reachable` — breadth-first walks on a map of neighbours: a node is a key, its value is the list of the nodes it leads to |
 
 Every module name is a word no other language's standard library owns. The older names
 `chitra` and `lekha` are gone, not aliased.
