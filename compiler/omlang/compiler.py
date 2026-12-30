@@ -30,7 +30,11 @@ def peephole(code):
     instrs = code.instrs
     lines = code.lines
     n = len(instrs)
-    targets = {arg for op, arg in instrs if op in JUMP_OPS and isinstance(arg, int)}
+    # PUSH_HANDLER's argument is a jump target too: a `guard` block's handler.
+    # Leaving it out meant a fold before a guard moved the handler and the
+    # handler landed in the middle of its own code (oops e was undefined).
+    targets = {arg for op, arg in instrs
+               if (op in JUMP_OPS or op == "PUSH_HANDLER") and isinstance(arg, int)}
 
     out, out_lines = [], []
     remap = {}
@@ -85,7 +89,7 @@ def peephole(code):
     remap[n] = len(out)
 
     for entry in out:
-        if entry[0] in JUMP_OPS and isinstance(entry[1], int):
+        if (entry[0] in JUMP_OPS or entry[0] == "PUSH_HANDLER") and isinstance(entry[1], int):
             entry[1] = remap.get(entry[1], entry[1])
         elif entry[0] == "JUMP_IF_NOT_LT":
             name, limit, target = entry[1]

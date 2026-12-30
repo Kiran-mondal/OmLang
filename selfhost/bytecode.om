@@ -9,13 +9,13 @@
 // copied in so the file stands alone.
 
 bring "reckon"
-bring "chance"
+bring "tally"
 bring "words"
 bring "batch"
 bring "mural"
-bring "wander"
-bring "palette"
-bring "atlas"
+bring "mural"
+bring "mural"
+bring "reckon"
 bring "heritage"
 bring "tally"
 bring "quanta"
@@ -283,27 +283,27 @@ craft applyBuiltin name, args {
     give nothing
   }
   when name == "go" {
-    wander.go(args[0], args[1])
+    mural.wander.go(args[0], args[1])
     give nothing
   }
   when name == "line_to" {
-    wander.line_to(args[0], args[1])
+    mural.wander.line_to(args[0], args[1])
     give nothing
   }
   when name == "forward" {
-    wander.forward(args[0])
+    mural.wander.forward(args[0])
     give nothing
   }
   when name == "turn" {
-    wander.turn(args[0])
+    mural.wander.turn(args[0])
     give nothing
   }
   when name == "pen_up" {
-    wander.pen_up()
+    mural.wander.pen_up()
     give nothing
   }
   when name == "pen_down" {
-    wander.pen_down()
+    mural.wander.pen_down()
     give nothing
   }
   when name == "bySymbol" {
@@ -365,22 +365,22 @@ craft applyBuiltin name, args {
     give nothing
   }
   when name == "mix" {
-    give palette.mix(args[0], args[1], args[2])
+    give mural.palette.mix(args[0], args[1], args[2])
   }
   when name == "lighten" {
-    give palette.lighten(args[0], args[1])
+    give mural.palette.lighten(args[0], args[1])
   }
   when name == "darken" {
-    give palette.darken(args[0], args[1])
+    give mural.palette.darken(args[0], args[1])
   }
   when name == "distance" {
-    give atlas.distance(args[0], args[1], args[2], args[3])
+    give reckon.atlas.distance(args[0], args[1], args[2], args[3])
   }
   when name == "angle" {
-    give atlas.angle(args[0], args[1], args[2], args[3])
+    give reckon.atlas.angle(args[0], args[1], args[2], args[3])
   }
   when name == "point_on" {
-    give atlas.point_on(args[0], args[1], args[2], args[3])
+    give reckon.atlas.point_on(args[0], args[1], args[2], args[3])
   }
   fling "unknown function '" + name + "'"
 }
@@ -576,7 +576,7 @@ craft compile statements, code {
       // the addresses of its functions are addresses in this program. Running
       // it in a separate list would leave every call pointing at the wrong
       // place.
-      when node.path != "reckon" both node.path != "chance" both node.path != "words" both node.path != "batch" both node.path != "mural" both node.path != "wander" both node.path != "palette" both node.path != "atlas" both node.path != "atoms" both node.path != "quanta" both node.path != "tally" both node.path != "heritage" both node.path != "wire" {
+      when node.path != "reckon" both node.path != "words" both node.path != "batch" both node.path != "mural" both node.path != "tally" both node.path != "json" both node.path != "atoms" both node.path != "quanta" both node.path != "heritage" both node.path != "date" both node.path != "wire" {
         text = read(node.path + ".om")
         moduleStatements = parseStatements(tokenize(text), [0], no)
         code = compile(moduleStatements, code)

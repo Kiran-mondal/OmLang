@@ -3396,6 +3396,7 @@ var Interpreter = class {
         } catch (error) {
           if (error instanceof ReturnSignal) throw error;
           if (!(error instanceof OmlangError)) throw error;
+          if (error.kind === "Limit") this.steps = 0;
           if (node.errorName) env.define(node.errorName, error.raw ?? error.message);
           this.execBlock(node.handler, env);
         }

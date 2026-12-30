@@ -249,8 +249,13 @@ craft evaluateExpr node, vars {
       give namespaceValue(target, node.field)
     }
     // a builtin module is a marker, so the value comes from the builtins:
-    // reckon.pi is a number, and the call path handles reckon.sqrt itself
+    // reckon.pi is a number, and the call path handles reckon.sqrt itself.
+    // A small module inside a big one (mural.wander, words.regex) is another
+    // marker, so the call that follows reaches its function.
     when type(target) == "record" both target.builtin == yes {
+      when node.field == "wander" either node.field == "glyph" either node.field == "palette" either node.field == "scene" either node.field == "atlas" either node.field == "lattice" either node.field == "prime" either node.field == "ratio" either node.field == "complex" either node.field == "vector" either node.field == "bits" either node.field == "unit" either node.field == "logic" either node.field == "regex" either node.field == "encode" either node.field == "cipher" either node.field == "seal" either node.field == "rows" either node.field == "trail" either node.field == "chance" {
+        give record { builtin: yes }
+      }
       give applyBuiltin(node.field, [])
     }
     give target[node.field]

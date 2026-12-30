@@ -1,16 +1,15 @@
 // Turtle and charts, drawn by the interpreter written in OmLang.
-bring "wander"
 bring "mural"
 
 size(320, 240)
 clear("#0d1117")
 
 color("#ffc46b")
-wander.go(160, 120)
+mural.wander.go(160, 120)
 i = 1
 loop i <= 6 {
-  wander.forward(60)
-  wander.turn(60)
+  mural.wander.forward(60)
+  mural.wander.turn(60)
   i = i + 1
 }
 

@@ -403,8 +403,11 @@ class VM:
                     except OmLangError as err:
                         if not self._unwind(err):
                             raise
-                        # the handler's target is in frame.ip now; take it back
+                        # the handler's target is in frame.ip now; take it back.
+                        # _unwind may have reset the step budget (a caught
+                        # limit error) — the local copy has to see that.
                         ip = frame.ip
+                        steps = self.steps
                         break
                     except _Aborted:
                         break
@@ -432,6 +435,11 @@ class VM:
             frame.ip = target_ip
             del frame.stack[stack_len:]
             frame.stack.append(err.raw)
+            if err.kind == "Limit":
+                # the step budget was spent to raise this; a handler that
+                # catches it gets a fresh one, or the next STEP would raise
+                # again at once and the guard could never recover
+                self.steps = 0
             return True
         return False
 
