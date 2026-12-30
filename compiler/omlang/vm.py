@@ -354,11 +354,15 @@ class VM:
                     left = stack.pop()
                     stack.append(left > right)
                 elif op == "INC":
-                    # the folded x = x + <number>: one instruction, no stack
+                    # the folded x = x + <number>: one instruction, no stack.
+                    # A string on both sides is text building (text = text + "x")
+                    # and is just as common as a number.
                     name, amount = arg
                     env = frame.env
                     value = env.vars.get(name, _MISSING)
                     if type(value) is float and type(amount) is float:
+                        env.vars[name] = value + amount
+                    elif type(value) is str and type(amount) is str:
                         env.vars[name] = value + amount
                     else:
                         handled = False
@@ -369,6 +373,8 @@ class VM:
                     left = env.vars.get(name, _MISSING)
                     right = env.vars.get(other, _MISSING)
                     if type(left) is float and type(right) is float:
+                        env.vars[name] = left + right
+                    elif type(left) is str and type(right) is str:
                         env.vars[name] = left + right
                     else:
                         handled = False
