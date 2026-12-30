@@ -138,9 +138,12 @@ func name a, b { return expr }  // parens optional; also func name(a, b)
 return expr
 throw expr
 try { } except e { }            // e is the message without the line and column
-bring "module"                  // math random string list charts turtle
+bring "module"                  // reckon words batch tally mural json atoms quanta heritage date wire
 from "module" import name
 ```
+
+A `bring` inside a block belongs to that block: it is gone when the block
+ends. A module brought outside stays for the rest of the program.
 
 A `return` outside a function, a `break` outside a loop, or an `except` without
 a `try` is a syntax error.
@@ -184,6 +187,14 @@ Global functions:
 number
 max min pow random now copy fixed size clear color rect circle line text
 transpose identity determinant`
+
+`sort(list)` sorts the list itself; `sort(list, f)` asks `f(a, b)` which of two
+comes first — a negative number (or `yes`) means `a` first:
+
+```omlang
+people = [["asha", 90], ["ravi", 75]]
+sorted = sort(people, craft (a, b) { give a[1] - b[1] })
+```
 
 Modules are work areas. A big module holds the small ones inside it, so one
 `bring` is enough:

@@ -3237,6 +3237,7 @@ var Interpreter = class {
     this.stdin = Array.isArray(options.stdin) ? options.stdin : [];
     this.stdinAt = 0;
     this.fnStack = [];
+    this.moduleScopes = [];
   }
   loadModule(path) {
     const name = moduleName(path);
@@ -3259,9 +3260,19 @@ var Interpreter = class {
     }
   }
   execBlock(body, env) {
-    for (const statement of body) {
-      this.tick(statement.token);
-      this.execStatement(statement, env);
+    this.moduleScopes.push(/* @__PURE__ */ new Set());
+    try {
+      for (const statement of body) {
+        this.tick(statement.token);
+        this.execStatement(statement, env);
+      }
+    } finally {
+      const brought = this.moduleScopes.pop();
+      const outer = /* @__PURE__ */ new Set();
+      for (const scope of this.moduleScopes) for (const name of scope) outer.add(name);
+      for (const name of brought) {
+        if (!outer.has(name)) env.values.delete(name);
+      }
     }
   }
   execStatement(node, env) {
@@ -3440,6 +3451,7 @@ var Interpreter = class {
       }
       case "Use": {
         env.define(moduleName(node.path), this.loadModule(node.path));
+        if (this.moduleScopes.length) this.moduleScopes[this.moduleScopes.length - 1].add(moduleName(node.path));
         return;
       }
       case "FromImport": {
@@ -3629,6 +3641,21 @@ var Interpreter = class {
     }
   }
   callbackBuiltin(name, args, token) {
+    if (name === "sort") {
+      if (!Array.isArray(args[0])) {
+        throw new OmlangError("sort() needs a list", token, "Runtime");
+      }
+      const items = args[0].slice();
+      if (args.length < 2) return items.sort((a, b) => a < b ? -1 : a > b ? 1 : 0);
+      const compare2 = (a, b) => {
+        if (a === b) return 0;
+        const answer = this.callFunction(args[1], [a, b], token);
+        if (typeof answer === "boolean") return answer ? -1 : 1;
+        if (typeof answer === "number") return answer < 0 ? -1 : answer > 0 ? 1 : 0;
+        return 0;
+      };
+      return items.sort(compare2);
+    }
     const fn11 = args[0];
     const list = args[1];
     if (!fn11 || !Array.isArray(list)) {
@@ -3643,7 +3670,7 @@ var Interpreter = class {
   }
   callFunction(callee, args, token) {
     if (callee && callee[BUILTIN]) {
-      if (callee.name === "map" || callee.name === "filter" || callee.name === "reduce") {
+      if (callee.name === "map" || callee.name === "filter" || callee.name === "reduce" || callee.name === "sort") {
         return this.callbackBuiltin(callee.name, args, token);
       }
       return callee.fn(...args);

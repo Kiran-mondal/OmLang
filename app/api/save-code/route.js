@@ -2,7 +2,35 @@ import { NextResponse } from 'next/server';
 import sql from '../../../lib/db'; // Your Neon DB connection
 import { runOmLang } from '../../../lib/omlang/Engine'; 
 
+// A small in-memory limiter: 20 saves an hour per address. Serverless
+// instances do not share memory, so this stops one client hammering one
+// instance; it is not a global quota.
+const RATE_LIMIT = 20;
+const RATE_WINDOW_MS = 60 * 60 * 1000;
+const hits = new Map();
+
+function limited(address) {
+  const now = Date.now();
+  const recent = (hits.get(address) || []).filter((at) => now - at < RATE_WINDOW_MS);
+  if (recent.length >= RATE_LIMIT) {
+    hits.set(address, recent);
+    return true;
+  }
+  recent.push(now);
+  hits.set(address, recent);
+  if (hits.size > 5000) {
+    for (const [key, list] of hits) {
+      if (!list.some((at) => now - at < RATE_WINDOW_MS)) hits.delete(key);
+    }
+  }
+  return false;
+}
+
 export async function POST(request) {
+  const address = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'unknown';
+  if (limited(address)) {
+    return NextResponse.json({ error: 'Too many saves — try again later.' }, { status: 429 });
+  }
   try {
     // Extract the data sent from the frontend
     const { title, code } = await request.json();

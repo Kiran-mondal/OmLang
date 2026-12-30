@@ -107,6 +107,10 @@ class _Compiler:
         # one entry per function being compiled: its name, its parameters and
         # where its body starts, so `give f(...)` can jump back to the top
         self.functions = []
+        # a module brought inside a block belongs to that block: this stack
+        # records what each open block brought, so the name can be dropped at
+        # the end of the block
+        self.module_scopes = [set()]
 
     # -- helpers -------------------------------------------------------
     def temp_name(self):
@@ -119,6 +123,23 @@ class _Compiler:
 
     def patch_to_here(self, index):
         self.scope.patch(index, self.scope.here())
+
+    def block_statements(self, stmts):
+        """Compile a block's statements.
+
+        A module brought inside the block is gone when the block ends: only
+        that block sees it. A name already brought outside stays.
+        """
+        self.module_scopes.append(set())
+        for stmt in stmts:
+            self.statement(stmt)
+        brought = self.module_scopes.pop()
+        outer = set()
+        for scope in self.module_scopes:
+            outer |= scope
+        for name in brought:
+            if name not in outer:
+                self.emit("UNUSE", name, None)
 
     def compile(self, ast):
         main = Code("<main>")
@@ -196,13 +217,11 @@ class _Compiler:
             for branch in node["branches"]:
                 self.expression(branch["condition"])
                 jump_if_false = self.emit("JUMP_IF_FALSE", None, node)
-                for stmt in branch["body"]:
-                    self.statement(stmt)
+                self.block_statements(branch["body"])
                 end_jumps.append(self.emit("JUMP", None, node))
                 self.patch_to_here(jump_if_false)
             if node["elseBody"]:
-                for stmt in node["elseBody"]:
-                    self.statement(stmt)
+                self.block_statements(node["elseBody"])
             for jump in end_jumps:
                 self.patch_to_here(jump)
             return
@@ -213,8 +232,7 @@ class _Compiler:
             self.expression(node["condition"])
             exit_jump = self.emit("JUMP_IF_FALSE", None, node)
             self.loops.append({"breaks": [], "continues": []})
-            for stmt in node["body"]:
-                self.statement(stmt)
+            self.block_statements(node["body"])
             context = self.loops.pop()
             for jump in context["continues"]:
                 self.scope.patch(jump, top)
@@ -237,8 +255,7 @@ class _Compiler:
             self.emit("LE", None, node)
             exit_jump = self.emit("JUMP_IF_FALSE", None, node)
             self.loops.append({"breaks": [], "continues": []})
-            for stmt in node["body"]:
-                self.statement(stmt)
+            self.block_statements(node["body"])
             context = self.loops.pop()
             increment = self.scope.here()
             for jump in context["continues"]:
@@ -278,8 +295,7 @@ class _Compiler:
                 self.emit("LOAD", index, node)
                 self.emit("STORE", node["index"], node)
             self.loops.append({"breaks": [], "continues": []})
-            for stmt in node["body"]:
-                self.statement(stmt)
+            self.block_statements(node["body"])
             context = self.loops.pop()
             advance = self.scope.here()
             for jump in context["continues"]:
@@ -320,8 +336,7 @@ class _Compiler:
 
         if kind == "Try":
             handler_jump = self.emit("PUSH_HANDLER", None, node)
-            for stmt in node["body"]:
-                self.statement(stmt)
+            self.block_statements(node["body"])
             self.emit("POP_HANDLER", None, node)
             end_jump = self.emit("JUMP", None, node)
             self.patch_to_here(handler_jump)
@@ -329,8 +344,7 @@ class _Compiler:
                 self.emit("STORE", node["errorName"], node)
             else:
                 self.emit("POP", None, node)
-            for stmt in node["handler"]:
-                self.statement(stmt)
+            self.block_statements(node["handler"])
             self.patch_to_here(end_jump)
             return
 
@@ -340,6 +354,7 @@ class _Compiler:
 
         if kind == "Use":
             self.emit("USE", node["path"], node)
+            self.module_scopes[-1].add(node["path"])
             return
 
         if kind == "FromImport":

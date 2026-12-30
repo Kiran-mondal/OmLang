@@ -786,6 +786,11 @@ class VM:
             frame.env.define(_module_name(arg), namespace)
             return False
 
+        if op == "UNUSE":
+            # a module brought inside a block is gone when the block ends
+            frame.env.vars.pop(arg, None)
+            return False
+
         if op == "IMPORT":
             path, names = arg
             namespace = self.module_loader(path) if self.module_loader else None
@@ -1050,6 +1055,28 @@ class VM:
         return caller.stack.pop() if caller.stack else None
 
     def _callback(self, name, args, token):
+        if name == "sort":
+            # sort(list) sorts by itself; sort(list, f) asks f(a, b) which of
+            # two comes first: a negative number (or yes) means a first.
+            if not args or not isinstance(args[0], list):
+                raise OmLangError("sort() needs a list", token, "Runtime")
+            items = list(args[0])
+            if len(args) < 2:
+                return sorted(items)
+            function = args[1]
+
+            def compare(a, b):
+                if a == b:
+                    return 0
+                answer = self._invoke(function, [a, b], token)
+                if isinstance(answer, bool):
+                    return -1 if answer else 1
+                if isinstance(answer, (int, float)):
+                    return -1 if answer < 0 else (1 if answer > 0 else 0)
+                return 0
+
+            import functools
+            return sorted(items, key=functools.cmp_to_key(compare))
         if not args:
             raise OmLangError(f"{name}() needs a function", token, "Runtime")
         if name == "lattice.mapCells":
