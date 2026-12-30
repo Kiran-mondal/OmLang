@@ -218,10 +218,7 @@ Modules:
 | `prime` | `is next factor gcd lcm` — primes and the two common divisors |
 | `vector` | `add sub scale dot cross length normalize` — 2D and 3D vectors as lists |
 | `complex` | `add sub mul abs arg text` — a complex number is `[real, imaginary]` |
-| `order` | `sort` — a sorted copy of a list |
-| `search` | `find` — the index of a value, or -1 |
-| `lineup` | `push pop top dequeue front` — a stack and a queue on a list, each call returns the new list |
-| `logic` | `xor implies same table` — truth tables and gates (`both`, `either` and `invert` are already keywords) |
+| `logic` | `table` — a truth table for n names (`xor`, `implies` and `==` are already in the language) |
 | `unit` | `kmToMiles milesToKm cToF fToC kgToLb lbToKg litresToGallons gallonsToLitres` — the everyday conversions |
 
 Every module name is a word no other language's standard library owns. The older names

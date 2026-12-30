@@ -3068,46 +3068,9 @@ var COMPLEX = {
   arg: fn10("complex.arg", (a) => Math.atan2(a[1], a[0])),
   text: fn10("complex.text", complexText)
 };
-var orderMerge = (items) => {
-  if (items.length <= 1) return [...items];
-  const mid = Math.floor(items.length / 2);
-  const left = orderMerge(items.slice(0, mid)), right2 = orderMerge(items.slice(mid));
-  const out = [];
-  let i = 0, j = 0;
-  while (i < left.length && j < right2.length) {
-    if (left[i] <= right2[j]) {
-      out.push(left[i]);
-      i += 1;
-    } else {
-      out.push(right2[j]);
-      j += 1;
-    }
-  }
-  return out.concat(left.slice(i), right2.slice(j));
-};
-var ORDER = {
-  // One sort: bubble, insertion and merge all return the same list, so the
-  // module keeps the one that is fastest (merge).
-  sort: fn10("order.sort", orderMerge)
-};
-var SEARCH = {
-  // linear and binary answer the same index; keep the one that needs no
-  // sorted list.
-  find: fn10("search.find", (items, target) => items.findIndex((item) => item === target))
-};
-var LINEUP = {
-  push: fn10("lineup.push", (items, value) => [...items, value]),
-  pop: fn10("lineup.pop", (items) => items.slice(0, -1)),
-  top: fn10("lineup.top", (items) => items.length ? items[items.length - 1] : null),
-  dequeue: fn10("lineup.dequeue", (items) => items.slice(1)),
-  front: fn10("lineup.front", (items) => items.length ? items[0] : null)
-};
 var LOGIC = {
-  // and, or and not were dropped: the language already has both, either and
-  // invert with the same answer.
-  xor: fn10("logic.xor", (a, b) => Boolean(a) !== Boolean(b)),
-  implies: fn10("logic.implies", (a, b) => !a || Boolean(b)),
-  same: fn10("logic.same", (a, b) => Boolean(a) === Boolean(b)),
+  // xor, implies and == are already in the language (xor, implies, ==), so
+  // the one thing here is the truth table.
   table: fn10("logic.table", (n) => {
     const count = 2 ** Math.trunc(n);
     const out = [];
@@ -3152,9 +3115,6 @@ var MODULES = {
   prime: PRIME,
   vector: VECTOR,
   complex: COMPLEX,
-  order: ORDER,
-  search: SEARCH,
-  lineup: LINEUP,
   logic: LOGIC,
   unit: UNIT
 };

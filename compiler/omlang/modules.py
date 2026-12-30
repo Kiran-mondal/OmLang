@@ -603,96 +603,10 @@ COMPLEX = {
     "text": _fn("complex.text", _complex_text),
 }
 
-# -- order ---------------------------------------------------------------
-# Three sorting algorithms, each returning a new list.
-def _order_insertion(items):
-    out = []
-    for item in items:
-        low, high = 0, len(out)
-        while low < high:
-            mid = (low + high) // 2
-            if out[mid] <= item:
-                low = mid + 1
-            else:
-                high = mid
-        out.insert(low, item)
-    return out
-
-
-def _order_merge(items):
-    if len(items) <= 1:
-        return list(items)
-    mid = len(items) // 2
-    left, right = _order_merge(items[:mid]), _order_merge(items[mid:])
-    out, i, j = [], 0, 0
-    while i < len(left) and j < len(right):
-        if left[i] <= right[j]:
-            out.append(left[i]); i += 1
-        else:
-            out.append(right[j]); j += 1
-    return out + left[i:] + right[j:]
-
-
-def _order_bubble(items):
-    out = list(items)
-    for i in range(len(out) - 1):
-        for j in range(len(out) - 1 - i):
-            if out[j] > out[j + 1]:
-                out[j], out[j + 1] = out[j + 1], out[j]
-    return out
-
-
-ORDER = {
-    # One sort: bubble, insertion and merge all return the same list, so the
-    # module keeps the one that is fastest (merge).
-    "sort": _fn("order.sort", _order_merge),
-}
-
-# -- search --------------------------------------------------------------
-def _search_linear(items, target):
-    for index, item in enumerate(items):
-        if item == target:
-            return index
-    return -1
-
-
-def _search_binary(items, target):
-    low, high = 0, len(items) - 1
-    while low <= high:
-        mid = (low + high) // 2
-        if items[mid] == target:
-            return mid
-        if items[mid] < target:
-            low = mid + 1
-        else:
-            high = mid - 1
-    return -1
-
-
-SEARCH = {
-    # linear and binary answer the same index; keep the one that needs no
-    # sorted list.
-    "find": _fn("search.find", _search_linear),
-}
-
-# -- lineup --------------------------------------------------------------
-# A stack and a queue on a list; every call returns the new list.
-LINEUP = {
-    # enqueue was the same call as push, so there is one: push.
-    "push": _fn("lineup.push", lambda items, value: list(items) + [value]),
-    "pop": _fn("lineup.pop", lambda items: list(items)[:-1]),
-    "top": _fn("lineup.top", lambda items: items[-1] if items else None),
-    "dequeue": _fn("lineup.dequeue", lambda items: list(items)[1:]),
-    "front": _fn("lineup.front", lambda items: items[0] if items else None),
-}
-
 # -- logic ---------------------------------------------------------------
 LOGIC = {
-    # and, or and not were dropped: the language already has both, either and
-    # invert with the same answer.
-    "xor": _fn("logic.xor", lambda a, b: bool(a) != bool(b)),
-    "implies": _fn("logic.implies", lambda a, b: (not bool(a)) or bool(b)),
-    "same": _fn("logic.same", lambda a, b: bool(a) == bool(b)),
+    # xor, implies and == are already in the language (xor, implies, ==), so
+    # the one thing here is the truth table.
     "table": _fn("logic.table", lambda n: [[bool(bits >> shift & 1) for shift in range(int(n) - 1, -1, -1)]
                                           for bits in range(2 ** int(n))]),
 }
@@ -736,9 +650,6 @@ MODULES = _Modules({
     "prime": PRIME,
     "vector": VECTOR,
     "complex": COMPLEX,
-    "order": ORDER,
-    "search": SEARCH,
-    "lineup": LINEUP,
     "logic": LOGIC,
     "unit": UNIT,
 })
