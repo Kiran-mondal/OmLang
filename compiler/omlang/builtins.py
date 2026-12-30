@@ -389,6 +389,48 @@ def get(value, key, fallback=None):
     raise OmLangError(f"get() needs a map, got {_type(value)}", None, "Runtime")
 
 
+def _help(*args):
+    """help() lists the modules; help("reckon") a module's names.
+
+    help("reckon.prime") shows one small module inside a big one, and
+    help("sort") says a name is a global function.
+    """
+    from .modules import MODULES, MODULE_NAMES
+
+    if not args or args[0] in (None, ""):
+        return "modules: " + ", ".join(MODULE_NAMES)
+    name = args[0]
+    if not isinstance(name, str):
+        raise OmLangError('help() needs a name: help("reckon") or help("sort")', None, "Runtime")
+
+    if "." in name:
+        head, _, tail = name.partition(".")
+        table = MODULES.get(head)
+        sub = table.get(tail) if isinstance(table, dict) else None
+        if isinstance(sub, dict):
+            return f"{tail}: " + ", ".join(sorted(sub))
+        raise OmLangError(f"No help for '{name}'", None, "Runtime")
+
+    table = MODULES.get(name)
+    if isinstance(table, dict):
+        names, subs = [], []
+        for key, value in table.items():
+            if isinstance(value, dict):
+                subs.append((key, sorted(value)))
+            else:
+                names.append(key)
+        lines = [f"{name}: " + ", ".join(sorted(names))]
+        for sub_name, sub_names in sorted(subs):
+            lines.append(f"  {name}.{sub_name}: " + ", ".join(sub_names))
+        return "\n".join(lines)
+
+    if name in BUILTINS:
+        return f"{name}: a global function"
+    if name in CALLBACK_BUILTINS:
+        return f"{name}: a global function that takes a function"
+    raise OmLangError(f"No help for '{name}'", None, "Runtime")
+
+
 def _type(value):
     """The kind of a value, in the language's own words."""
     if value is None:
@@ -490,6 +532,7 @@ BUILTINS = {
     "shl": _shl,
     "shr": _shr,
     "type": _type,
+    "help": _help,
     "elapsed": _elapsed,
     "upper": upper,
     "lower": lower,

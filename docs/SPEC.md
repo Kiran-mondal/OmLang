@@ -186,7 +186,15 @@ Global functions:
 `len append pop sort reverse join split upper lower replace sqrt floor ceil abs
 number
 max min pow random now copy fixed size clear color rect circle line text
-transpose identity determinant`
+transpose identity determinant help`
+
+`help()` lists the modules, `help("reckon")` a module's names (its own and each
+small module inside it), `help("reckon.prime")` one small module, and
+`help("sort")` says a name is a global function:
+
+```omlang
+say help("reckon.prime")   // prime: factor, gcd, is, lcm, next
+```
 
 `sort(list)` sorts the list itself; `sort(list, f)` asks `f(a, b)` which of two
 comes first — a negative number (or `yes`) means `a` first:
