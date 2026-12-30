@@ -30,26 +30,6 @@ jobs:
           fail-on-severity: high
           comment-summary-in-pr: on-failure
 
-  audit:
-    name: Dependency audit
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-
-      # No version here: pnpm/action-setup reads `packageManager` from package.json,
-      # and naming one in both places fails with ERR_PNPM_BAD_PM_VERSION.
-      - uses: pnpm/action-setup@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
-      # No cache here: this job never installs, and setup-node fails its
-      # post-step when the cache path does not exist.
-      - name: Audit the lockfile for high and critical advisories
-        run: pnpm audit --audit-level=high
-
   secrets:
     name: Secret scan
     runs-on: ubuntu-latest

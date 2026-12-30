@@ -51,7 +51,7 @@ repeat i = 1 to 3 {
 | Where | How |
 | --- | --- |
 | Browser | open the [site](https://omlang.quarry.dpdns.org) and press **Run** |
-| VS Code | [download the extension](https://github.com/Kiran-mondal/OmLang/releases/latest/download/omlang.vsix), then `code --install-extension omlang.vsix` |
+| VS Code | [download the extension](https://github.com/Kiran-mondal/OmLang-Extension/releases/latest/download/omlang.vsix), then `code --install-extension omlang.vsix` |
 | Terminal | `pip install "git+https://github.com/Kiran-mondal/OmLang.git#subdirectory=compiler"` |
 | Any editor | point the run command at `omlang run $FILE` |
 
@@ -134,14 +134,13 @@ else.
 - [Roadmap](docs/ROADMAP.md) — what is done, what is missing, in what order.
 - [llms.txt](https://omlang.quarry.dpdns.org/llms.txt) — one link to paste into any AI assistant.
 - [Releases](https://github.com/Kiran-mondal/OmLang/releases) — every version, with binaries.
-- [Download](https://omlang.quarry.dpdns.org/download) — the extension and every build.
+- [The website](https://github.com/Kiran-mondal/OmLang-Website) — the browser IDE and its pages.
+- [The VS Code extension](https://github.com/Kiran-mondal/OmLang-Extension) — highlighting, squiggles and Run.
 
 ## Working on it
 
-```
-pnpm install
-pnpm build                     # the site
-```
+The website and the VS Code extension live in their own repositories now
+(`OmLang-Website`, `OmLang-Extension`); this repository holds the language.
 
 `compiler/` is the bytecode compiler and VM in Python. `lib/omlang/` is the second engine in
 JavaScript, used by the browser IDE. `selfhost/` is the compiler written in OmLang itself: an

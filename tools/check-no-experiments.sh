@@ -15,11 +15,7 @@ cd "$(dirname "$0")/.."
 # Pictures that belong to the product: the logo, the favicon and the
 # screenshots in the docs.
 ALLOWED_PICTURES=(
-  "app/icon.svg"
-  "public/og.png"
-  "vscode/icon.png"
   "docs/images/ide.png"
-  "docs/images/visual-mode.png"
 )
 
 # Words that mean "this was made while trying something out". Pictures are
