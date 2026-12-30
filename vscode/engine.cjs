@@ -2695,6 +2695,16 @@ var RANDOM = {
       [copy[i], copy[j]] = [copy[j], copy[i]];
     }
     return copy;
+  }),
+  // a bell curve, which is what a network's starting weights need; the
+  // uniform random above is not the same thing. Box-Muller on the same
+  // generator, so a seed makes it repeatable.
+  normal: fn10("random.normal", (mean2, spread) => {
+    let u = 0;
+    let v = 0;
+    while (u === 0) u = nextRandom();
+    while (v === 0) v = nextRandom();
+    return mean2 + spread * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
   })
 };
 var STRING = {

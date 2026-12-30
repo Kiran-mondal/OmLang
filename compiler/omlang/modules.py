@@ -369,6 +369,18 @@ def _ratio_pair(value):
     return value[0], value[1] if len(value) > 1 else 1
 
 
+def _ratio_number(value):
+    if isinstance(value, float) and value.is_integer():
+        return str(int(value))
+    return str(value)
+
+
+def _ratio_text(a):
+    if a[1] == 1:
+        return _ratio_number(a[0])
+    return f"{_ratio_number(a[0])}/{_ratio_number(a[1])}"
+
+
 RATIO = {
     "make": _fn("ratio.make", _ratio_make),
     "add": _fn("ratio.add", lambda a, b: _ratio_make(a[0] * b[1] + b[0] * a[1], a[1] * b[1])),
@@ -376,7 +388,8 @@ RATIO = {
     "mul": _fn("ratio.mul", lambda a, b: _ratio_make(a[0] * b[0], a[1] * b[1])),
     "div": _fn("ratio.div", lambda a, b: _ratio_make(a[0] * b[1], a[1] * b[0])),
     "value": _fn("ratio.value", lambda a: a[0] / a[1] if a[1] else float("nan")),
-    "text": _fn("ratio.text", lambda a: str(a[0]) if a[1] == 1 else f"{a[0]}/{a[1]}"),
+    # 3.0 and 3 must print the same, the way the JS engine does
+    "text": _fn("ratio.text", lambda a: _ratio_text(a)),
 }
 
 # -- rows ----------------------------------------------------------------
