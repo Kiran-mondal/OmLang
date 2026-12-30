@@ -3058,6 +3058,103 @@ var COMPLEX = {
   arg: fn10("complex.arg", (a) => Math.atan2(a[1], a[0])),
   text: fn10("complex.text", complexText)
 };
+var orderInsertion = (items) => {
+  const out = [];
+  for (const item of items) {
+    let low = 0, high = out.length;
+    while (low < high) {
+      const mid = low + high >> 1;
+      if (out[mid] <= item) low = mid + 1;
+      else high = mid;
+    }
+    out.splice(low, 0, item);
+  }
+  return out;
+};
+var orderMerge = (items) => {
+  if (items.length <= 1) return [...items];
+  const mid = Math.floor(items.length / 2);
+  const left = orderMerge(items.slice(0, mid)), right2 = orderMerge(items.slice(mid));
+  const out = [];
+  let i = 0, j = 0;
+  while (i < left.length && j < right2.length) {
+    if (left[i] <= right2[j]) {
+      out.push(left[i]);
+      i += 1;
+    } else {
+      out.push(right2[j]);
+      j += 1;
+    }
+  }
+  return out.concat(left.slice(i), right2.slice(j));
+};
+var orderBubble = (items) => {
+  const out = [...items];
+  for (let i = 0; i < out.length - 1; i++) {
+    for (let j = 0; j < out.length - 1 - i; j++) {
+      if (out[j] > out[j + 1]) {
+        const t = out[j];
+        out[j] = out[j + 1];
+        out[j + 1] = t;
+      }
+    }
+  }
+  return out;
+};
+var ORDER = {
+  bubble: fn10("order.bubble", orderBubble),
+  insertion: fn10("order.insertion", orderInsertion),
+  merge: fn10("order.merge", orderMerge)
+};
+var SEARCH = {
+  linear: fn10("search.linear", (items, target) => items.findIndex((item) => item === target)),
+  binary: fn10("search.binary", (items, target) => {
+    let low = 0, high = items.length - 1;
+    while (low <= high) {
+      const mid = Math.floor((low + high) / 2);
+      if (items[mid] === target) return mid;
+      if (items[mid] < target) low = mid + 1;
+      else high = mid - 1;
+    }
+    return -1;
+  })
+};
+var LINEUP = {
+  push: fn10("lineup.push", (items, value) => [...items, value]),
+  pop: fn10("lineup.pop", (items) => items.slice(0, -1)),
+  top: fn10("lineup.top", (items) => items.length ? items[items.length - 1] : null),
+  enqueue: fn10("lineup.enqueue", (items, value) => [...items, value]),
+  dequeue: fn10("lineup.dequeue", (items) => items.slice(1)),
+  front: fn10("lineup.front", (items) => items.length ? items[0] : null)
+};
+var LOGIC = {
+  and: fn10("logic.and", (a, b) => Boolean(a) && Boolean(b)),
+  or: fn10("logic.or", (a, b) => Boolean(a) || Boolean(b)),
+  not: fn10("logic.not", (a) => !a),
+  xor: fn10("logic.xor", (a, b) => Boolean(a) !== Boolean(b)),
+  implies: fn10("logic.implies", (a, b) => !a || Boolean(b)),
+  same: fn10("logic.same", (a, b) => Boolean(a) === Boolean(b)),
+  table: fn10("logic.table", (n) => {
+    const count = 2 ** Math.trunc(n);
+    const out = [];
+    for (let bits = 0; bits < count; bits++) {
+      const row = [];
+      for (let shift = Math.trunc(n) - 1; shift >= 0; shift--) row.push(Boolean(bits >> shift & 1));
+      out.push(row);
+    }
+    return out;
+  })
+};
+var UNIT = {
+  kmToMiles: fn10("unit.kmToMiles", (x) => x * 0.621371),
+  milesToKm: fn10("unit.milesToKm", (x) => x / 0.621371),
+  cToF: fn10("unit.cToF", (x) => x * 9 / 5 + 32),
+  fToC: fn10("unit.fToC", (x) => (x - 32) * 5 / 9),
+  kgToLb: fn10("unit.kgToLb", (x) => x * 2.20462),
+  lbToKg: fn10("unit.lbToKg", (x) => x / 2.20462),
+  litresToGallons: fn10("unit.litresToGallons", (x) => x * 0.264172),
+  gallonsToLitres: fn10("unit.gallonsToLitres", (x) => x / 0.264172)
+};
 var MODULES = {
   // OmLang's own names, none of them borrowed from another language.
   reckon: MATH,
@@ -3080,7 +3177,12 @@ var MODULES = {
   encode: ENCODE,
   prime: PRIME,
   vector: VECTOR,
-  complex: COMPLEX
+  complex: COMPLEX,
+  order: ORDER,
+  search: SEARCH,
+  lineup: LINEUP,
+  logic: LOGIC,
+  unit: UNIT
 };
 for (const [name, build] of Object.entries(LAZY)) {
   let made = null;

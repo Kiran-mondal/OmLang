@@ -78,6 +78,11 @@ const MODULES = [
   ['prime', 'primes and divisors — is, next, factor, gcd, lcm'],
   ['vector', '2D and 3D vectors — add, dot, cross, length'],
   ['complex', 'complex numbers — add, mul, abs, arg, text'],
+  ['order', 'sorting algorithms — bubble, insertion, merge'],
+  ['search', 'linear and binary search'],
+  ['lineup', 'a stack and a queue on a list — push, pop, enqueue, dequeue'],
+  ['logic', 'truth tables and gates — and, or, not, xor, implies'],
+  ['unit', 'unit conversions — km, °C, kg, litres'],
 ];
 
 const EXAMPLES = [
@@ -164,7 +169,7 @@ export default function Docs() {
 
       <h2 className="mt-10 text-xl font-bold text-[#e6edf3]">Modules</h2>
       <p className="mt-3 text-[#8b949e]">
-        Twenty-nine modules come with the language, so a program needs no package to draw a
+        Thirty-four modules come with the language, so a program needs no package to draw a
         chart, work with matrices, read the periodic table or parse json. A module is loaded
         the first time a program asks for it, and never before.
       </p>

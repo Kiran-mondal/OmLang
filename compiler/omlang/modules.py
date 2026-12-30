@@ -590,6 +590,113 @@ COMPLEX = {
     "text": _fn("complex.text", _complex_text),
 }
 
+# -- order ---------------------------------------------------------------
+# Three sorting algorithms, each returning a new list.
+def _order_insertion(items):
+    out = []
+    for item in items:
+        low, high = 0, len(out)
+        while low < high:
+            mid = (low + high) // 2
+            if out[mid] <= item:
+                low = mid + 1
+            else:
+                high = mid
+        out.insert(low, item)
+    return out
+
+
+def _order_merge(items):
+    if len(items) <= 1:
+        return list(items)
+    mid = len(items) // 2
+    left, right = _order_merge(items[:mid]), _order_merge(items[mid:])
+    out, i, j = [], 0, 0
+    while i < len(left) and j < len(right):
+        if left[i] <= right[j]:
+            out.append(left[i]); i += 1
+        else:
+            out.append(right[j]); j += 1
+    return out + left[i:] + right[j:]
+
+
+def _order_bubble(items):
+    out = list(items)
+    for i in range(len(out) - 1):
+        for j in range(len(out) - 1 - i):
+            if out[j] > out[j + 1]:
+                out[j], out[j + 1] = out[j + 1], out[j]
+    return out
+
+
+ORDER = {
+    "bubble": _fn("order.bubble", _order_bubble),
+    "insertion": _fn("order.insertion", _order_insertion),
+    "merge": _fn("order.merge", _order_merge),
+}
+
+# -- search --------------------------------------------------------------
+def _search_linear(items, target):
+    for index, item in enumerate(items):
+        if item == target:
+            return index
+    return -1
+
+
+def _search_binary(items, target):
+    low, high = 0, len(items) - 1
+    while low <= high:
+        mid = (low + high) // 2
+        if items[mid] == target:
+            return mid
+        if items[mid] < target:
+            low = mid + 1
+        else:
+            high = mid - 1
+    return -1
+
+
+SEARCH = {
+    "linear": _fn("search.linear", _search_linear),
+    "binary": _fn("search.binary", _search_binary),
+}
+
+# -- lineup --------------------------------------------------------------
+# A stack and a queue on a list; every call returns the new list.
+LINEUP = {
+    "push": _fn("lineup.push", lambda items, value: list(items) + [value]),
+    "pop": _fn("lineup.pop", lambda items: list(items)[:-1]),
+    "top": _fn("lineup.top", lambda items: items[-1] if items else None),
+    "enqueue": _fn("lineup.enqueue", lambda items, value: list(items) + [value]),
+    "dequeue": _fn("lineup.dequeue", lambda items: list(items)[1:]),
+    "front": _fn("lineup.front", lambda items: items[0] if items else None),
+}
+
+# -- logic ---------------------------------------------------------------
+LOGIC = {
+    "and": _fn("logic.and", lambda a, b: bool(a) and bool(b)),
+    "or": _fn("logic.or", lambda a, b: bool(a) or bool(b)),
+    "not": _fn("logic.not", lambda a: not bool(a)),
+    "xor": _fn("logic.xor", lambda a, b: bool(a) != bool(b)),
+    "implies": _fn("logic.implies", lambda a, b: (not bool(a)) or bool(b)),
+    "same": _fn("logic.same", lambda a, b: bool(a) == bool(b)),
+    "table": _fn("logic.table", lambda n: [[bool(bits >> shift & 1) for shift in range(int(n) - 1, -1, -1)]
+                                          for bits in range(2 ** int(n))]),
+}
+
+# -- unit ----------------------------------------------------------------
+# The everyday conversions. Exact factors, so both engines answer the same.
+UNIT = {
+    "kmToMiles": _fn("unit.kmToMiles", lambda x: x * 0.621371),
+    "milesToKm": _fn("unit.milesToKm", lambda x: x / 0.621371),
+    "cToF": _fn("unit.cToF", lambda x: x * 9 / 5 + 32),
+    "fToC": _fn("unit.fToC", lambda x: (x - 32) * 5 / 9),
+    "kgToLb": _fn("unit.kgToLb", lambda x: x * 2.20462),
+    "lbToKg": _fn("unit.lbToKg", lambda x: x / 2.20462),
+    "litresToGallons": _fn("unit.litresToGallons", lambda x: x * 0.264172),
+    "gallonsToLitres": _fn("unit.gallonsToLitres", lambda x: x / 0.264172),
+}
+
 MODULES = _Modules({
     # Names of OmLang's own. Python's standard library already owns "math",
     # "random", "string" and "list", so none of them are borrowed here.
@@ -616,4 +723,9 @@ MODULES = _Modules({
     "prime": PRIME,
     "vector": VECTOR,
     "complex": COMPLEX,
+    "order": ORDER,
+    "search": SEARCH,
+    "lineup": LINEUP,
+    "logic": LOGIC,
+    "unit": UNIT,
 })
