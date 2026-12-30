@@ -20,7 +20,7 @@ from .builtins import ALL_BUILTIN_NAMES
 from .checker import check as check_program
 from .errors import OmLangError
 from .lexer import KEYWORDS, tokenize
-from .modules import MODULES, _LAZY
+from .modules import MODULES, MODULE_NAMES
 from .parser import parse
 
 VERSION = "0.10.4"
@@ -66,7 +66,7 @@ KEYWORD_HELP = {
     "weave": 'weave "hi {name}" - an interpolated string',
 }
 
-MODULE_NAMES = sorted(set(MODULES) | set(_LAZY))
+
 
 
 # -- JSON-RPC over stdio ------------------------------------------------

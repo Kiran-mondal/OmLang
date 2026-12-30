@@ -49,37 +49,17 @@ const KEYWORDS = [
 ];
 
 const MODULES = [
-  ['reckon', 'numbers and trigonometry — pi, sqrt, sin, cos, log, round'],
-  ['chance', 'random numbers — int, choice, shuffle, normal, seed'],
-  ['words', 'text — upper, lower, trim, split, join, replace'],
-  ['batch', 'lists — sort, reverse, sum, index, contains'],
-  ['mural', 'charts — bar, line and scatter, with axes and labels'],
-  ['wander', 'turtle graphics — forward, turn, pen down, line to'],
-  ['palette', 'colour — mix, lighten, darken, hex, parts'],
-  ['atlas', 'geometry — distance, angle, midpoint, point on'],
-  ['glyph', 'shapes — star, polygon, arc, wedge, ring, arrow, grid'],
-  ['lattice', 'matrices — multiply, bias, scale, map cells'],
+  ['reckon', 'numbers, trigonometry, and inside it: prime, ratio, complex, vector, bits, unit, logic, atlas, lattice'],
+  ['words', 'text, and inside it: regex, encode, cipher, seal'],
+  ['batch', 'lists, and inside it: trail'],
+  ['tally', 'statistics, and inside it: chance'],
+  ['mural', 'charts, and inside it: palette, glyph, scene, wander'],
+  ['json', 'json.parse and json.stringify, and inside it: rows'],
   ['atoms', 'the periodic table — 118 elements with shells and valence'],
   ['quanta', 'physics — kinetic, force, work, power, ohm, gravity'],
-  ['tally', 'statistics — mean, median, mode, variance, stddev'],
   ['heritage', 'nineteen texts, twelve periods, fifteen contributions'],
-  ['wire', 'http and https, with a ten second timeout and a size cap'],
-  ['json', 'json.parse and json.stringify'],
-  ['regex', 'test, find, replace and split with a pattern'],
   ['date', 'today, parts, make, text, add, between, weekday — all UTC'],
-  ['scene', 'composing a picture — background, frame, divider, title, caption, legend'],
-  ['bits', 'binary and hex — to text, back, and the bit moves'],
-  ['seal', 'a checksum for a piece of text — fnv1a, hex, sum'],
-  ['ratio', 'fractions — make, add, sub, mul, div, value, text'],
-  ['rows', 'a small CSV reader and writer — parse, text, column, head'],
-  ['trail', 'walks on a map of neighbours — path, reachable'],
-  ['cipher', 'caesar, rot13, and base64 for text'],
-  ['encode', 'url and hex encoding — to text, back'],
-  ['prime', 'primes and divisors — is, next, factor, gcd, lcm'],
-  ['vector', '2D and 3D vectors — add, dot, cross, length'],
-  ['complex', 'complex numbers — add, mul, abs, arg, text'],
-  ['logic', 'a truth table for n names — table'],
-  ['unit', 'unit conversions — km, °C, kg, litres'],
+  ['wire', 'http and https, with a ten second timeout and a size cap'],
 ];
 
 const EXAMPLES = [
@@ -166,7 +146,7 @@ export default function Docs() {
 
       <h2 className="mt-10 text-xl font-bold text-[#e6edf3]">Modules</h2>
       <p className="mt-3 text-[#8b949e]">
-        Thirty-one modules come with the language, so a program needs no package to draw a
+        Eleven modules come with the language, each a work area with the small ones inside, so a program needs no package to draw a
         chart, work with matrices, read the periodic table or parse json. A module is loaded
         the first time a program asks for it, and never before.
       </p>

@@ -185,41 +185,54 @@ number
 max min pow random now copy fixed size clear color rect circle line text
 transpose identity determinant`
 
-Modules:
+Modules are work areas. A big module holds the small ones inside it, so one
+`bring` is enough:
 
-| Module | Contents |
+```omlang
+bring "reckon"
+say reckon.sqrt(16)            // 4
+say reckon.prime.is(17)        // yes
+say reckon.unit.cToF(100)      // 212
+```
+
+| Module | Own functions | Inside it |
+| --- | --- | --- |
+| `reckon` | `pi e sqrt abs floor ceil round sin cos tan atan2 log exp pow min max percent` | `prime` `ratio` `complex` `vector` `bits` `unit` `logic` `atlas` `lattice` |
+| `words` | `upper lower trim split join replace contains startsWith endsWith chars` | `regex` `encode` `cipher` `seal` |
+| `batch` | `len push pop popFront sort reverse sum range index contains fill` | `trail` |
+| `tally` | `mean median variance stddev percentile correlation spread commonest buckets` | `chance` |
+| `mural` | `bar line scatter` — a chart with axes, ticks and labels | `palette` `glyph` `scene` `wander` |
+| `json` | `parse stringify` — `json.parse("{\"a\": 1}")` gives a map | `rows` |
+| `atoms` | the periodic table: `count all byNumber bySymbol byName inFamily inGroup inPeriod nobles configuration shells valence tendency details` | — |
+| `quanta` | physics: `kinetic potential force weight work power density pressure ohm voltage wave photon gravity escape` | — |
+| `heritage` | texts, periods and contributions, with dates kept as text | — |
+| `date` | `today parts make text add between weekday` — all UTC | — |
+| `wire` | `get` — http and https only, a ten second timeout, a one megabyte cap, refused in the browser | — |
+
+The small modules inside, each reached through the big one:
+
+| Inside | Functions |
 | --- | --- |
-| `reckon` | `pi e sqrt abs floor ceil round sin cos tan log exp pow min max percent` |
-| `chance` | `random int choice shuffle` |
-| `words` | `upper lower trim split join replace contains startsWith endsWith chars` |
-| `batch` | `len push pop popFront sort reverse sum range index contains fill` |
-| `json` | `parse stringify` — `json.parse("{\"a\": 1}")` gives a map |
-| `regex` | `test find replace split` — a pattern is a string, in the regex syntax of the engine |
-| `date` | `today parts make text add between weekday` — all UTC; `date.make(2026, 12, 26)` gives milliseconds, `date.parts(ms)` a map with year, month, day, hour, minute, second, weekday |
-| `mural` | `bar line scatter` — a chart with axes, ticks and labels |
-| `wander` | `forward back turn right pen_up pen_down color go line_to position heading` |
-| `palette` | `mix lighten darken hex parts` — shades of a colour |
-| `atlas` | `distance angle point_on midpoint clamp` — geometry |
-| `atoms` | the periodic table: `count all byNumber bySymbol byName inFamily inGroup inPeriod nobles configuration shells valence tendency details` |
-| `quanta` | physics: `kinetic potential force weight work power density pressure ohm voltage wave photon gravity escape` |
-| `tally` | statistics: `mean median variance stddev percentile correlation spread commonest buckets` |
-| `heritage` | texts, periods and contributions, with dates kept as text |
-| `wire` | `get` — http and https only, a ten second timeout, a one megabyte cap, refused in the browser |
-| `lattice` | matrices: `multiply bias scale mapCells` — the product, a bias row, a scale, a function per cell |
-| `glyph` | shapes: `polygon star arc wedge ring arrow grid`, built from line and circle |
-| `scene` | composing a picture: `background frame divider title caption legend`, built from line, circle and text |
-| `bits` | `binary fromBinary hex fromHex popcount shiftLeft shiftRight` — whole numbers in binary and hex |
-| `seal` | `fnv1a hex sum` — a checksum for a piece of text, FNV-1a over its UTF-8 bytes |
-| `ratio` | `make add sub mul div value text` — a fraction is a two-item list `[top, bottom]`, kept in lowest terms |
-| `rows` | `parse text column head` — a small CSV reader and writer, one line per row, commas between cells |
-| `trail` | `path reachable` — breadth-first walks on a map of neighbours: a node is a key, its value is the list of the nodes it leads to |
-| `cipher` | `caesar rot13 toBase64 fromBase64` — the old letter ciphers, and base64 for text |
-| `encode` | `url fromUrl hex fromHex` — percent-encoding for a URL, and text as hex bytes |
-| `prime` | `is next factor gcd lcm` — primes and the two common divisors |
-| `vector` | `add sub scale dot cross length normalize` — 2D and 3D vectors as lists |
-| `complex` | `add sub mul abs arg text` — a complex number is `[real, imaginary]` |
-| `logic` | `table` — a truth table for n names (`xor`, `implies` and `==` are already in the language) |
-| `unit` | `kmToMiles milesToKm cToF fToC kgToLb lbToKg litresToGallons gallonsToLitres` — the everyday conversions |
+| `reckon.prime` | `is next factor gcd lcm` |
+| `reckon.ratio` | `make add sub mul div value text` — a fraction is `[top, bottom]`, lowest terms |
+| `reckon.complex` | `add sub mul abs arg text` — `[real, imaginary]` |
+| `reckon.vector` | `add sub scale dot cross length normalize` |
+| `reckon.bits` | `binary fromBinary hex fromHex popcount shiftLeft shiftRight` |
+| `reckon.unit` | `kmToMiles milesToKm cToF fToC kgToLb lbToKg litresToGallons gallonsToLitres` |
+| `reckon.logic` | `table` — a truth table for n names |
+| `reckon.atlas` | `distance angle point_on midpoint clamp` — geometry |
+| `reckon.lattice` | `multiply bias scale mapCells` — matrices |
+| `words.regex` | `test find replace split` |
+| `words.encode` | `url fromUrl hex fromHex` |
+| `words.cipher` | `caesar rot13 toBase64 fromBase64` |
+| `words.seal` | `fnv1a hex sum` — FNV-1a over the UTF-8 bytes |
+| `batch.trail` | `path reachable` — breadth-first walks on a map of neighbours |
+| `tally.chance` | `random int choice shuffle normal seed` |
+| `mural.palette` | `mix lighten darken hex parts` |
+| `mural.glyph` | `polygon star arc wedge ring arrow grid` |
+| `mural.scene` | `background frame divider title caption legend` |
+| `mural.wander` | `forward back turn right pen_up pen_down color go line_to position heading` |
+| `json.rows` | `parse text column head` — a small CSV reader and writer |
 
 Every module name is a word no other language's standard library owns. The older names
 `chitra` and `lekha` are gone, not aliased.

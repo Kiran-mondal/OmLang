@@ -201,38 +201,96 @@ ATLAS = {
     "clamp": _fn("atlas.clamp", lambda n, low, high: _clamp(n, low, high)),
 }
 
-# The heavy modules are imported when a program first asks for one, not when
-# this file is read. Importing all six cost about 180 ms on every run, whether
-# the program used them or not; a program that says `use "reckon"` paid for the
-# periodic table, the heritage texts and the http client as well.
-_LAZY = {
-    "atoms": (".atoms", "ATOMS_MODULE"),
-    "quanta": (".quanta", "QUANTA"),
-    "tally": (".quanta", "TALLY"),
-    "heritage": (".heritage", "HERITAGE"),
-    "wire": (".wire", "WIRE"),
-    "lattice": (".lattice", "LATTICE"),
-    "glyph": (".glyph", "GLYPH"),
-    "scene": (".stage", "SCENE"),
+# A big module is a work area with the small modules inside it:
+#
+#   bring "reckon"        reckon.sqrt(16), reckon.prime.is(17), reckon.unit.cToF(100)
+#   bring "words"         words.upper("hi"), words.regex.find(text, "[0-9]+")
+#   bring "mural"         mural.bar(...), mural.glyph.star(...), mural.wander.forward(50)
+#
+# Importing the big module brings the small ones along, so a program says one
+# bring instead of five. Each is built the first time a program asks for it:
+# the periodic table, the heritage texts and the http client are not read by a
+# program that never names them.
+def _build_reckon():
+    from .lattice import LATTICE
+    return {**MATH, "prime": PRIME, "ratio": RATIO, "complex": COMPLEX, "vector": VECTOR,
+            "bits": BITS, "unit": UNIT, "logic": LOGIC, "atlas": ATLAS, "lattice": LATTICE}
+
+
+def _build_words():
+    return {**STRING, "regex": REGEX, "encode": ENCODE, "cipher": CIPHER, "seal": SEAL}
+
+
+def _build_batch():
+    return {**LIST, "trail": TRAIL}
+
+
+def _build_tally():
+    from .quanta import TALLY
+    return {**TALLY, "chance": RANDOM}
+
+
+def _build_mural():
+    from .glyph import GLYPH
+    from .stage import SCENE
+    return {**CHART, "palette": PALETTE, "glyph": GLYPH, "scene": SCENE, "wander": TURTLE}
+
+
+def _build_json():
+    return {**JSON, "rows": ROWS}
+
+
+def _build_atoms():
+    from .atoms import ATOMS_MODULE
+    return ATOMS_MODULE
+
+
+def _build_quanta():
+    from .quanta import QUANTA
+    return QUANTA
+
+
+def _build_heritage():
+    from .heritage import HERITAGE
+    return HERITAGE
+
+
+def _build_wire():
+    from .wire import WIRE
+    return WIRE
+
+
+_BUILDERS = {
+    "reckon": _build_reckon,
+    "words": _build_words,
+    "batch": _build_batch,
+    "tally": _build_tally,
+    "mural": _build_mural,
+    "json": _build_json,
+    "atoms": _build_atoms,
+    "quanta": _build_quanta,
+    "heritage": _build_heritage,
+    "wire": _build_wire,
+    "date": lambda: DATE,
 }
+
+
+MODULE_NAMES = sorted(_BUILDERS)
 
 
 class _Modules(dict):
     """The module table, filled one module at a time as a program asks for it."""
 
     def __missing__(self, name):
-        target = _LAZY.get(name)
-        if target is None:
+        builder = _BUILDERS.get(name)
+        if builder is None:
             raise KeyError(name)
-        module_name, attribute = target
-        from importlib import import_module
-
-        value = getattr(import_module(module_name, __package__), attribute)
+        value = builder()
         self[name] = value
         return value
 
     def __contains__(self, name):
-        return dict.__contains__(self, name) or name in _LAZY
+        return dict.__contains__(self, name) or name in _BUILDERS
 
     def get(self, name, default=None):
         """dict.get does not call __missing__, so a lazy module would look absent."""
@@ -624,32 +682,5 @@ UNIT = {
     "gallonsToLitres": _fn("unit.gallonsToLitres", lambda x: x / 0.264172),
 }
 
-MODULES = _Modules({
-    # Names of OmLang's own. Python's standard library already owns "math",
-    # "random", "string" and "list", so none of them are borrowed here.
-    # The seven heavy modules are not listed: _Modules fills them in from
-    # _LAZY the first time a program asks for one.
-    "reckon": MATH,
-    "chance": RANDOM,
-    "words": STRING,
-    "batch": LIST,
-    "mural": CHART,
-    "wander": TURTLE,
-    "palette": PALETTE,
-    "atlas": ATLAS,
-    "json": JSON,
-    "regex": REGEX,
-    "date": DATE,
-    "bits": BITS,
-    "seal": SEAL,
-    "ratio": RATIO,
-    "rows": ROWS,
-    "trail": TRAIL,
-    "cipher": CIPHER,
-    "encode": ENCODE,
-    "prime": PRIME,
-    "vector": VECTOR,
-    "complex": COMPLEX,
-    "logic": LOGIC,
-    "unit": UNIT,
-})
+
+MODULES = _Modules()

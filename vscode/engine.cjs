@@ -2793,14 +2793,28 @@ var ATLAS = {
   clamp: fn10("atlas.clamp", (n, low, high) => n < low ? low : n > high ? high : n)
 };
 var LAZY = {
+  reckon: () => ({
+    ...MATH,
+    prime: PRIME,
+    ratio: RATIO,
+    complex: COMPLEX,
+    vector: VECTOR,
+    bits: BITS,
+    unit: UNIT,
+    logic: LOGIC,
+    atlas: ATLAS,
+    lattice: LATTICE
+  }),
+  words: () => ({ ...STRING, regex: REGEX, encode: ENCODE, cipher: CIPHER, seal: SEAL }),
+  batch: () => ({ ...LIST, trail: TRAIL }),
+  tally: () => ({ ...TALLY, chance: RANDOM }),
+  mural: () => ({ ...CHART, palette: PALETTE, glyph: GLYPH, scene: SCENE, wander: TURTLE }),
+  json: () => ({ ...JSON_MODULE, rows: ROWS }),
   atoms: () => ATOMS_MODULE,
   quanta: () => QUANTA,
-  tally: () => TALLY,
   heritage: () => HERITAGE,
   wire: () => WIRE,
-  lattice: () => LATTICE,
-  glyph: () => GLYPH,
-  scene: () => SCENE
+  date: () => DATE
 };
 var JSON_MODULE = {
   parse: fn10("json.parse", (text) => typeof text === "string" ? JSON.parse(text) : null),
@@ -3092,32 +3106,7 @@ var UNIT = {
   litresToGallons: fn10("unit.litresToGallons", (x) => x * 0.264172),
   gallonsToLitres: fn10("unit.gallonsToLitres", (x) => x / 0.264172)
 };
-var MODULES = {
-  // OmLang's own names, none of them borrowed from another language.
-  reckon: MATH,
-  chance: RANDOM,
-  words: STRING,
-  batch: LIST,
-  mural: CHART,
-  wander: TURTLE,
-  palette: PALETTE,
-  atlas: ATLAS,
-  json: JSON_MODULE,
-  regex: REGEX,
-  date: DATE,
-  bits: BITS,
-  seal: SEAL,
-  ratio: RATIO,
-  rows: ROWS,
-  trail: TRAIL,
-  cipher: CIPHER,
-  encode: ENCODE,
-  prime: PRIME,
-  vector: VECTOR,
-  complex: COMPLEX,
-  logic: LOGIC,
-  unit: UNIT
-};
+var MODULES = {};
 for (const [name, build] of Object.entries(LAZY)) {
   let made = null;
   Object.defineProperty(MODULES, name, {
