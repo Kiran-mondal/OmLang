@@ -78,10 +78,10 @@ const MODULES = [
   ['prime', 'primes and divisors — is, next, factor, gcd, lcm'],
   ['vector', '2D and 3D vectors — add, dot, cross, length'],
   ['complex', 'complex numbers — add, mul, abs, arg, text'],
-  ['order', 'sorting algorithms — bubble, insertion, merge'],
-  ['search', 'linear and binary search'],
-  ['lineup', 'a stack and a queue on a list — push, pop, enqueue, dequeue'],
-  ['logic', 'truth tables and gates — and, or, not, xor, implies'],
+  ['order', 'sorting — a sorted copy of a list'],
+  ['search', 'find a value in a list — its index, or -1'],
+  ['lineup', 'a stack and a queue on a list — push, pop, dequeue, front'],
+  ['logic', 'truth tables and gates — xor, implies, same, table'],
   ['unit', 'unit conversions — km, °C, kg, litres'],
 ];
 

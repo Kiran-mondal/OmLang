@@ -3058,19 +3058,6 @@ var COMPLEX = {
   arg: fn10("complex.arg", (a) => Math.atan2(a[1], a[0])),
   text: fn10("complex.text", complexText)
 };
-var orderInsertion = (items) => {
-  const out = [];
-  for (const item of items) {
-    let low = 0, high = out.length;
-    while (low < high) {
-      const mid = low + high >> 1;
-      if (out[mid] <= item) low = mid + 1;
-      else high = mid;
-    }
-    out.splice(low, 0, item);
-  }
-  return out;
-};
 var orderMerge = (items) => {
   if (items.length <= 1) return [...items];
   const mid = Math.floor(items.length / 2);
@@ -3088,49 +3075,26 @@ var orderMerge = (items) => {
   }
   return out.concat(left.slice(i), right2.slice(j));
 };
-var orderBubble = (items) => {
-  const out = [...items];
-  for (let i = 0; i < out.length - 1; i++) {
-    for (let j = 0; j < out.length - 1 - i; j++) {
-      if (out[j] > out[j + 1]) {
-        const t = out[j];
-        out[j] = out[j + 1];
-        out[j + 1] = t;
-      }
-    }
-  }
-  return out;
-};
 var ORDER = {
-  bubble: fn10("order.bubble", orderBubble),
-  insertion: fn10("order.insertion", orderInsertion),
-  merge: fn10("order.merge", orderMerge)
+  // One sort: bubble, insertion and merge all return the same list, so the
+  // module keeps the one that is fastest (merge).
+  sort: fn10("order.sort", orderMerge)
 };
 var SEARCH = {
-  linear: fn10("search.linear", (items, target) => items.findIndex((item) => item === target)),
-  binary: fn10("search.binary", (items, target) => {
-    let low = 0, high = items.length - 1;
-    while (low <= high) {
-      const mid = Math.floor((low + high) / 2);
-      if (items[mid] === target) return mid;
-      if (items[mid] < target) low = mid + 1;
-      else high = mid - 1;
-    }
-    return -1;
-  })
+  // linear and binary answer the same index; keep the one that needs no
+  // sorted list.
+  find: fn10("search.find", (items, target) => items.findIndex((item) => item === target))
 };
 var LINEUP = {
   push: fn10("lineup.push", (items, value) => [...items, value]),
   pop: fn10("lineup.pop", (items) => items.slice(0, -1)),
   top: fn10("lineup.top", (items) => items.length ? items[items.length - 1] : null),
-  enqueue: fn10("lineup.enqueue", (items, value) => [...items, value]),
   dequeue: fn10("lineup.dequeue", (items) => items.slice(1)),
   front: fn10("lineup.front", (items) => items.length ? items[0] : null)
 };
 var LOGIC = {
-  and: fn10("logic.and", (a, b) => Boolean(a) && Boolean(b)),
-  or: fn10("logic.or", (a, b) => Boolean(a) || Boolean(b)),
-  not: fn10("logic.not", (a) => !a),
+  // and, or and not were dropped: the language already has both, either and
+  // invert with the same answer.
   xor: fn10("logic.xor", (a, b) => Boolean(a) !== Boolean(b)),
   implies: fn10("logic.implies", (a, b) => !a || Boolean(b)),
   same: fn10("logic.same", (a, b) => Boolean(a) === Boolean(b)),

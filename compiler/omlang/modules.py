@@ -630,9 +630,9 @@ def _order_bubble(items):
 
 
 ORDER = {
-    "bubble": _fn("order.bubble", _order_bubble),
-    "insertion": _fn("order.insertion", _order_insertion),
-    "merge": _fn("order.merge", _order_merge),
+    # One sort: bubble, insertion and merge all return the same list, so the
+    # module keeps the one that is fastest (merge).
+    "sort": _fn("order.sort", _order_merge),
 }
 
 # -- search --------------------------------------------------------------
@@ -657,26 +657,26 @@ def _search_binary(items, target):
 
 
 SEARCH = {
-    "linear": _fn("search.linear", _search_linear),
-    "binary": _fn("search.binary", _search_binary),
+    # linear and binary answer the same index; keep the one that needs no
+    # sorted list.
+    "find": _fn("search.find", _search_linear),
 }
 
 # -- lineup --------------------------------------------------------------
 # A stack and a queue on a list; every call returns the new list.
 LINEUP = {
+    # enqueue was the same call as push, so there is one: push.
     "push": _fn("lineup.push", lambda items, value: list(items) + [value]),
     "pop": _fn("lineup.pop", lambda items: list(items)[:-1]),
     "top": _fn("lineup.top", lambda items: items[-1] if items else None),
-    "enqueue": _fn("lineup.enqueue", lambda items, value: list(items) + [value]),
     "dequeue": _fn("lineup.dequeue", lambda items: list(items)[1:]),
     "front": _fn("lineup.front", lambda items: items[0] if items else None),
 }
 
 # -- logic ---------------------------------------------------------------
 LOGIC = {
-    "and": _fn("logic.and", lambda a, b: bool(a) and bool(b)),
-    "or": _fn("logic.or", lambda a, b: bool(a) or bool(b)),
-    "not": _fn("logic.not", lambda a: not bool(a)),
+    # and, or and not were dropped: the language already has both, either and
+    # invert with the same answer.
     "xor": _fn("logic.xor", lambda a, b: bool(a) != bool(b)),
     "implies": _fn("logic.implies", lambda a, b: (not bool(a)) or bool(b)),
     "same": _fn("logic.same", lambda a, b: bool(a) == bool(b)),
