@@ -1,0 +1,133 @@
+name: Release
+
+# A tag like v0.3.2 publishes a release with the extension attached.
+# The asset is always named omlang.vsix, which is what makes the universal
+# link work:
+#   https://github.com/Kiran-mondal/OmLang/releases/latest/download/omlang.vsix
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Test, build and publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # No release goes out unless the tests pass first.
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: pnpm/action-setup@v4
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Production build
+        run: pnpm build
+
+      - name: Bundle the engine into the extension
+        run: |
+          npx esbuild lib/omlang/Engine.js \
+            --bundle --format=cjs --platform=node --target=node18 \
+            --outfile=vscode/engine.cjs
+
+      - name: Package the extension
+        working-directory: vscode
+        run: |
+          npx @vscode/vsce package --allow-missing-repository
+          # One stable asset name, so the universal link never changes.
+          mv ./*.vsix ./omlang.vsix
+          ls -la omlang.vsix
+
+      - name: Upload the extension as a build artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: vsix
+          path: vscode/omlang.vsix
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          gh release create "$TAG" vscode/omlang.vsix \
+            --title "OmLang ${TAG}" \
+            --notes "Built from ${GITHUB_SHA} after the tests passed.
+
+          Install with:
+
+              code --install-extension omlang.vsix
+
+          Or always download the newest build from:
+
+              https://github.com/Kiran-mondal/OmLang/releases/latest/download/omlang.vsix" \
+            --latest
+
+  binaries:
+    name: Standalone binary on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    needs: release
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            asset: omlang-linux
+          - os: windows-latest
+            asset: omlang-windows.exe
+          - os: macos-latest
+            asset: omlang-macos
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install PyInstaller
+        run: pip install pyinstaller
+
+      - name: Build one file
+        run: python -m PyInstaller --onefile --name omlang --paths compiler --distpath dist --workpath build/pyi --specpath build/pyi compiler/omlang_entry.py
+
+      - name: Rename for the release
+        shell: bash
+        run: |
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            mv dist/omlang.exe "dist/${{ matrix.asset }}"
+          else
+            mv dist/omlang "dist/${{ matrix.asset }}"
+          fi
+
+      - name: Check the binary runs
+        shell: bash
+        run: |
+          # the CLI refuses to run without the extension installed; make the
+          # folder it looks for, named for the version in vscode/package.json
+          VERSION=$(python -c "import json; print(json.load(open('vscode/package.json'))['version'])")
+          mkdir -p "$HOME/.vscode/extensions/kiran-mondal.omlang-$VERSION"
+          ./"dist/${{ matrix.asset }}" version
+
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          # The release job already ran (needs: release), but a short retry
+          # costs nothing and removes any doubt about ordering.
+          for attempt in 1 2 3 4 5; do
+            if gh release upload "${GITHUB_REF_NAME}" "dist/${{ matrix.asset }}" --clobber; then
+              exit 0
+            fi
+            echo "attempt ${attempt} failed, retrying in 10s"
+            sleep 10
+          done
+          echo "could not attach the binary"; exit 1

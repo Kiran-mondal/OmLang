@@ -1,0 +1,29 @@
+{
+  "name": "omlang-web",
+  "version": "1.0.0",
+  "description": "Official Web Platform for OmLang",
+  "packageManager": "pnpm@9.15.9",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "latest",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "autoprefixer": "^10.0.1",
+    "postcss": "^8",
+    "tailwindcss": "^3.3.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "ws": ">=8.23.0",
+      "parse5": ">=8.1.1",
+      "postcss-selector-parser": ">=6.1.6"
+    }
+  }
+}

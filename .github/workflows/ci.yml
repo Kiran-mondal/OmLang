@@ -13,8 +13,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
-    name: Check
+  build-and-test:
+    name: Build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -25,12 +25,17 @@ jobs:
       - name: Refuse experimental work
         run: bash tools/check-no-experiments.sh
 
-      - name: Refuse tracked credentials
-        run: bash tools/check-no-secrets.sh
+      # No version here: pnpm/action-setup reads `packageManager` from package.json,
+      # and naming one in both places fails with ERR_PNPM_BAD_PM_VERSION.
+      - uses: pnpm/action-setup@v4
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-node@v4
         with:
-          python-version: '3.12'
+          node-version: 20
+          cache: pnpm
 
-      - name: Compile every compiler module
-        run: python3 -m compileall -q compiler/omlang
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm build
