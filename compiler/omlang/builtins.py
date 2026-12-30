@@ -98,13 +98,9 @@ def replace(text, old, new):
 def sort(arr):
     if not isinstance(arr, list):
         return arr
-    out = list(arr)
-    n = len(out)
-    for i in range(n - 1):
-        for j in range(n - i - 1):
-            if out[j] > out[j + 1]:
-                out[j], out[j + 1] = out[j + 1], out[j]
-    return out
+    # Timsort, the same rule the batch module's sort uses. The old loop here was
+    # a bubble sort: O(n^2), and sort-5k spent 0.8 s in it.
+    return sorted(arr)
 
 
 def ceil(n):
