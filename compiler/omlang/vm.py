@@ -231,6 +231,7 @@ class VM:
     # -- core loop -----------------------------------------------------
     def _execute_until(self, target_depth):
         frames = self.frames
+        steps = self.steps          # a local: the attribute is read and written on every STEP
         while len(frames) > target_depth:
             frame = frames[-1]
             instrs = frame.code.instrs
@@ -240,9 +241,10 @@ class VM:
                 continue
             stack = frame.stack
             consts = frame.code.consts
-            while frame.ip < count:
-                op, arg = instrs[frame.ip]
-                frame.ip += 1
+            ip = frame.ip                 # a local: frame.ip is read and written per instruction
+            while ip < count:
+                op, arg = instrs[ip]
+                ip += 1
 
                 # Fast path: the twelve opcodes that carry most loops. Each one
                 # is a dict or list operation, so skipping the dispatch chain in
@@ -275,9 +277,10 @@ class VM:
                             handled = False
                 elif op == "STEP":
                     # the step counter and the limit check, without the call into
-                    # _step; past the limit the slow path raises with the line
-                    self.steps += 1
-                    if self.steps > MAX_STEPS:
+                    # _step; past the limit the slow path raises with the line.
+                    # The counter lives in a local for the whole loop.
+                    steps += 1
+                    if steps > MAX_STEPS:
                         handled = False
                 elif op == "CONST":
                     stack.append(consts[arg])
@@ -307,14 +310,14 @@ class VM:
                     if value is True:
                         pass
                     elif value is False or value is None:
-                        frame.ip = arg
+                        ip = arg
                     elif type(value) is float:
                         if value == 0.0 or value != value:   # zero or NaN
-                            frame.ip = arg
+                            ip = arg
                     elif not truthy(value):
-                        frame.ip = arg
+                        ip = arg
                 elif op == "JUMP":
-                    frame.ip = arg
+                    ip = arg
                 elif op == "CALL":
                     # a call to an OmLang function, bound here instead of in _call
                     if arg:
@@ -384,32 +387,39 @@ class VM:
                     left = frame.env.vars.get(name, _MISSING)
                     if type(left) is float and type(limit) is float:
                         if not (left < limit):
-                            frame.ip = target
+                            ip = target
                     else:
                         handled = False
                 else:
                     handled = False
 
                 if not handled:
-                    frame.ip -= 1
-                    token = frame.code.lines[frame.ip]
-                    frame.ip += 1
+                    self.steps = steps
+                    frame.ip = ip - 1
+                    token = frame.code.lines[ip - 1]
+                    frame.ip = ip
                     try:
                         halt = self._step(op, arg, frame, token)
                     except OmLangError as err:
                         if not self._unwind(err):
                             raise
+                        # the handler's target is in frame.ip now; take it back
+                        ip = frame.ip
                         break
                     except _Aborted:
                         break
+                    ip = frame.ip
                     if halt:
+                        self.steps = steps
                         return
                     if frames[-1] is not frame:
                         break
                 if frames[-1] is not frame:
                     break
-            if frames and frames[-1] is frame and frame.ip >= count:
+            frame.ip = ip
+            if frames and frames[-1] is frame and ip >= count:
                 frames.pop()
+        self.steps = steps
 
     def _unwind(self, err):
         """Give the error to the nearest handler. False when nothing catches it."""
