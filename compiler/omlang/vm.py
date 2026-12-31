@@ -1056,14 +1056,26 @@ class VM:
 
     def _callback(self, name, args, token):
         if name == "sort":
-            # sort(list) sorts by itself; sort(list, f) asks f(a, b) which of
-            # two comes first: a negative number (or yes) means a first.
+            # sort(list) sorts by itself; sort(list, f) with f(a, b) asks which
+            # of two comes first (a negative number or yes means a first), and
+            # f(x) with one parameter gives the value to sort by.
             if not args or not isinstance(args[0], list):
                 raise OmLangError("sort() needs a list", token, "Runtime")
             items = list(args[0])
             if len(args) < 2:
                 return sorted(items)
             function = args[1]
+
+            params = getattr(getattr(function, "code", None), "params", None)
+            if params is not None and len(params) == 1:
+                # a key function: f(x) returns the value to sort by
+                try:
+                    return sorted(items, key=lambda item: self._invoke(function, [item], token))
+                except TypeError:
+                    raise OmLangError(
+                        "sort() cannot compare mixed types — the key must give values of one kind",
+                        token, "Runtime",
+                    )
 
             def compare(a, b):
                 if a == b:

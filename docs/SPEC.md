@@ -196,13 +196,18 @@ small module inside it), `help("reckon.prime")` one small module, and
 say help("reckon.prime")   // prime: factor, gcd, is, lcm, next
 ```
 
-`sort(list)` sorts the list itself; `sort(list, f)` asks `f(a, b)` which of two
-comes first — a negative number (or `yes`) means `a` first:
+`sort(list)` sorts the list itself. `sort(list, f)` looks at how many parameters
+`f` takes: `f(a, b)` is a comparison (a negative number or `yes` means `a`
+first), and `f(x)` is a key — the value to sort by:
 
 ```omlang
 people = [["asha", 90], ["ravi", 75]]
-sorted = sort(people, craft (a, b) { give a[1] - b[1] })
+byScore = sort(people, craft (p) { give p[1] })       // key
+sorted = sort(people, craft (a, b) { give a[1] - b[1] })  // comparison
 ```
+
+A key that gives values of two kinds (a number and text) is an error: there is
+no order between them.
 
 Modules are work areas. A big module holds the small ones inside it, so one
 `bring` is enough:

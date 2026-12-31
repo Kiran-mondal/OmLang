@@ -3688,6 +3688,21 @@ var Interpreter = class {
       }
       const items = args[0].slice();
       if (args.length < 2) return items.sort((a, b) => a < b ? -1 : a > b ? 1 : 0);
+      const params = args[1] && args[1].params ? args[1].params.length : 2;
+      if (params === 1) {
+        const keyed = items.map((item) => ({ item, key: this.callFunction(args[1], [item], token) }));
+        for (const entry of keyed) {
+          if (typeof entry.key !== typeof keyed[0].key) {
+            throw new OmlangError(
+              "sort() cannot compare mixed types \u2014 the key must give values of one kind",
+              token,
+              "Runtime"
+            );
+          }
+        }
+        keyed.sort((a, b) => a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
+        return keyed.map((entry) => entry.item);
+      }
       const compare2 = (a, b) => {
         if (a === b) return 0;
         const answer = this.callFunction(args[1], [a, b], token);
