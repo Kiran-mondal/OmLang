@@ -321,11 +321,27 @@ JSON = {
 }
 
 # -- regex ---------------------------------------------------------------
+def _regex_groups(text, pattern):
+    """The captured groups of every match: [["42"], ["2027"]] for "(\\d+)".
+
+    A pattern with no group gives the whole match, so the answer is never an
+    empty list for a match that did happen.
+    """
+    if not isinstance(text, str):
+        return []
+    found = []
+    for match in _re.finditer(pattern, text):
+        groups = match.groups()
+        found.append(list(groups) if groups else [match.group(0)])
+    return found
+
+
 REGEX = {
     "test": _fn("regex.test", lambda text, pattern: bool(_re.search(pattern, text)) if isinstance(text, str) else False),
     "find": _fn("regex.find", lambda text, pattern: _re.findall(pattern, text) if isinstance(text, str) else []),
     "replace": _fn("regex.replace", lambda text, pattern, new: _re.sub(pattern, new, text) if isinstance(text, str) else text),
     "split": _fn("regex.split", lambda text, pattern: _re.split(pattern, text) if isinstance(text, str) else [text]),
+    "groups": _fn("regex.groups", _regex_groups),
 }
 
 # -- date ---------------------------------------------------------------
@@ -453,13 +469,50 @@ RATIO = {
 # -- rows ----------------------------------------------------------------
 # A small CSV reader and writer: one line per row, commas between cells.
 def _rows_parse(text):
+    """A CSV table: a comma splits, "quotes" hold a comma, a newline or "" .
+
+    Plain lines work as before; a quoted cell may hold a comma, a newline or
+    an escaped quote (written "").
+    """
     if not isinstance(text, str):
         return []
     rows = []
-    for line in text.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
-        if line == "":
+    row = []
+    cell = ""
+    quoted = False
+    i = 0
+    n = len(text)
+    while i < n:
+        ch = text[i]
+        if quoted:
+            if ch == '"':
+                if i + 1 < n and text[i + 1] == '"':
+                    cell += '"'
+                    i += 2
+                    continue
+                quoted = False
+            else:
+                cell += ch
+            i += 1
             continue
-        rows.append(line.split(","))
+        if ch == '"' and cell == "":
+            quoted = True
+        elif ch == ",":
+            row.append(cell)
+            cell = ""
+        elif ch in "\r\n":
+            if ch == "\r" and i + 1 < n and text[i + 1] == "\n":
+                i += 1
+            row.append(cell)
+            rows.append(row)
+            row = []
+            cell = ""
+        else:
+            cell += ch
+        i += 1
+    if cell != "" or row:
+        row.append(cell)
+        rows.append(row)
     return rows
 
 

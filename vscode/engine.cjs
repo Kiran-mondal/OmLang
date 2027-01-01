@@ -1411,6 +1411,16 @@ var Parser = class _Parser {
       this.next();
       return null;
     }
+    if (token.type === "IDENT" && token.value === "class") {
+      const after = this.peek(1);
+      if (after && (after.type === "IDENT" || after.type === "KEYWORD")) {
+        throw new OmlangError(
+          "OmLang has no classes \u2014 write a `record` for the fields and `craft` functions for the steps (no methods, no inheritance)",
+          token,
+          "Syntax"
+        );
+      }
+    }
     if (token.type === "KEYWORD") {
       switch (token.value) {
         case "say":
@@ -2449,11 +2459,24 @@ var JSON_MODULE = {
   parse: fn10("json.parse", (text) => typeof text === "string" ? JSON.parse(text) : null),
   stringify: fn10("json.stringify", (value) => JSON.stringify(value))
 };
+var regexGroups = (text, pattern) => {
+  if (typeof text !== "string") return [];
+  const found = [];
+  const re = new RegExp(pattern, "g");
+  let match;
+  while ((match = re.exec(text)) !== null) {
+    if (match.length > 1) found.push(match.slice(1).map((part) => part === void 0 ? "" : part));
+    else found.push([match[0]]);
+    if (match.index === re.lastIndex) re.lastIndex += 1;
+  }
+  return found;
+};
 var REGEX = {
   test: fn10("regex.test", (text, pattern) => typeof text === "string" ? new RegExp(pattern).test(text) : false),
   find: fn10("regex.find", (text, pattern) => typeof text === "string" ? text.match(new RegExp(pattern, "g")) || [] : []),
   replace: fn10("regex.replace", (text, pattern, next) => typeof text === "string" ? text.replace(new RegExp(pattern, "g"), next) : text),
-  split: fn10("regex.split", (text, pattern) => typeof text === "string" ? text.split(new RegExp(pattern)) : [text])
+  split: fn10("regex.split", (text, pattern) => typeof text === "string" ? text.split(new RegExp(pattern)) : [text]),
+  groups: fn10("regex.groups", regexGroups)
 };
 var DAY_MS = 864e5;
 var WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -2538,12 +2561,47 @@ var RATIO = {
   text: fn10("ratio.text", (a) => a[1] === 1 ? String(a[0]) : `${a[0]}/${a[1]}`)
 };
 var ROWS = {
+  // A CSV table: a comma splits, "quotes" hold a comma, a newline or "".
   parse: fn10("rows.parse", (text) => {
     if (typeof text !== "string") return [];
     const rows = [];
-    for (const line3 of text.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n")) {
-      if (line3 === "") continue;
-      rows.push(line3.split(","));
+    let row = [];
+    let cell = "";
+    let quoted = false;
+    let i = 0;
+    const n = text.length;
+    while (i < n) {
+      const ch = text[i];
+      if (quoted) {
+        if (ch === '"') {
+          if (i + 1 < n && text[i + 1] === '"') {
+            cell += '"';
+            i += 2;
+            continue;
+          }
+          quoted = false;
+        } else {
+          cell += ch;
+        }
+        i += 1;
+        continue;
+      }
+      if (ch === '"' && cell === "") quoted = true;
+      else if (ch === ",") {
+        row.push(cell);
+        cell = "";
+      } else if (ch === "\r" || ch === "\n") {
+        if (ch === "\r" && i + 1 < n && text[i + 1] === "\n") i += 1;
+        row.push(cell);
+        rows.push(row);
+        row = [];
+        cell = "";
+      } else cell += ch;
+      i += 1;
+    }
+    if (cell !== "" || row.length > 0) {
+      row.push(cell);
+      rows.push(row);
     }
     return rows;
   }),

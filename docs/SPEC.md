@@ -246,7 +246,7 @@ The small modules inside, each reached through the big one:
 | `reckon.logic` | `table` — a truth table for n names |
 | `reckon.atlas` | `distance angle point_on midpoint clamp` — geometry |
 | `reckon.lattice` | `multiply bias scale mapCells` — matrices |
-| `words.regex` | `test find replace split` |
+| `words.regex` | `test find replace split groups` — `groups` gives the captured groups of every match |
 | `words.encode` | `url fromUrl hex fromHex` |
 | `words.cipher` | `caesar rot13 toBase64 fromBase64` |
 | `words.seal` | `fnv1a hex sum` — FNV-1a over the UTF-8 bytes |
@@ -256,7 +256,7 @@ The small modules inside, each reached through the big one:
 | `mural.glyph` | `polygon star arc wedge ring arrow grid` |
 | `mural.scene` | `background frame divider title caption legend` |
 | `mural.wander` | `forward back turn right pen_up pen_down color go line_to position heading` |
-| `json.rows` | `parse text column head` — a small CSV reader and writer |
+| `json.rows` | `parse text column head` — a small CSV reader and writer; a "quoted" cell may hold a comma, a newline or an escaped `""` |
 
 Every module name is a word no other language's standard library owns. The older names
 `chitra` and `lekha` are gone, not aliased.

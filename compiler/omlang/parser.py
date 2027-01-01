@@ -65,6 +65,16 @@ class _Parser:
         if tok["type"] == "NEWLINE":
             self.advance()
             return None
+        # OmLang has no classes. `class Counter { ... }` would otherwise be
+        # read as a name followed by a map, and the error would land on the
+        # next line ("Expected ':' after the key") instead of naming the cause.
+        if (tok["type"] == "IDENT" and tok["value"] == "class"
+                and self.peek(1)["type"] in ("IDENT", "KEYWORD")):
+            raise OmLangError(
+                "OmLang has no classes — write a `record` for the fields and "
+                "`craft` functions for the steps (no methods, no inheritance)",
+                tok, "Syntax",
+            )
         if tok["type"] == "KEYWORD":
             handler = {
                 "say": self.show,
