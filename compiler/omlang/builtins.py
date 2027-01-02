@@ -575,4 +575,5 @@ BUILTINS = {
 # These take an OmLang function, so the VM has to call back into itself.
 CALLBACK_BUILTINS = {"map", "filter", "reduce", "lattice.mapCells", "sort"}
 
-ALL_BUILTIN_NAMES = set(BUILTINS) | CALLBACK_BUILTINS
+VM_BUILTINS = {"limit"}   # handled inside the VM: they change its own limits
+ALL_BUILTIN_NAMES = set(BUILTINS) | CALLBACK_BUILTINS | VM_BUILTINS

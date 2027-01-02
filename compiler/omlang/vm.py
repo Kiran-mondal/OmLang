@@ -215,6 +215,10 @@ class VM:
         self.handlers = []   # (frame_index, target_ip, stack_len)
         self.frames = []
         self.module_loader = module_loader
+        # the limits start at the defaults; limit("steps", n) changes one
+        self.max_steps = MAX_STEPS
+        self.max_depth = MAX_CALL_DEPTH
+        self.max_output = MAX_OUTPUT_LINES
 
     # -- entry point ---------------------------------------------------
     def run(self, code, capture=False):
@@ -280,7 +284,7 @@ class VM:
                     # _step; past the limit the slow path raises with the line.
                     # The counter lives in a local for the whole loop.
                     steps += 1
-                    if steps > MAX_STEPS:
+                    if steps > self.max_steps:
                         handled = False
                 elif op == "CONST":
                     stack.append(consts[arg])
@@ -328,7 +332,7 @@ class VM:
                     callee = stack.pop()
                     if (type(callee) is OmFunction and not callee.code.defaults
                             and len(args) == len(callee.code.params)
-                            and len(frames) <= MAX_CALL_DEPTH):
+                            and len(frames) <= self.max_depth):
                         env = Env(callee.closure)
                         env.vars = dict(zip(callee.code.params, args))
                         frames.append(Frame(callee.code, env))
@@ -449,7 +453,7 @@ class VM:
 
         if op == "STEP":
             self.steps += 1
-            if self.steps > MAX_STEPS:
+            if self.steps > self.max_steps:
                 raise OmLangError(
                     "Maximum execution limit exceeded (possible infinite loop).", token, "Limit"
                 )
@@ -750,8 +754,8 @@ class VM:
 
         if op == "SHOW":
             value = stack.pop()
-            if len(self.output) >= MAX_OUTPUT_LINES:
-                raise OmLangError(f"Output limit of {MAX_OUTPUT_LINES} lines reached.", token, "Limit")
+            if len(self.output) >= self.max_output:
+                raise OmLangError(f"Output limit of {self.max_output} lines reached.", token, "Limit")
             self.output.append(format_value(value, 0))
             return False
 
@@ -987,8 +991,31 @@ class VM:
         raise OmLangError(f"Cannot read '{name}' from {type_name(container)}", token, "Runtime")
 
     # -- calls -----------------------------------------------------------
+    def _limit(self, args, token):
+        """limit("steps", 5000000) raises or lowers one execution limit.
+
+        limit("steps") reads it. A program that must read a big file asks for
+        a bigger budget instead of dying at the default.
+        """
+        fields = {"steps": "max_steps", "depth": "max_depth", "output": "max_output"}
+        if not args or args[0] not in fields:
+            raise OmLangError(
+                'limit() needs a name: limit("steps", 5000000) — steps, depth or output',
+                token, "Runtime",
+            )
+        field = fields[args[0]]
+        if len(args) < 2:
+            return float(getattr(self, field))
+        value = args[1]
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 1:
+            raise OmLangError("limit() needs a number of at least 1", token, "Runtime")
+        setattr(self, field, int(value))
+        return float(getattr(self, field))
+
     def _call(self, callee, args, token):
         if isinstance(callee, BuiltinRef):
+            if callee.name == "limit":
+                return self._limit(args, token)
             if callee.fn is not None:
                 try:
                     return callee.fn(*args)
@@ -1017,7 +1044,7 @@ class VM:
         if isinstance(callee, OmFunction):
             frames = self.frames
             # > not >=: the browser engine allows exactly MAX_CALL_DEPTH calls
-            if len(frames) > MAX_CALL_DEPTH:
+            if len(frames) > self.max_depth:
                 raise OmLangError(
                     "Maximum call depth exceeded (possible runaway recursion).", token, "Limit"
                 )

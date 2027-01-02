@@ -3022,6 +3022,11 @@ var std = {
     }
     return result;
   },
+  // limit("steps", n) is handled by the interpreter itself (it changes the
+  // interpreter's own limits); this entry only tells the checker the name.
+  limit: () => {
+    throw new OmlangError("limit() is handled by the interpreter", null, "Runtime");
+  },
   // help() lists the modules; help("reckon") a module's names;
   // help("reckon.prime") one small module inside a big one.
   help: (name) => {
@@ -3336,6 +3341,9 @@ var Interpreter = class {
     this.stdin = Array.isArray(options.stdin) ? options.stdin : [];
     this.stdinAt = 0;
     this.fnStack = [];
+    this.maxSteps = MAX_STEPS;
+    this.maxDepth = MAX_CALL_DEPTH;
+    this.maxOutput = MAX_OUTPUT_LINES;
     this.moduleScopes = [];
   }
   loadModule(path) {
@@ -3354,7 +3362,7 @@ var Interpreter = class {
   }
   tick(token) {
     this.steps += 1;
-    if (this.steps > MAX_STEPS) {
+    if (this.steps > this.maxSteps) {
       throw new OmlangError("Maximum execution limit exceeded (possible infinite loop).", token, "Limit");
     }
   }
@@ -3396,8 +3404,8 @@ var Interpreter = class {
       }
       case "Show": {
         const value = this.evalExpr(node.expr, env);
-        if (this.output.length >= MAX_OUTPUT_LINES) {
-          throw new OmlangError(`Output limit of ${MAX_OUTPUT_LINES} lines reached.`, node.token, "Limit");
+        if (this.output.length >= this.maxOutput) {
+          throw new OmlangError(`Output limit of ${this.maxOutput} lines reached.`, node.token, "Limit");
         }
         this.output.push(formatValue(value, 0));
         return;
@@ -3782,8 +3790,25 @@ var Interpreter = class {
     for (const item of list) accumulator = call([accumulator, item], item);
     return accumulator;
   }
+  // limit("steps", 5000000) raises or lowers one execution limit; limit("steps")
+  // reads it. A program that must read a big file asks for a bigger budget.
+  limitBuiltin(args, token) {
+    const fields = { steps: "maxSteps", depth: "maxDepth", output: "maxOutput" };
+    const field2 = args.length ? fields[args[0]] : null;
+    if (!field2) {
+      throw new OmlangError('limit() needs a name: limit("steps", 5000000) \u2014 steps, depth or output', token, "Runtime");
+    }
+    if (args.length < 2) return this[field2];
+    const value = args[1];
+    if (typeof value !== "number" || value < 1) {
+      throw new OmlangError("limit() needs a number of at least 1", token, "Runtime");
+    }
+    this[field2] = Math.trunc(value);
+    return this[field2];
+  }
   callFunction(callee, args, token) {
     if (callee && callee[BUILTIN]) {
+      if (callee.name === "limit") return this.limitBuiltin(args, token);
       if (callee.name === "map" || callee.name === "filter" || callee.name === "reduce" || callee.name === "sort") {
         return this.callbackBuiltin(callee.name, args, token);
       }
@@ -3791,7 +3816,7 @@ var Interpreter = class {
     }
     if (callee instanceof FunctionValue) {
       this.depth += 1;
-      if (this.depth > MAX_CALL_DEPTH) {
+      if (this.depth > this.maxDepth) {
         this.depth -= 1;
         throw new OmlangError("Maximum call depth exceeded (possible runaway recursion).", token, "Limit");
       }

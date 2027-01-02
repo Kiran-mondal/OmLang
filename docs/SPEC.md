@@ -166,6 +166,14 @@ a `try` is a syntax error.
 | Printed lines | 5,000 | `Output limit of 5000 lines reached` |
 | Drawing operations | 10,000 | **extra shapes are dropped silently** |
 
+`limit("steps", 5000000)` changes one of the first three limits for this run;
+`limit("steps")` reads it. The names are `steps`, `depth` and `output`:
+
+```omlang
+limit("steps", 5000000)     // a big file needs a bigger budget
+say limit("steps")          // 5000000
+```
+
 ## 9. Errors
 
 Four kinds, each with a line and a column:

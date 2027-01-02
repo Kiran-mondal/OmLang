@@ -35,6 +35,11 @@ reporting.
 The drawing cap stops the run with an error: past about 9,986 bars or dots,
 the program ends instead of the rest of the picture quietly disappearing.
 
+`limit("steps", n)`, `limit("depth", n)` and `limit("output", n)` raise or
+lower the first three limits for the run; `limit("steps")` reads the current
+value. The call depth is also bounded by the engine's own stack — about 600
+in the browser engine — so a much bigger `depth` still ends in a stack error.
+
 ## The two engines differ in speed, not in answers
 
 Both engines produce the same output for the same program, but the Python
