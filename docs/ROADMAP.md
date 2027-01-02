@@ -39,7 +39,7 @@ Version 0.10.4.
 | F | **The speed of the interpreter** — 4th of 4 against Python, Perl and JavaScript | measured by `tools/bench-compare.py` | large |
 | G | **Floats and modules in the assembly backend** | the fast path covers only part of the language | large |
 | H | An integer type, or exact large integers | money and big factorials are wrong today | large, and it costs speed |
-| I | **Debugger, formatter, package registry** | no tool for any of them | medium |
+| I | **Debugger, package registry** — the formatter is there: `python3 tools/format.py file.om` | no tool for the first two | medium |
 | K | Step-through mode in the IDE | the single best teaching feature | medium |
 | L | Marketplace listing | needs the author's Microsoft account | blocked on the author |
 
