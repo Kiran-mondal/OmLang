@@ -1311,7 +1311,9 @@ function tokenize(source) {
           raw += exponent;
         }
       }
-      push("NUMBER", Number(raw), startLine, startCol);
+      const plain = /^[0-9]+$/.test(raw);
+      const value = plain && !Number.isSafeInteger(Number(raw)) ? BigInt(raw) : Number(raw);
+      push("NUMBER", value, startLine, startCol);
       continue;
     }
     if (isIdentStart(ch)) {
@@ -3287,12 +3289,45 @@ var typeName = (value) => {
   if (value instanceof OmSet) return "set";
   if (typeof value === "object") return value[BUILTIN] ? "builtin function" : "data";
   if (value instanceof FunctionValue) return "function";
+  if (typeof value === "bigint") return "number";
   return typeof value;
+};
+var isNumeric = (value) => typeof value === "number" || typeof value === "bigint";
+var asCount = (value) => typeof value === "bigint" ? Number(value) : value;
+var isWholeNumber = (value) => typeof value === "bigint" || typeof value === "number" && Number.isInteger(value);
+var numericOp = (op, left, right2) => {
+  if (op === "/") return Number(left) / Number(right2);
+  const whole = isWholeNumber(left) && isWholeNumber(right2);
+  if (whole && (typeof left === "bigint" || typeof right2 === "bigint")) {
+    const a2 = typeof left === "bigint" ? left : BigInt(left);
+    const b2 = typeof right2 === "bigint" ? right2 : BigInt(right2);
+    if (op === "+") return a2 + b2;
+    if (op === "-") return a2 - b2;
+    if (op === "*") return a2 * b2;
+    return a2 % b2;
+  }
+  const a = Number(left);
+  const b = Number(right2);
+  let result;
+  if (op === "+") result = a + b;
+  else if (op === "-") result = a - b;
+  else if (op === "*") result = a * b;
+  else result = a % b;
+  if (whole && !Number.isSafeInteger(result)) {
+    const A = BigInt(left);
+    const B = BigInt(right2);
+    if (op === "+") return A + B;
+    if (op === "-") return A - B;
+    if (op === "*") return A * B;
+    return A % B;
+  }
+  return result;
 };
 var isTruthy = (value) => {
   if (value === null || value === void 0) return false;
   if (typeof value === "boolean") return value;
   if (typeof value === "number") return value !== 0 && !Number.isNaN(value);
+  if (typeof value === "bigint") return value !== 0n;
   if (typeof value === "string") return value.length > 0;
   return true;
 };
@@ -3311,6 +3346,7 @@ function formatValue(value, depth = 0) {
   if (value === null || value === void 0) return "nothing";
   if (typeof value === "string") return depth === 0 ? value : JSON.stringify(value);
   if (typeof value === "number") return String(value);
+  if (typeof value === "bigint") return String(value);
   if (typeof value === "boolean") return value ? "yes" : "no";
   if (typeof value === "function") return "[native function]";
   if (value instanceof FunctionValue) return `func ${value.name}(${value.params.join(", ")})`;
@@ -3483,8 +3519,8 @@ var Interpreter = class {
         return;
       }
       case "For": {
-        const from = this.evalExpr(node.from, env);
-        const to = this.evalExpr(node.to, env);
+        const from = asCount(this.evalExpr(node.from, env));
+        const to = asCount(this.evalExpr(node.to, env));
         if (typeof from !== "number" || typeof to !== "number") {
           throw new OmlangError("The for loop needs a start and an end number", node.token, "Runtime");
         }
@@ -3607,7 +3643,7 @@ var Interpreter = class {
     }
     if (target.type === "Index") {
       const container = this.evalExpr(target.object, env);
-      const index = this.evalExpr(target.index, env);
+      const index = asCount(this.evalExpr(target.index, env));
       if (typeof container === "string" && target.object.type === "Var") {
         if (typeof index !== "number" || !Number.isInteger(index)) {
           throw new OmlangError("String index must be a whole number", target.token, "Runtime");
@@ -3698,8 +3734,8 @@ var Interpreter = class {
           throw new OmlangError(`Cannot slice ${typeName(container)}`, node.token, "Runtime");
         }
         const length = container.length;
-        const begin = node.start === null ? 0 : this.evalExpr(node.start, env);
-        const finish = node.end === null ? length : this.evalExpr(node.end, env);
+        const begin = node.start === null ? 0 : asCount(this.evalExpr(node.start, env));
+        const finish = node.end === null ? length : asCount(this.evalExpr(node.end, env));
         if (typeof begin !== "number" || !Number.isInteger(begin) || typeof finish !== "number" || !Number.isInteger(finish)) {
           throw new OmlangError("Slice bounds must be whole numbers", node.token, "Runtime");
         }
@@ -3712,7 +3748,7 @@ var Interpreter = class {
       }
       case "Index": {
         const container = this.evalExpr(node.object, env);
-        const index = this.evalExpr(node.index, env);
+        const index = asCount(this.evalExpr(node.index, env));
         if (Array.isArray(container)) {
           if (typeof index !== "number" || !Number.isInteger(index)) {
             throw new OmlangError("List index must be a whole number", node.token, "Runtime");
@@ -3891,20 +3927,20 @@ var Interpreter = class {
         if (typeof left === "string" || typeof right2 === "string") {
           return formatValue(left, 0) + formatValue(right2, 0);
         }
-        if (typeof left === "number" && typeof right2 === "number") return left + right2;
+        if (isNumeric(left) && isNumeric(right2)) return numericOp("+", left, right2);
         throw new OmlangError(`Cannot add ${typeName(left)} and ${typeName(right2)}`, node.token, "Runtime");
       case "-":
         this.requireNumbers(left, right2, node);
-        return left - right2;
+        return numericOp("-", left, right2);
       case "*":
         this.requireNumbers(left, right2, node);
-        return left * right2;
+        return numericOp("*", left, right2);
       case "/":
         this.requireNumbers(left, right2, node);
-        return left / right2;
+        return numericOp("/", left, right2);
       case "%":
         this.requireNumbers(left, right2, node);
-        return left % right2;
+        return numericOp("%", left, right2);
       case "==":
         return this.equals(left, right2);
       case "!=":
@@ -3913,7 +3949,7 @@ var Interpreter = class {
       case ">":
       case "<=":
       case ">=": {
-        const comparable = typeof left === "number" && typeof right2 === "number" || typeof left === "string" && typeof right2 === "string";
+        const comparable = isNumeric(left) && isNumeric(right2) || typeof left === "string" && typeof right2 === "string";
         if (!comparable) {
           throw new OmlangError(`Cannot compare ${typeName(left)} with ${typeName(right2)}`, node.token, "Runtime");
         }
@@ -3992,7 +4028,7 @@ var Interpreter = class {
     );
   }
   requireNumbers(left, right2, node) {
-    if (typeof left !== "number" || typeof right2 !== "number") {
+    if (!isNumeric(left) || !isNumeric(right2)) {
       throw new OmlangError(
         `Operator '${node.op}' needs numbers, got ${typeName(left)} and ${typeName(right2)}`,
         node.token,
@@ -4003,6 +4039,9 @@ var Interpreter = class {
   equals(left, right2) {
     if (left === right2) return true;
     if (left === null || right2 === null) return false;
+    if ((typeof left === "bigint" || typeof right2 === "bigint") && (typeof left === "bigint" || typeof left === "number") && (typeof right2 === "bigint" || typeof right2 === "number")) {
+      return left == right2;
+    }
     if (typeof left !== typeof right2) return false;
     if (typeof left === "number" || typeof left === "string" || typeof left === "boolean") return left === right2;
     return false;

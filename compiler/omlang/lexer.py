@@ -109,9 +109,10 @@ def tokenize(source):
                     col += j - i
                     i = j
             raw = source[start:i]
-            # One number type: doubles, exactly as the browser engine parses
-            # them, so a literal like 9007199254740993 rounds the same way.
-            value = float(raw)
+            # A whole literal is a whole number, and Python's int is exact at
+            # any size, so 9007199254740993 is that and not ...992. A literal
+            # with a dot or an exponent stays a float, as in the browser.
+            value = int(raw) if raw.isdigit() else float(raw)
             push("NUMBER", value, start_line, start_col)
             continue
 

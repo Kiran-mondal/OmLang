@@ -6,11 +6,10 @@ reporting.
 
 ## Numbers
 
-- **One number type.** Every number is a double, like JavaScript. There is no
-  separate integer type, so `7 / 2` is `3.5` and `fact(25)` gives
-  `1.5511210043330986e+25` rather than all 26 digits.
-- **Above 2⁵³ integers are not exact.** `9007199254740993` becomes
-  `9007199254740992`.
+- **Whole numbers are exact; a float is a double.** A whole literal is a whole
+  number and stays exact at any size (`9007199254740993`, `fact(25)` with all
+  its digits). A literal with a dot or an exponent is a double, and so is the
+  answer to `/`: `7 / 2` is `3.5`.
 - **`0.1 + 0.2` is `0.30000000000000004`.** That is the double, not a mistake.
   Use `fixed(x, 2)` when printing money.
 - **`5 / 0` is `Infinity`**, not an error. It is not caught by `try`.

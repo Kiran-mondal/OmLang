@@ -5,8 +5,10 @@ implementations disagree with it, the implementations are wrong.
 
 ## 1. Design rules
 
-1. **One number type.** Every number is a double. There is no separate integer
-   type, so `7 / 2` is always `3.5`.
+1. **Whole numbers are exact.** A whole literal is a whole number, exact at any
+   size (`9007199254740993` is that, and `25!` has all its digits); a literal
+   with a dot or an exponent is a double. Division is always a float, so
+   `7 / 2` is `3.5`.
 2. **Two engines, one behaviour.** A program produces the same output in the
    browser engine and in the compiler. A difference is a bug in one of them.
 3. **Parentheses are optional.** Calls and definitions read without them; the
@@ -18,8 +20,8 @@ implementations disagree with it, the implementations are wrong.
 
 - **Comments** run from `//` to the end of the line.
 - **Numbers** are decimal: `12`, `3.5`. A leading `-` is an operator, not part
-  of the literal. A literal is read as a double, so `9007199254740993` becomes
-  `9007199254740992`.
+  of the literal. A whole literal stays exact at any size; one with a dot or an
+  exponent is a double.
 - **Strings** are double-quoted, with `\"`, `\\`, `\n` and `\t` escapes.
 - **Names** start with a letter or `_` and continue with letters, digits or `_`.
 - **Keywords** (reserved, cannot be names). Every one is OmLang's own word: no
@@ -48,7 +50,7 @@ implementations disagree with it, the implementations are wrong.
 
 | Kind | Written as | Notes |
 | --- | --- | --- |
-| number | `42`, `3.5` | a double; prints without `.0` when whole |
+| number | `42`, `3.5` | whole numbers are exact; a float prints without `.0` when whole |
 | string | `"text"` | immutable, except `s[i] = "x"` on a named variable. `weave "hi {name}"` writes a value into the text; `{{` and `}}` are literal braces |
 | boolean | `yes`, `no` | |
 | nothing | `nothing` | |

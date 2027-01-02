@@ -298,7 +298,7 @@ class VM:
                 elif op == "ADD":
                     right = stack.pop()
                     left = stack.pop()
-                    if type(left) is float and type(right) is float:
+                    if (type(left) is float or type(left) is int) and (type(right) is float or type(right) is int):
                         stack.append(left + right)
                     else:
                         stack.append(left)
@@ -315,8 +315,8 @@ class VM:
                         pass
                     elif value is False or value is None:
                         ip = arg
-                    elif type(value) is float:
-                        if value == 0.0 or value != value:   # zero or NaN
+                    elif type(value) is float or type(value) is int:
+                        if value == 0 or value != value:   # zero or NaN
                             ip = arg
                     elif not truthy(value):
                         ip = arg
@@ -350,7 +350,7 @@ class VM:
                 elif op == "SUB":
                     right = stack.pop()
                     left = stack.pop()
-                    if type(left) is float and type(right) is float:
+                    if (type(left) is float or type(left) is int) and (type(right) is float or type(right) is int):
                         stack.append(left - right)
                     else:
                         stack.append(left)
@@ -367,7 +367,7 @@ class VM:
                     name, amount = arg
                     env = frame.env
                     value = env.vars.get(name, _MISSING)
-                    if type(value) is float and type(amount) is float:
+                    if (type(value) is float or type(value) is int) and (type(amount) is float or type(amount) is int):
                         env.vars[name] = value + amount
                     elif type(value) is str and type(amount) is str:
                         env.vars[name] = value + amount
@@ -379,7 +379,7 @@ class VM:
                     env = frame.env
                     left = env.vars.get(name, _MISSING)
                     right = env.vars.get(other, _MISSING)
-                    if type(left) is float and type(right) is float:
+                    if (type(left) is float or type(left) is int) and (type(right) is float or type(right) is int):
                         env.vars[name] = left + right
                     elif type(left) is str and type(right) is str:
                         env.vars[name] = left + right
@@ -389,7 +389,7 @@ class VM:
                     # the folded loop condition: x < k, jump away when it fails
                     name, limit, target = arg
                     left = frame.env.vars.get(name, _MISSING)
-                    if type(left) is float and type(limit) is float:
+                    if (type(left) is float or type(left) is int) and (type(limit) is float or type(limit) is int):
                         if not (left < limit):
                             ip = target
                     else:
@@ -836,7 +836,8 @@ class VM:
             if isinstance(left, str) or isinstance(right, str):
                 return format_value(left, 0) + format_value(right, 0)
             if is_number(left) and is_number(right):
-                return float(left + right)
+                # two ints stay ints: a whole number is exact at any size
+                return left + right
             raise OmLangError(f"Cannot add {type_name(left)} and {type_name(right)}", token, "Runtime")
 
         if not (is_number(left) and is_number(right)):
@@ -849,7 +850,7 @@ class VM:
         if op == "SUB":
             return float(left - right)
         if op == "MUL":
-            return float(left * right)
+            return left * right   # int * int stays exact
         if op == "DIV":
             if right == 0:
                 if left == 0:
@@ -859,7 +860,11 @@ class VM:
         # MOD
         if right == 0:
             return float("nan")
-        return float(math.fmod(left, right))
+        if isinstance(left, int) and isinstance(right, int):
+            # the same sign rule as fmod: the remainder takes the sign of left
+            remainder = abs(left) % abs(right)
+            return -remainder if left < 0 else remainder
+        return math.fmod(left, right)
 
     def _matrix_arithmetic(self, op, left, right, token):
         """A + B and A - B element-wise; A * B is the matrix product; n * A scales."""
