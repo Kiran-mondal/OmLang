@@ -137,6 +137,7 @@ continue                        // only inside a loop
 func name a, b { return expr }  // parens optional; also func name(a, b)
 return expr
 throw expr
+trace expr                      // prints the value with its line: [trace] line 4: 42
 try { } except e { }            // e is the message without the line and column
 bring "module"                  // reckon words batch tally mural json atoms quanta heritage date wire
 from "module" import name

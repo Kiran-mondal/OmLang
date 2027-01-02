@@ -1200,7 +1200,8 @@ var KEYWORDS = /* @__PURE__ */ new Set([
   "till",
   "among",
   "pick",
-  "weave"
+  "weave",
+  "trace"
 ]);
 var TWO_CHAR_OPS = /* @__PURE__ */ new Set(["==", "!=", "<=", ">=", "&&", "||"]);
 var ONE_CHAR_OPS = /* @__PURE__ */ new Set(["+", "-", "*", "/", "%", "<", ">", "=", "!"]);
@@ -1449,6 +1450,8 @@ var Parser = class _Parser {
           return this.parseTry();
         case "grid":
           return this.parseMatrix();
+        case "trace":
+          return this.parseTrace();
         case "bring":
           return this.parseUse();
         case "take":
@@ -1468,6 +1471,11 @@ var Parser = class _Parser {
     }
     const nameToken = this.expect("IDENT", void 0, "Expected a name after 'ask'");
     return { type: "Ask", name: nameToken.value, prompt, token };
+  }
+  parseTrace() {
+    const token = this.next();
+    const expr = this.parseExpression();
+    return { type: "Trace", expr, token };
   }
   parseShow() {
     const token = this.next();
@@ -3408,6 +3416,14 @@ var Interpreter = class {
           throw new OmlangError(`Output limit of ${this.maxOutput} lines reached.`, node.token, "Limit");
         }
         this.output.push(formatValue(value, 0));
+        return;
+      }
+      case "Trace": {
+        const value = this.evalExpr(node.expr, env);
+        if (this.output.length >= this.maxOutput) {
+          throw new OmlangError(`Output limit of ${this.maxOutput} lines reached.`, node.token, "Limit");
+        }
+        this.output.push(`[trace] line ${node.token ? node.token.line : 0}: ${formatValue(value, 0)}`);
         return;
       }
       case "Assign": {

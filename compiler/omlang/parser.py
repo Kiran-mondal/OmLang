@@ -92,6 +92,7 @@ class _Parser:
                 "grid": self.matrix_decl,
                 "bring": self.use_stmt,
                 "take": self.from_import,
+                "trace": self.trace_stmt,
             }.get(tok["value"])
             if handler:
                 return handler()
@@ -110,6 +111,11 @@ class _Parser:
     def show(self):
         tok = self.advance()
         return {"type": "Show", "expr": self.expression(), "token": tok}
+
+    def trace_stmt(self):
+        """`trace x` prints the value with the line it came from."""
+        tok = self.advance()
+        return {"type": "Trace", "expr": self.expression(), "token": tok}
 
     def block(self):
         self.expect("PUNCT", "{", "Expected '{' to open a block")

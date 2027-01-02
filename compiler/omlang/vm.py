@@ -759,6 +759,15 @@ class VM:
             self.output.append(format_value(value, 0))
             return False
 
+        if op == "TRACE":
+            # the value and the line it came from: `trace x` -> [trace] line 4: 42
+            value = stack.pop()
+            if len(self.output) >= self.max_output:
+                raise OmLangError(f"Output limit of {self.max_output} lines reached.", token, "Limit")
+            line = token["line"] if token else 0
+            self.output.append(f"[trace] line {line}: {format_value(value, 0)}")
+            return False
+
         if op == "THROW":
             value = stack.pop()
             raise OmLangError(format_value(value, 0), token, "Runtime")

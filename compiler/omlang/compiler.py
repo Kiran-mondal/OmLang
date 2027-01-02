@@ -160,6 +160,11 @@ class _Compiler:
             self.emit("SHOW", None, node)
             return
 
+        if kind == "Trace":
+            self.expression(node["expr"])
+            self.emit("TRACE", None, node)
+            return
+
         if kind == "ExprStatement":
             self.expression(node["expr"])
             self.emit("POP", None, node)
